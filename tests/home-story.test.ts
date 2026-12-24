@@ -108,7 +108,7 @@ test("the starting pictures are files this site ships, each described", () => {
     if (img.includes("story-pinned-photo")) assert.match(img, /alt=""/);
     else assert.match(img, /alt="[^"]+"/);
   }
-  assert.match(out, /<source media="\(max-width: 1023px\)" srcSet="\/works\/farewell-season-16\/room-tall-poster\.webp"\/>/, "the upright cut on a phone");
+  assert.match(out, /<source media="\(max-width: 1023px\)" srcSet="\/works\/bundle-of-joy\/room-tall-poster\.webp"\/>/, "the upright cut on a phone");
   assert.ok(!out.includes("<video"), "no clip is fetched before it is near");
 });
 

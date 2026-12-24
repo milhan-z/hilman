@@ -27,7 +27,7 @@
       },
       {
         "type": "loop-clip",
-        "data": { "src": "/works/kidnesia/logo.mp4", "caption": "the logo, waking up", "fit": "cover", "span": "wide" }
+        "data": { "src": "/works/kidnesia/logo.mp4", "caption": "the logo, waking up", "fit": "cover" }
       },
       { "type": "heading", "data": { "level": 2, "text": "Two letters with a face" } },
       {
@@ -42,8 +42,7 @@
           "caption": "the i and the e, up close",
           "width": 1600,
           "height": 720,
-          "layout": "full",
-          "span": "wide"
+          "layout": "full"
         }
       },
       {
@@ -78,8 +77,7 @@
           "caption": "can you find the eyes?",
           "width": 1600,
           "height": 504,
-          "layout": "full",
-          "span": "wide"
+          "layout": "full"
         }
       },
       { "type": "heading", "data": { "level": 2, "text": "Round two: things you can hold" } },

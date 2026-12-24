@@ -47,23 +47,21 @@ export function shelves(projects: Project[]): Shelf[] {
 const plainName = (tool: string) => tool.trim().replace(/\s+v?\d+(\.\d+)*$/i, "");
 
 /**
- * What these works were made with, as many as fit a line: the tools most of
- * them share first, and then the ones a work names first, which are what it
- * mainly is (a Laravel app that also draws a chart).
+ * What these works were made with, as many as fit a line. A work names its
+ * tools in the order it leans on them, so the first one counts whole, the
+ * second half, the third a third: what a work is mainly made with comes before
+ * what turns up near the end of many of them.
  */
 export function toolsIn(projects: Project[], most = 10): string[] {
-  const seen = new Map<string, { name: string; count: number; place: number }>();
+  const seen = new Map<string, { name: string; weight: number }>();
   for (const project of projects) {
     const names = (project.meta?.tools ?? []).map(plainName).filter(Boolean);
     names.forEach((name, place) => {
       if (names.indexOf(name) !== place) return;
-      const known = seen.get(name.toLowerCase());
-      if (!known) seen.set(name.toLowerCase(), { name, count: 1, place });
-      else {
-        known.count += 1;
-        known.place = Math.min(known.place, place);
-      }
+      const known = seen.get(name.toLowerCase()) ?? { name, weight: 0 };
+      known.weight += 1 / (place + 1);
+      seen.set(name.toLowerCase(), known);
     });
   }
-  return [...seen.values()].sort((a, b) => b.count - a.count || a.place - b.place).slice(0, most).map((tool) => tool.name);
+  return [...seen.values()].sort((a, b) => b.weight - a.weight).slice(0, most).map((tool) => tool.name);
 }

@@ -1,0 +1,147 @@
+{
+  "slug": "bundle-of-joy",
+  "stream": "visual-stories",
+  "year": 2026,
+  "subtitle": "A walk through our office, made of loose points",
+  "excerpt": "The first half of the opening for our volunteers’ farewell. A camera walks backwards past glowing bubbles with our photos inside, and out of the front door.",
+  "cover": "/works/bundle-of-joy/cover.webp",
+  "thumbnail": "/works/bundle-of-joy/cover.webp",
+  "sort_order": 0.5,
+  "meta": {
+    "role": "Idea and direction, the office scan, choosing the photos and clips",
+    "tools": ["Scaniverse", "Blender", "Claude"],
+    "client": "ITS Global Engagement, farewell of Volunteer Season 16, 21 December 2026"
+  },
+  "document": {
+    "version": 1,
+    "kind": "project",
+    "title": "Bundle of Joy",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": { "text": "On 21 December 2026 the volunteers of ITS Global Engagement said goodbye to Season 16, which was my season. I made a video in three parts for it, and this is the first." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "Together with [Roll Call](/works/roll-call) it is the opening, for the minutes before the event starts. Everybody gets to look back first. The camera walks backwards through our office, and the name comes from the music it begins with, *Bundle of Joy* by Michael Giacchino." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/bundle-of-joy/first.mp4", "caption": "the first bubble, about ten seconds in", "fit": "cover" }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "Where the idea came from" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "At the end of October the plan was only a recap: the footage we already had, cut to the epilogue from *La La Land*." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "A month later I was playing with 3D scans on my phone: a desk fan at first, then, on 3 December, the whole office. A few days after that I was watching [a tutorial by zaqstoner](https://www.youtube.com/watch?v=Gkck4z02xvo) about animating point clouds, and the recap got an opening." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "An office made of loose points looks like something you are trying to remember. If you walk through it backwards, you keep looking at the place while you leave it. The rest came from *Inside Out*, where a memory is a glowing ball and its colour is a feeling. The music is from there, too." }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "One walk, seen three ways" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "This is the same walk three times, from the same camera. First the scan as my phone made it, then only its points in Blender, then the film." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/bundle-of-joy/layers.mp4", "caption": "the scan, the points, the film", "fit": "cover" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The scan had holes, so the walls and the ceiling were repaired first, and the edges fade into the dark instead of just stopping. What is left are about 2.7 million points. Each one has its own small delay, so the room gathers slowly, and it never quite holds still after that." }
+      },
+      {
+        "type": "image",
+        "data": {
+          "src": "/works/bundle-of-joy/outside.webp",
+          "alt": "The point-cloud office seen from outside in the dark: a long, narrow building of faint dots with glowing bubbles inside, and a yellow line running through it to the outline of a camera",
+          "caption": "from outside: the yellow line is the camera’s walk, about 40 metres",
+          "width": 1600,
+          "height": 717,
+          "layout": "full"
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The camera moves at about 0.4 metres per second and never turns fast. Along the way hang 63 bubbles with our photos and clips inside. Fifteen of them get their own moment, and the others just fill the rooms." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/bundle-of-joy/plan.mp4", "caption": "the whole two-minute walk in fourteen seconds: the big dots are the fifteen", "fit": "cover" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The colours follow the mood of the photo, more or less. Yellow is cheerful and pink is warm. Orange is for eating together, green for working or taking it easy, blue for nights and rain. Purple is for anything spooky, and red is for when we were loud." }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "It had to stay one take" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The final file of the opening is called v19c, and a lot of those versions were about the camera." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "When the music changed, the walk was suddenly too long for it. One version sped the camera up, to 1.8 times at its fastest, and it rushed past exactly the things you wanted to look at. The next one kept the old speed and jumped over the empty parts of the corridor, six times, each jump behind a flash of light. You could still feel every cut." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The version we kept walks at the old speed, from the back of the office to the front door, without a single jump." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The bubbles had a problem of their own. For a while they drifted along with the camera, so they seemed to hang in front of the lens instead of in the room. Now each one keeps its place, and when it lights up, the light runs through the points around it." }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "Points, then the real room" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "At the front door the points turn into real footage. It is the same office, filmed while walking backwards out of the same door, so both cameras move the same way." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/bundle-of-joy/room.mp4", "caption": "the last steps before the door", "fit": "cover" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The change takes about five seconds. In an earlier version it took one, and the points looked stuck to the picture." }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "Who did what" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The idea, the scan, the photos and the decisions are mine. Claude wrote the Python scripts that build the walk in Blender. My part was to watch every version, say what felt wrong, and ask for the next one." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "Two things are in my notes for next time. Don’t speed up the moments people came to see, and give the change from points to real footage enough time." }
+      },
+      {
+        "type": "link",
+        "data": {
+          "url": "/works/roll-call",
+          "title": "Roll Call",
+          "description": "What comes after the front door: everybody by name, and a much happier song.",
+          "thumbnail": "/works/roll-call/cover.webp",
+          "presentation": "related"
+        }
+      }
+    ]
+  }
+}

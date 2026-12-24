@@ -48,14 +48,14 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         title: "One last walk through the office.",
         text: "For our volunteers’ farewell I scanned our office with my phone and turned it into a cloud of points. The camera walks out backwards, and at the front door the points become the real room again.",
         result: "",
-        link: "/works/farewell-season-16",
+        link: "/works/bundle-of-joy",
         link_label: "See how it was made",
         pictures: [
-          "/works/farewell-season-16/room.mp4 | The camera moves backwards through an office made of points and glowing bubbles, until the points turn into the real front office",
-          "/works/farewell-season-16/room-poster.webp",
+          "/works/bundle-of-joy/room.mp4 | The camera moves backwards through an office made of points and glowing bubbles, until the points turn into the real front office",
+          "/works/bundle-of-joy/room-poster.webp",
           // The same steps cut upright, for phones.
-          "/works/farewell-season-16/room-tall.mp4",
-          "/works/farewell-season-16/room-tall-poster.webp",
+          "/works/bundle-of-joy/room-tall.mp4",
+          "/works/bundle-of-joy/room-tall-poster.webp",
         ].join("\n"),
       },
       {

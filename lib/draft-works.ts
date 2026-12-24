@@ -1,5 +1,7 @@
-import farewell from "@/content/works/farewell-season-16.json";
+import recap from "@/content/works/2112.json";
+import bundleOfJoy from "@/content/works/bundle-of-joy.json";
 import kidnesia from "@/content/works/kidnesia.json";
+import rollCall from "@/content/works/roll-call.json";
 import volunteers from "@/content/works/volunteer-profile-video.json";
 import type { BlockType, Project, Stream } from "./types";
 
@@ -27,7 +29,7 @@ export interface DraftWork {
   document: { version: number; kind: string; title: string; blocks: { type: string; data: Record<string, unknown> }[] };
 }
 
-export const DRAFT_WORKS = [farewell, kidnesia, volunteers] as DraftWork[];
+export const DRAFT_WORKS = [bundleOfJoy, rollCall, recap, kidnesia, volunteers] as DraftWork[];
 
 /** Vercel's own word for where this is running. The site itself says "production". */
 export const showsDraftWorks = (env: Record<string, string | undefined> = process.env): boolean => env.VERCEL_ENV === "preview";

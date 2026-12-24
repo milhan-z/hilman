@@ -54,6 +54,17 @@ test("a draft is a whole page: it passes the screen, and its chapters keep their
   assert.equal(new Set(ids(drafts)).size, ids(drafts).length);
 });
 
+test("a draft sends a reader on to another draft only while that one is there", () => {
+  const here = new Set(DRAFT_WORKS.map((draft) => draft.slug));
+  for (const draft of DRAFT_WORKS) {
+    const ways = [...JSON.stringify(draft.document).matchAll(/(?:\(|"url":")\/works\/([a-z0-9-]+)/g)].map((match) => match[1]);
+    for (const slug of ways) {
+      assert.ok(here.has(slug), `${draft.slug} links to /works/${slug}`);
+      assert.notEqual(slug, draft.slug, `${draft.slug} links to itself`);
+    }
+  }
+});
+
 for (const draft of DRAFT_WORKS) {
   test(`${draft.slug} can be brought into Studio as it is`, () => {
     const outcome = parseStudioJson(JSON.stringify(draft.document), "project");

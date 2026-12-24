@@ -1,0 +1,141 @@
+{
+  "slug": "roll-call",
+  "stream": "visual-stories",
+  "year": 2026,
+  "subtitle": "Everybody in our season by name, in a scrapbook made of paper",
+  "excerpt": "The happier half of the opening for our volunteers’ farewell. It calls everybody by name, it moves like stop motion, and nobody is missing.",
+  "cover": "/works/roll-call/cover.webp",
+  "thumbnail": "/works/roll-call/cover.webp",
+  "sort_order": 0.55,
+  "meta": {
+    "role": "Concept and direction, choosing the photos, the list of names",
+    "tools": ["Blender", "Google Sheets", "Claude"],
+    "client": "ITS Global Engagement, farewell of Volunteer Season 16, 21 December 2026"
+  },
+  "document": {
+    "version": 1,
+    "kind": "project",
+    "title": "Roll Call",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": { "text": "[Bundle of Joy](/works/bundle-of-joy) goes straight for the memories, and that makes it a little sad. I didn’t want us to stay there. So this comes right after it: a cheerful song, and all of us by name." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/roll-call/rollcall.mp4", "caption": "from the real front door to the first page", "fit": "cover" }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "After the sad part" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The two are one opening, for the minutes before the event starts. First you remember the place. Then you remember who was there with you: the volunteers, the management and the staff." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "I needed a song that could turn the mood around. The theme from *The Muppets* was on the list, with a few other theme songs. In the end it was *Roll Call* from *Thomas & Friends*. It has the right length, and it already calls the engines by name. In our video each of those names brings in one of our eight coordinators." }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "From a door to a page" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "Paper covers the front of the building piece by piece. Then the camera pulls back, and the whole front of the office is a page in a scrapbook." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "It moves in short, uneven steps, like stop motion. On the pages lie a few small things that belong to us: tape, stamps, and a boarding pass from Surabaya to the world, seat 16." }
+      },
+      {
+        "type": "image",
+        "data": {
+          "src": "/works/roll-call/pass.webp",
+          "alt": "A paper boarding pass: SUB to DUNIA, volunteer, seat 16, gate GE, S16",
+          "caption": "SUB is the airport of Surabaya, DUNIA is the world",
+          "width": 1196,
+          "height": 484
+        }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "Nobody can be missing" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The other volunteers are in group photos, with a paper label next to each face. I went through our photos and listed who is in which one. That made 47 photos and 49 names." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "What is the smallest set of photos that still has everybody in it? A small script worked that out, and the answer was 18." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/roll-call/dots.mp4", "caption": "a circle for each of us, a card for each photo", "fit": "cover" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "Some of us are in two or three of them. Then the label is in the photo with the fewest people." }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "Television first, then paper" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The style took a few tries. There was a retro TV version, and there were three quick tests of the same stage. The paper one grew into the scrapbook." }
+      },
+      {
+        "type": "gallery",
+        "data": {
+          "layout": "grid",
+          "items": [
+            {
+              "src": "/works/roll-call/stage-railway.webp",
+              "alt": "Style test: a cartoon landscape with a red steam engine pulling two wagons",
+              "caption": "test: a cartoon railway"
+            },
+            {
+              "src": "/works/roll-call/stage-paper.webp",
+              "alt": "Style test: a small theatre of cut paper with hills, clouds on strings and a row of coloured flags",
+              "caption": "test: cut paper"
+            },
+            {
+              "src": "/works/roll-call/stage-comic.webp",
+              "alt": "Style test: a comic page with empty panels in orange, teal and yellow",
+              "caption": "test: a comic"
+            }
+          ]
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "On the last page stands the word MEET. It gets pulled off, and FAREWELL lands in its place, letter by letter." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/roll-call/letters.mp4", "caption": "the last page", "fit": "cover" }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "Who did what" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The concept, the photos and the list of names are mine. Claude wrote the scripts that build the pages in Blender, and the one that picked the 18 photos. I corrected the name labels and went through three rounds of stills before the full render." }
+      },
+      {
+        "type": "link",
+        "data": {
+          "url": "/works/2112",
+          "title": "2112",
+          "description": "The main film: the year behind all those faces.",
+          "thumbnail": "/works/2112/cover.webp",
+          "presentation": "related"
+        }
+      }
+    ]
+  }
+}

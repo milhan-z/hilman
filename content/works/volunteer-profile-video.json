@@ -24,7 +24,7 @@
       },
       {
         "type": "youtube",
-        "data": { "youtube_id": "DVgs0wKcgy8", "caption": "the whole video, 7:04", "layout": "cinema", "span": "wide" }
+        "data": { "youtube_id": "DVgs0wKcgy8", "caption": "the whole video, 7:04", "layout": "cinema" }
       },
       { "type": "heading", "data": { "level": 2, "text": "The bird is one drawing" } },
       {
@@ -37,7 +37,7 @@
       },
       {
         "type": "loop-clip",
-        "data": { "src": "/works/volunteer-profile-video/wing.mp4", "caption": "how one picture becomes a bird", "fit": "cover", "span": "wide" }
+        "data": { "src": "/works/volunteer-profile-video/wing.mp4", "caption": "how one picture becomes a bird", "fit": "cover" }
       },
       {
         "type": "paragraph",
@@ -56,7 +56,7 @@
       },
       {
         "type": "loop-clip",
-        "data": { "src": "/works/volunteer-profile-video/bird.mp4", "caption": "and in the video", "fit": "cover", "span": "wide" }
+        "data": { "src": "/works/volunteer-profile-video/bird.mp4", "caption": "and in the video", "fit": "cover" }
       },
       { "type": "heading", "data": { "level": 2, "text": "Words that stay in the room" } },
       {
@@ -65,7 +65,7 @@
       },
       {
         "type": "loop-clip",
-        "data": { "src": "/works/volunteer-profile-video/credits.mp4", "caption": "credits in the corridor", "fit": "cover", "span": "wide" }
+        "data": { "src": "/works/volunteer-profile-video/credits.mp4", "caption": "credits in the corridor", "fit": "cover" }
       },
       {
         "type": "paragraph",
@@ -78,7 +78,7 @@
       },
       {
         "type": "loop-clip",
-        "data": { "src": "/works/volunteer-profile-video/timeline.mp4", "caption": "seven minutes of video in twenty seconds", "fit": "cover", "span": "wide" }
+        "data": { "src": "/works/volunteer-profile-video/timeline.mp4", "caption": "seven minutes of video in twenty seconds", "fit": "cover" }
       },
       { "type": "heading", "data": { "level": 2, "text": "From May to September" } },
       {
@@ -96,10 +96,10 @@
       {
         "type": "link",
         "data": {
-          "url": "/works/farewell-season-16",
-          "title": "Farewell, Season 16",
+          "url": "/works/bundle-of-joy",
+          "title": "Bundle of Joy",
           "description": "Four months later, the same walk is made of points.",
-          "thumbnail": "/works/farewell-season-16/cover.webp",
+          "thumbnail": "/works/bundle-of-joy/cover.webp",
           "presentation": "related"
         }
       }
