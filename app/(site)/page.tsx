@@ -59,7 +59,7 @@ export default async function HomePage() {
       title: "And also",
       rows: [
         { href: "/about", label: "About me", detail: "the longer story" },
-        { href: "/lab", label: "The Lab", detail: "things to play with" },
+        { href: "/lab", label: "The Lab", detail: "wild ideas you can try" },
       ],
     },
   ];

@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { PAGE_SCHEMAS } from "../components/admin/page-schemas";
 import { AboutSheet, aboutPhoto, afterGreeting } from "../components/about-sheet";
+import { rolesWithOpenLinks } from "../lib/about-roles";
+import { DRAFT_WORKS } from "../lib/draft-works";
 import { mockPages } from "../lib/mock";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 
@@ -108,6 +110,38 @@ test("on the paper: the story in handwriting, the note in red, curiosity and exp
   assert.ok(out.indexOf('id="focus-heading"') < out.indexOf('id="about-experience"'), "the notebook's own words first");
 });
 
+test("a role says what he did and where to see it, once he has written that", () => {
+  const roles = [
+    { year: "2026", text: "Vice Coordinator", place: "CommTECH", did: "Planned the days.\n\n  Cut the after movie.  ", link: "/works/camp", link_label: "How it went" },
+    { year: "2023", text: "Teacher", place: "A school" },
+  ];
+  const out = sheet(live, { roles });
+  assert.match(out, /CommTECH<\/p><ul[^>]*><li>Planned the days\.<\/li><li>Cut the after movie\.<\/li><\/ul>/, "one thing per line, blank lines left out");
+  assert.match(out, /<a class="[^"]*min-h-11[^"]*" href="\/works\/camp">How it went<\/a>/, "a link as tall as a finger");
+  assert.match(out, /A school<\/p><\/li>/, "and nothing after the place of a role that says no more");
+  assert.match(sheet(live, { roles: [{ ...roles[0], link: "https://its.ac.id", link_label: "" }] }), /<a [^>]*href="https:\/\/its\.ac\.id"[^>]*rel="noopener noreferrer"[^>]*>See more<\/a>|<a [^>]*rel="noopener noreferrer"[^>]*href="https:\/\/its\.ac\.id"[^>]*>See more<\/a>/);
+});
+
+test("a role does not lead to a work that is not on the site", () => {
+  const roles = [{ text: "A", link: "/works/camp" }, { text: "B", link: "/works?stream=film" }, { text: "C", link: "https://its.ac.id" }, { text: "D" }];
+  assert.deepEqual(rolesWithOpenLinks(roles, ["studio"]).map((role) => role.link), [undefined, "/works?stream=film", "https://its.ac.id", undefined]);
+  assert.deepEqual(rolesWithOpenLinks(roles, ["camp"]).map((role) => role.link)[0], "/works/camp");
+  assert.deepEqual(rolesWithOpenLinks([null, { text: " " }, { year: "2026" }, { text: "E" }], []).map((role) => role.text), ["E"], "a row without a role is not one");
+  assert.match(page, /rolesWithOpenLinks\(d\.timeline, /);
+});
+
+test("his two roles at ITS Global Engagement say what he did there", () => {
+  const roles = about.timeline.filter((role: { place: string }) => role.place === "ITS Global Engagement");
+  assert.equal(roles.length, 2);
+  for (const role of roles) {
+    const lines = role.did.split("\n");
+    assert.ok(lines.length >= 2 && lines.length <= 4, role.text);
+    for (const line of lines) assert.ok(line.length <= 110, line);
+    const work = role.link.match(/^\/works\/([a-z0-9-]+)$/)?.[1];
+    if (work) assert.ok(DRAFT_WORKS.some((draft) => draft.slug === work), work);
+  }
+});
+
 test("no software", () => {
   assert.ok(!("toolbox" in about), "no default");
   assert.ok(!PAGE_SCHEMAS.about.fields.some((f) => f.key === "toolbox"), "no field");
@@ -162,7 +196,7 @@ test("the Studio edits every part of it", () => {
   }
   assert.match(fields.get("lede")?.hint ?? "", /no need to say your name again/i);
   const timeline = fields.get("timeline");
-  assert.deepEqual(timeline?.kind === "objectList" && timeline.columns.map((c) => c.key), ["year", "text", "place"]);
+  assert.deepEqual(timeline?.kind === "objectList" && timeline.columns.map((c) => c.key), ["year", "text", "place", "did", "link", "link_label"]);
   assert.ok(!fields.has("currently"));
 });
 

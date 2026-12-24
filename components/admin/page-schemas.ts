@@ -1,4 +1,5 @@
 import { STORY_LOOK_CHOICES, STORY_LOOKS } from "@/lib/home-story";
+import { LAB_PLAY } from "@/lib/lab";
 import { PROFILE_VERSION } from "@/lib/profile-version";
 
 /**
@@ -21,6 +22,8 @@ export interface ListColumn {
   media?: boolean;
   /** A list of pictures, kept as the lines lib/home-story.ts reads. */
   pictures?: boolean;
+  /** With `pictures`: a short clip can be one of them, whatever the row's look. */
+  clips?: boolean;
 }
 
 /** `group` starts a new part of the form: a heading above this field. */
@@ -48,6 +51,12 @@ export interface PageSchema {
   blurb: string;
   fields: FieldSpec[];
 }
+
+/**
+ * The pages whose rows the database makes itself (ensure_core_pages). Any
+ * other page here has no row until it is saved for the first time.
+ */
+export const CORE_PAGES = ["home", "about", "connect"];
 
 export const PAGE_SCHEMAS: Record<string, PageSchema> = {
   home: {
@@ -162,11 +171,14 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         key: "timeline",
         label: "Work experience",
         itemLabel: "Role",
-        hint: "Newest first: when, what you did, and where. Shown on the sheet as a timeline.",
+        hint: "Newest first: when, your role, and where. Shown on the sheet as a timeline.",
         columns: [
           { key: "year", label: "When", placeholder: "July 2023 – July 2024" },
           { key: "text", label: "Role", multiline: true },
           { key: "place", label: "Where", placeholder: "Organisation or place" },
+          { key: "did", label: "What you did", multiline: true, hint: "One thing per line. Two or three are enough. Can stay empty." },
+          { key: "link", label: "Where the link goes", placeholder: "/works/… or https://…" },
+          { key: "link_label", label: "Words on the link", placeholder: "How it went" },
         ],
       },
       {
@@ -213,6 +225,32 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         rows: 3,
       },
       { kind: "text", key: "note", label: "Handwritten note", hint: "A short aside in the margin." },
+    ],
+  },
+
+  lab: {
+    slug: "lab",
+    title: "Lab",
+    blurb: "The wild ones: what you want to make, and what people can already try. Ink Field, the Doodle Pad and the three drawings stay under your ideas by themselves.",
+    fields: [
+      { kind: "longtext", key: "intro", label: "Introduction", hint: "One or two sentences beside the title.", rows: 3 },
+      {
+        kind: "objectList",
+        key: "ideas",
+        label: "Ideas",
+        itemLabel: "Idea",
+        hint: "A title is enough to start. An idea people can try goes to the top by itself.",
+        foldUnder: ["title"],
+        columns: [
+          { key: "title", label: "The idea", placeholder: "Somebody behind the wall" },
+          { key: "when", label: "Since when", placeholder: "November 2026" },
+          { key: "text", label: "What you want to make", multiline: true, hint: "What is it, and why does it not leave you alone? Two to four sentences. A new line starts a new paragraph." },
+          { key: "play", label: "What people can try", hint: "The part you can play with is code. Once it is built, you pick it here.", options: [{ value: "", label: "Nothing yet, it is still an idea" }, ...Object.entries(LAB_PLAY).map(([value, { label }]) => ({ value, label }))] },
+          { key: "pictures", label: "A picture or a short clip", pictures: true, clips: true, hint: "A sketch is fine. An idea people can try does not need one." },
+          { key: "link", label: "Where the link goes", placeholder: "/works/… or https://…" },
+          { key: "link_label", label: "Words on the link", placeholder: "What it became" },
+        ],
+      },
     ],
   },
 };

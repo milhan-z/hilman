@@ -21,6 +21,12 @@ export function fieldFrom(value: string | null): Stream | undefined {
   return (Object.keys(WORDS) as Stream[]).find((stream) => stream === value || WORDS[stream] === value);
 }
 
+/** Whether a link opens something: a work can be a draft still, or taken down in Studio. */
+export function opens(link: string, works: string[]): boolean {
+  const slug = link.match(/^\/works\/([^/?#]+)/)?.[1];
+  return !slug || works.includes(slug);
+}
+
 /** Which field a few words are about: "build them" is code, "edit videos" is film. */
 export function fieldNamed(words: string): Stream | undefined {
   if (/\b(cod|build|program|develop)/i.test(words)) return "digital-lab";

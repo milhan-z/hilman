@@ -1,5 +1,6 @@
 import type { JournalPost } from "./types";
 import { slugify } from "./utils";
+import { opens } from "./works-fields";
 
 /**
  * Home's one long scroll, as data.
@@ -159,10 +160,7 @@ export function storyPages(rows: unknown, note?: JournalPost | null): StoryPage[
  * on the site: before it is published, or after it was taken down in Studio.
  */
 export function withOpenLinks(pages: StoryPage[], works: string[]): StoryPage[] {
-  return pages.map((page) => {
-    const slug = page.link.match(/^\/works\/([^/?#]+)/)?.[1];
-    return !slug || works.includes(slug) ? page : { ...page, link: "/works", linkLabel: "See my work" };
-  });
+  return pages.map((page) => (opens(page.link, works) ? page : { ...page, link: "/works", linkLabel: "See my work" }));
 }
 
 export interface StoryPrint extends StoryPhoto {

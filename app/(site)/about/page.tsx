@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { AboutSheet, aboutPhoto, type AboutRole } from "@/components/about-sheet";
+import { AboutSheet, aboutPhoto } from "@/components/about-sheet";
 import { ContentUnavailablePage } from "@/components/content-unavailable";
 import { SectionReveal } from "@/components/motion";
 import { PersonalMoments } from "@/components/personal-moments";
 import { ArrowLink, Button, Kicker } from "@/components/ui";
-import { getPage, load } from "@/lib/data";
+import { rolesWithOpenLinks } from "@/lib/about-roles";
+import { getPage, getProjects, load } from "@/lib/data";
 import { resolveProfileData } from "@/lib/profile";
 
 export const revalidate = 60;
@@ -25,14 +26,12 @@ function text(value: unknown): string | undefined {
 }
 
 export default async function AboutPage() {
-  const pageRes = await load(() => getPage("about"));
+  const [pageRes, projectsRes] = await Promise.all([load(() => getPage("about")), load(getProjects)]);
   if (!pageRes.ok) {
     return <ContentUnavailablePage what="the About page" detail={pageRes.error} />;
   }
   const d = resolveProfileData("about", pageRes.value?.data);
-  const roles: AboutRole[] = Array.isArray(d.timeline)
-    ? d.timeline.filter((item: any) => item && typeof item.text === "string" && item.text.trim())
-    : [];
+  const roles = rolesWithOpenLinks(d.timeline, projectsRes.ok ? projectsRes.value.map((project) => project.slug) : undefined);
 
   return (
     <div className="mx-auto max-w-wide px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">

@@ -36,11 +36,14 @@ import { resolveLoopClipSrc } from "@/lib/loop-clip";
 export function LoopClipFacade({
   src,
   caption,
+  label,
   fit = "cover",
   layout = "default",
 }: {
   src: string;
   caption?: string;
+  /** What is in it, for a clip that has its words beside it instead of a caption. */
+  label?: string;
   fit?: "cover" | "contain";
   /** Presentation only. It never changes how the clip plays or when it mounts. */
   layout?: LoopClipLayout;
@@ -103,7 +106,7 @@ export function LoopClipFacade({
             loop
             playsInline
             preload="metadata"
-            aria-label={caption || undefined}
+            aria-label={caption || label || undefined}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             className={cn(

@@ -498,7 +498,7 @@ function ColumnInput({ column, row, onChange }: { column: ListColumn; row: Row; 
   if (column.media) return <MediaValue label={column.label} hint={column.hint} value={value} onChange={onChange} />;
   // Which look a sheet has decides whether a video belongs on it, and whether pictures do.
   if (column.pictures) {
-    return row.look === "note" ? null : <PicturesField label={column.label} value={value} onChange={onChange} clips={row.look === "film"} />;
+    return row.look === "note" ? null : <PicturesField label={column.label} value={value} onChange={onChange} clips={column.clips || row.look === "film"} />;
   }
   // What the chosen answer means is worth more here than a hint about all of them.
   const hint = column.options?.find((option) => option.value === value)?.hint ?? column.hint;

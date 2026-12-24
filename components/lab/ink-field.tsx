@@ -125,7 +125,10 @@ export function InkField({ density = 90 }: { density?: number }) {
     }
 
     resize();
-    const onResize = () => resize();
+    const onResize = () => {
+      resize();
+      if (reduced || paused) drawStatic();
+    };
     const onMove = (e: PointerEvent) => {
       const rect = canvas!.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;

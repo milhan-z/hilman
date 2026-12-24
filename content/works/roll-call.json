@@ -6,7 +6,7 @@
   "excerpt": "The happier half of the opening for our volunteers’ farewell. It calls everybody by name, it moves like stop motion, and nobody is missing.",
   "cover": "/works/roll-call/cover.webp",
   "thumbnail": "/works/roll-call/cover.webp",
-  "sort_order": 0.55,
+  "sort_order": 1.2,
   "meta": {
     "role": "Concept and direction, choosing the photos, the list of names",
     "tools": ["Blender", "Google Sheets", "Claude"],

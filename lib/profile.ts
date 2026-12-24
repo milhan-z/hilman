@@ -96,10 +96,34 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
     // In red at the end of the story, just above the people section — whose
     // kicker therefore no longer says the same thing.
     personal_note: "The people are part of the story, too.",
-    // Hilman's own, from his old About Me page.
+    // What he did at ITS Global Engagement is from his own monthly reports;
+    // the roles before it are from his old About Me page.
     timeline: [
-      { year: "February 2026 – now", text: "Media & Information volunteer", place: "ITS Global Engagement" },
-      { year: "2026", text: "Vice Coordinator, CommTECH", place: "ITS Global Engagement" },
+      {
+        year: "February 2026 – now",
+        text: "Media & Information volunteer",
+        place: "ITS Global Engagement",
+        did: [
+          "After movies for four of our programs, live reports, photos and print.",
+          "The volunteer profile video, and the three films of our farewell.",
+          "Small websites for our events: an invitation, a digital passport and a puzzle race.",
+          "In December, a class on after movies for the next volunteers.",
+        ].join("\n"),
+        link: "/works?stream=film",
+        link_label: "See the films",
+      },
+      {
+        year: "2026",
+        text: "Vice Coordinator, CommTECH",
+        place: "ITS Global Engagement",
+        did: [
+          "Two short programs for international students, twelve days each.",
+          "I planned the days and the visits, designed the print, and led two of the visits and a closing ceremony.",
+          "On the last day of the first one I also finished its after movie.",
+        ].join("\n"),
+        link: "https://youtu.be/_hi5oG1QzWQ",
+        link_label: "Watch the after movie",
+      },
       { year: "July 2023 – July 2024", text: "Coordinator of Daarul Rahman III Media", place: "PonPes Daarul Rahman III Depok" },
       { year: "July 2023 – July 2024", text: "Islamic Religious Education Teacher", place: "PonPes Daarul Rahman III Depok" },
       { year: "June 2021 – June 2023", text: "Graphic Design and Editing", place: "Daarul Rahman III Media" },
@@ -112,6 +136,29 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
     lede: "Have an idea in mind, a role that sounds like me, or something you’d love to make together? I’d like to hear about it.",
     availability: "Let’s talk about creative projects, tech, and collaborations, or simply get to know each other.",
     note: "A small hello is a good place to start.",
+  },
+  lab: {
+    intro: "Wild ideas I want to make. When a first version works, you can try it right here. If it gives you one of your own, even better.",
+    ideas: [
+      {
+        title: "Somebody behind the wall",
+        when: "November 2026",
+        play: "wall",
+        text: "For Global Night I set up a projection as decoration. What I had in mind was people pushing through a wall from behind. A video can show that, but it never notices who is standing in front of it.\nSo Claude and I built the first version of a wall that does. Touch it and a hand meets yours. Hold still and a face comes to look. Knock, and it knocks back as often as you did.",
+        pictures: "",
+        link: "",
+        link_label: "",
+      },
+      {
+        title: "Notes that write themselves",
+        when: "October 2026",
+        play: "",
+        text: "I often have to judge a speaker or sum up a meeting. So I want an app that listens, and shows the words while they are still being said.\nWhichever device starts is the microphone. Put the phone on the table, and the laptop reads along. At the end you pick what you need: a summary, the minutes, or a score for the speaker.",
+        pictures: "",
+        link: "",
+        link_label: "",
+      },
+    ],
   },
 };
 

@@ -1,7 +1,9 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
 import { Pic } from "@/components/cld-image";
 import { Button } from "@/components/ui";
+import type { AboutRole } from "@/lib/about-roles";
 import { mediaSrc } from "@/lib/cloudinary";
 import { PROFILE_DEFAULTS } from "@/lib/profile";
 
@@ -16,14 +18,12 @@ import { PROFILE_DEFAULTS } from "@/lib/profile";
  * things he gravitates towards in the old page's boxed style, and the way
  * on. Under it, his story in handwriting, ending on his note in red. On the
  * right, where his curiosity goes and his work experience, each under a
- * marker.
+ * marker; a role can say what he did there and lead to it.
  *
  * A server component, like the page: it ships no JavaScript. The pen under
  * the signature draws as the page opens; the two highlighted headings are
  * HandDrawnReveal's marker, which waits for the screen through InView.
  */
-
-export type AboutRole = { year?: string; text: string; place?: string };
 
 /** The card and the sheet, from the About page's resolved content. */
 export function AboutSheet({
@@ -150,6 +150,12 @@ export function AboutSheet({
                       {role.text}
                     </p>
                     {role.place && <p className="mt-0.5 text-[0.95rem] text-cream-soft">{role.place}</p>}
+                    {things(role.did).length > 0 && (
+                      <ul className="mt-2 max-w-[34rem] list-disc space-y-1 pl-4 text-base leading-snug marker:text-cream-red">
+                        {things(role.did).map((thing, at) => <li key={at}>{thing}</li>)}
+                      </ul>
+                    )}
+                    {role.link && <RoleLink href={role.link}>{role.link_label?.trim() || "See more"}</RoleLink>}
                   </li>
                 ))}
               </ol>
@@ -159,6 +165,16 @@ export function AboutSheet({
       )}
     </section>
   );
+}
+
+/** What he did there, one thing per line of the form's box. */
+const things = (did?: string) => (did ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+
+function RoleLink({ href, children }: { href: string; children: ReactNode }) {
+  const look = "inline-flex min-h-11 items-center font-medium underline decoration-cream-red decoration-2 underline-offset-4";
+  return /^https?:/.test(href)
+    ? <a href={href} target="_blank" rel="noopener noreferrer" className={look}>{children}</a>
+    : <Link href={href} className={look}>{children}</Link>;
 }
 
 /**
