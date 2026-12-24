@@ -1,0 +1,332 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { cleanPageData, PAGE_SCHEMAS, readField } from "../components/admin/page-schemas";
+import { HomeIndex } from "../components/story/home-index";
+import { HomeStory } from "../components/story/home-story";
+import { localTimeLine } from "../components/story/local-time";
+import { formatStoryPhotos, parseInk, parseStoryPhotos, storyPages, storyPrints, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
+import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
+import { PROFILE_VERSION } from "../lib/profile-version";
+import { publicReaders, READERS_SHOWN_FROM } from "../lib/readers";
+import { sayOnce } from "../lib/say-once";
+import type { JournalPost } from "../lib/types";
+import { fieldNamed } from "../lib/works-fields";
+import { curatedOrder } from "../lib/works-order";
+
+/**
+ * Home is one scroll: a hello, a yellow page, a few sheets of paper laid on
+ * top of each other. What is pinned here is what must stay true however it
+ * is restyled: everything is in the server's HTML, the plain page comes
+ * first, nothing takes the scrollbar over, and what Studio stores is what
+ * the page shows.
+ */
+
+const h = React.createElement;
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const home = PROFILE_DEFAULTS.home;
+const note = {
+  id: "n1", slug: "a-real-note", title: "A real note", excerpt: "What it starts with.",
+  cover_public_id: null, status: "published", featured: false, reading_minutes: 2, published_at: "2026-10-01T00:00:00Z",
+} satisfies JournalPost;
+const pages = storyPages(home.story, note);
+const out = renderToStaticMarkup(
+  h(HomeStory, {
+    headline: home.headline, intro: home.intro, statement: home.statement, statementNote: home.statement_note, pages,
+    portrait: { src: "https://images.example/hilman.png", alt: "Hilman", cutout: true },
+  })
+);
+
+/* ── what is on the page ──────────────────────────────────── */
+
+test("the first screen says who he is, what he does, and where the work is", () => {
+  assert.equal(out.match(/<h1\b/g)?.length, 1);
+  assert.match(out, /<h1[^>]*>Hello, I’m<br\/>.*?Hilman/);
+  assert.ok(home.headline.split(/\s+/).length <= 12, "in about ten words");
+  const words = out.replace(/<[^>]+>/g, "");
+  assert.ok(words.includes(home.headline.replaceAll("*", "")), "said in one plain sentence");
+  assert.ok(words.includes(home.intro), "with where he studies and who he works with");
+  assert.ok(out.indexOf('class="story-lead') < out.indexOf('href="/works"'), "then the way to the work…");
+  assert.ok(out.indexOf('href="/works"') < out.indexOf('data-look='), "…before anything has to be scrolled");
+  assert.match(out, /<img alt="Hilman" fetchPriority="high" loading="eager"/, "his photo is asked for first: it is the page's largest picture");
+});
+
+test("what he does leads to it: each thing in the sentence is a way into that work", () => {
+  const lead = out.match(/<p class="story-lead[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "";
+  assert.deepEqual([...lead.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((link) => [link[2], link[1]]), [
+    ["design interfaces", "/works?stream=design"],
+    ["build them", "/works?stream=code"],
+    ["edit videos", "/works?stream=film"],
+  ]);
+  assert.equal(fieldNamed("take photos"), "visual-stories");
+  assert.equal(fieldNamed("write code"), "digital-lab");
+  assert.equal(fieldNamed("cook"), undefined, "a word that is no field of his is only underlined");
+  const own = renderToStaticMarkup(h(HomeStory, { headline: "I *cook* and *draw posters*.", pages: [] }));
+  assert.doesNotMatch(own, /stream=code/);
+});
+
+test("his work lies around him: one print for each of the first sheets", () => {
+  const prints = storyPrints(pages);
+  assert.deepEqual(prints.map((print) => [print.label, print.href]), [["Design", "#design"], ["Build", "#build"], ["Film", "#film"]]);
+  for (const print of prints) {
+    assert.ok(!/\.mp4/.test(print.src), "a still, so nothing plays on the first screen");
+    assert.ok(out.includes(`<a href="${print.href}" class="story-pinned"`), `${print.label} is on the first screen`);
+  }
+  assert.ok(out.indexOf("story-pinned") < out.indexOf("data-look="));
+  assert.deepEqual(storyPrints(storyPages([{ look: "note", title: "Words", text: "x" }, { look: "fan", title: "No picture" }], note)), [], "and none where there is nothing to show");
+});
+
+test("the yellow page does not say the first screen again", () => {
+  const plain = (text: string) => text.toLowerCase().replace(/[^a-z ]/g, "").split(" ").filter((word) => word.length > 4);
+  const first = new Set(plain(home.headline));
+  assert.deepEqual(plain(home.statement).filter((word) => first.has(word)), []);
+});
+
+test("every sheet is in the HTML, finished, with one link further in", () => {
+  assert.equal(pages.length, home.story.length);
+  for (const page of pages) {
+    assert.match(out, new RegExp(`<h2 id="${page.id}-title"[^>]*>${page.title.replace(/[?.]/g, "\\$&")}</h2>`));
+    assert.ok(out.includes(`href="${page.link}"`), `${page.id} leads somewhere`);
+    assert.ok(out.includes(`id="${page.id}" class="story-target"`), `/#${page.id} is an address`);
+    assert.ok(out.includes(`<a href="#${page.id}" class="story-tab">${page.tab}</a>`), "and its tab goes there");
+  }
+  assert.doesNotMatch(out, /opacity:\s*0|visibility:\s*hidden|display:\s*none/, "nothing is sent hidden");
+  assert.match(out, /target="_blank" rel="noopener noreferrer">Open the invitation<span aria-hidden="true">↗<\/span><span class="sr-only"> \(opens in a new tab\)<\/span>/);
+});
+
+test("the starting pictures are files this site ships, each described", () => {
+  for (const row of home.story) {
+    for (const photo of parseStoryPhotos(row.pictures)) {
+      assert.ok(existsSync(new URL(`../public${photo.src}`, import.meta.url)), `public${photo.src}`);
+    }
+  }
+  for (const img of out.match(/<img [^>]*>/g) ?? []) {
+    // The prints around his portrait stand beside their own word, in one link.
+    if (img.includes("story-pinned-photo")) assert.match(img, /alt=""/);
+    else assert.match(img, /alt="[^"]+"/);
+  }
+  assert.match(out, /<source media="\(max-width: 1023px\)" srcSet="\/works\/bundle-of-joy\/room-tall-poster\.webp"\/>/, "the upright cut on a phone");
+  assert.ok(!out.includes("<video"), "no clip is fetched before it is near");
+});
+
+test("a sheet is left out when it has nothing to say", () => {
+  assert.deepEqual(storyPages(undefined), []);
+  assert.deepEqual(storyPages([{ look: "fan", title: "  " }, null, "x"]), []);
+  assert.equal(storyPages(home.story, null).length, home.story.length - 1, "no Journal yet, no Journal sheet");
+  const [own] = storyPages([{ look: "note", title: "My own words", text: "", tab: "" }], note);
+  assert.equal(own.title, "My own words");
+  assert.equal(own.text, note.excerpt, "a blank is filled from the entry");
+  assert.equal(own.link, "/journal/a-real-note");
+});
+
+test("two sheets never share an address, and none takes the page's own", () => {
+  const ids = storyPages([{ tab: "Main", title: "a" }, { tab: "Design", title: "b" }, { tab: "design!", title: "c" }, { tab: "✎", title: "d" }]).map((page) => page.id);
+  assert.deepEqual(ids, ["main-page", "design", "design-2", "page"]);
+});
+
+test("a sheet never points at a work nobody can open", () => {
+  const sheet = (link: string) => storyPages([{ title: "One", link, link_label: "See how it was made" }]);
+  const [open] = withOpenLinks(sheet("/works/here"), ["here"]);
+  assert.equal(open.link, "/works/here");
+  assert.equal(open.linkLabel, "See how it was made");
+  const [gone] = withOpenLinks(sheet("/works/not-there"), ["here"]);
+  assert.equal(gone.link, "/works", "a work that is not on the site leads to the list instead");
+  assert.equal(gone.linkLabel, "See my work");
+  for (const link of ["/works", "/about#people", "https://fs2-oct.vercel.app", ""]) {
+    assert.equal(withOpenLinks(sheet(link), [])[0].link, link, "every other link is left alone");
+  }
+  const [chapter] = withOpenLinks(sheet("/works/here#block-2"), ["here"]);
+  assert.equal(chapter.link, "/works/here#block-2");
+});
+
+test("Home checks its sheets against the list, unless the list could not be read", () => {
+  assert.match(read("app/(site)/page.tsx"), /projectsRes\.ok \? withOpenLinks\(sheets, projects\.map\(\(project\) => project\.slug\)\) : sheets/);
+});
+
+test("an unknown or missing look still draws, and a sheet can be words alone", () => {
+  const [page] = storyPages([{ look: "hologram", title: "Still here" }]);
+  assert.ok((STORY_LOOKS as readonly string[]).includes(page.look));
+  const words = renderToStaticMarkup(h(HomeStory, { pages: [{ ...page, photos: [{ src: "pending:abc", alt: "" }] }] }));
+  assert.match(words, /Still here/);
+  assert.ok(!words.includes("<img"), "a photo still on somebody's phone has no address yet");
+  assert.match(words, /class="story-signature/, "with no portrait the yellow is signed, not empty");
+});
+
+/* ── what Studio stores ───────────────────────────────────── */
+
+test("pictures survive the trip through one line of text each", () => {
+  const photos = [{ src: "hilman/a", alt: "Two people, one | of them waving" }, { src: "https://x.test/b.jpg", alt: "" }];
+  const stored = formatStoryPhotos(photos);
+  assert.equal(stored, "hilman/a | Two people, one   of them waving\nhttps://x.test/b.jpg");
+  assert.equal(formatStoryPhotos(parseStoryPhotos(stored)), stored, "and back");
+  assert.equal(parseStoryPhotos("hilman/a | typing ")[0].alt, "typing ", "the space before the next word is kept while it is typed");
+  assert.deepEqual(parseStoryPhotos("\n | no address\n"), []);
+  assert.deepEqual(parseStoryPhotos(null), []);
+});
+
+test("the pen goes under the words between asterisks, and never lets go of their comma", () => {
+  assert.deepEqual(parseInk("between *design*, *code* and *video*."), [
+    { text: "between ", ink: false },
+    { text: "design", ink: true, tail: "," },
+    { text: " ", ink: false },
+    { text: "code", ink: true },
+    { text: " and ", ink: false },
+    { text: "video", ink: true, tail: "." },
+  ]);
+  assert.deepEqual(parseInk("nothing marked"), [{ text: "nothing marked", ink: false }]);
+  assert.deepEqual(parseInk("a lone * star"), [{ text: "a lone * star", ink: false }]);
+});
+
+test("the Home form saves exactly what it shows", () => {
+  const schema = PAGE_SCHEMAS.home;
+  const shown = resolveProfileData("home", {});
+  const form = Object.fromEntries(schema.fields.map((field) => [field.key, readField(shown, field)]));
+  const saved = cleanPageData(schema, form, { field: "an old field, kept" }, Object.keys(home));
+  assert.deepEqual(resolveProfileData("home", saved).story, home.story);
+  assert.equal(saved.field, "an old field, kept", "what this form no longer shows is not thrown away");
+});
+
+test("the first screen's old sentences give way when they were only ever defaults", () => {
+  const stored = { headline: "I design interfaces, build them, and edit videos.", intro: "Informatics student at ITS in Surabaya.", statement: "My days move between *design*, *code* and *video*." };
+  const shown = resolveProfileData("home", stored);
+  for (const key of Object.keys(stored)) assert.equal(shown[key], home[key], key);
+});
+
+test("a default that was stored by accident gives way; one that was chosen does not", () => {
+  const old = "A curious mind.\nA little bit of everything.";
+  assert.equal(resolveProfileData("home", { headline: old }).headline, home.headline, "saved by an earlier form, never typed");
+  assert.equal(resolveProfileData("home", { headline: "Mine." }).headline, "Mine.");
+  assert.equal(resolveProfileData("home", { headline: old, profile_version: PROFILE_VERSION }).headline, old, "picked again on purpose");
+  assert.equal(resolveProfileData("home", { headline: "" }).headline, "", "and cleared stays cleared");
+});
+
+/* ── how it moves ─────────────────────────────────────────── */
+
+const css = read("components/story/story.css").replace(/\/\*[\s\S]*?\*\//g, "");
+
+test("the plain page comes first: nothing sticks or moves outside its conditions", () => {
+  const plain = css.slice(0, css.indexOf("@media screen and (prefers-reduced-motion: no-preference)"));
+  assert.ok(plain.length > 2000);
+  assert.doesNotMatch(plain, /position:\s*sticky|animation|transition|view-timeline/);
+  for (const [at] of css.matchAll(/@keyframes/g)) assert.ok(at);
+  const moving = css.slice(css.indexOf("@supports"));
+  assert.match(moving, /^@supports \(animation-timeline: view\(\)\) and \(timeline-scope: --story-open\) \{/);
+  assert.doesNotMatch(css.slice(0, css.indexOf("@supports")), /animation(-\w+)?:/, "every animation needs a scroll timeline to run on");
+});
+
+test("sheets stack only where a whole sheet fits", () => {
+  const stack = css.match(/@media ([^{]+)\{\s*\.story\[data-story="stacked"\] \.story-pages/)?.[1] ?? "";
+  assert.match(stack, /min-height: 34rem/);
+  const room = css.match(/--story-room: ([^;]+);/)?.[1] ?? "";
+  assert.match(room, /^calc\(100svh - var\(--story-nav\) - var\(--story-tab\) - var\(--story-gap\)\)$/, "measured with the phone's toolbar showing");
+  assert.doesNotMatch(room, /--story-edge/, "the margin at its sides grows with a wide window; taken off the height as well, the words no longer fit");
+  assert.match(css, /\.story\[data-story="stacked"\] \.story-sheet \{\s*height: var\(--story-room\)/);
+  assert.match(css, /\.story-room \{[^}]*height: var\(--story-room\)/, "the guard's ruler is exactly as tall as a sheet");
+});
+
+test("the layout never changes under someone who is reading", () => {
+  const guard = read("components/story/story-guard.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+  // It used to put the other layout on to see whether it fitted. On a laptop
+  // that made the yellow page vanish halfway through growing.
+  assert.equal(guard.match(/dataset\.story = /g)?.length, 1, "set in one place, once the answer is known");
+  assert.match(guard, /if \(story\.dataset\.story === next\) return;\s*const stay = placeIn\(story\);\s*story\.dataset\.story = next;\s*stay\(\);/, "and whoever is halfway stays where they were");
+  assert.match(out, /<span[^>]*class="story-room"/, "the ruler is in the page");
+});
+
+test("only what is cheap moves, and it is always an animation tied to the scrollbar", () => {
+  const frames = [...css.matchAll(/@keyframes ([\w-]+) \{([\s\S]*?\n {4}\})/g)];
+  assert.ok(frames.length >= 6);
+  for (const [, name, body] of frames) {
+    assert.match(name, /^story-/);
+    for (const [, property] of body.matchAll(/^\s+([\w-]+):/gm)) {
+      assert.match(property, /^(opacity|translate|rotate|scale|stroke-dash(array|offset))$/, `${name} moves ${property}`);
+    }
+  }
+  const animated = css.match(/animation: story-[\w-]+ linear both;/g) ?? [];
+  const timed = css.match(/animation: story-[\w-]+ linear both;\s*animation-timeline: (--story-open|var\(--story-line\));/g) ?? [];
+  assert.equal(timed.length, animated.length);
+});
+
+test("the page scrolls itself: nobody listens to the wheel, snaps, or runs a frame loop", () => {
+  assert.doesNotMatch(css, /scroll-snap|overscroll|scroll-behavior/);
+  for (const file of readdirSync(new URL("../components/story", import.meta.url)).filter((name) => name.endsWith(".tsx"))) {
+    const src = read(`components/story/${file}`);
+    assert.doesNotMatch(src, /"(scroll|wheel|touchmove)"|requestAnimationFrame|preventDefault|framer-motion|gsap/, file);
+  }
+});
+
+/* ── the end of the page ──────────────────────────────────── */
+
+test("going back with the keyboard to the first screen brings it back", () => {
+  const guard = read("components/story/story-guard.tsx");
+  assert.match(guard, /if \(own < 0\) \{\s*(?:\/\/[^\n]*\n\s*)*if \(window\.scrollY > 8\) window\.scrollTo\(\{ top: 0 \}\);\s*return;/, "the yellow lies over its links long before a sheet does");
+});
+
+test("nothing unseen lies over something that can be pressed", () => {
+  // The sentence waits, invisible, on top of the greeting and its two buttons.
+  const rules = [...css.matchAll(/\.story\[data-story="stacked"\] \.story-statement \{([^}]*)\}/g)].map((rule) => rule[1]);
+  const over = rules.find((rule) => /position: absolute/.test(rule)) ?? "";
+  assert.match(over, /pointer-events: none/);
+  assert.match(css, /\.story-strip \{[^}]*pointer-events: none/, "nor the empty places beside a tab");
+});
+
+test("the film's button stays where it is and says what it will do", () => {
+  const film = read("components/story/story-film.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(film, /\{clip && state !== "failed" && \(\s*<button/, "a button that goes away takes the keyboard's place with it");
+  for (const words of ["Pause", "Play it again", "Play it"]) assert.ok(film.includes(`"${words}"`), words);
+  assert.doesNotMatch(film, /\bloop\b|autoPlay/);
+});
+
+test("what the keyboard reaches is not left behind the header", () => {
+  assert.match(read("components/site-nav.tsx"), /<header[^>]*data-site-header/);
+  assert.match(read("app/globals.css"), /html:has\(\[data-site-header\]\) \{\s*scroll-padding-top: calc\(4rem \+ 1px \+ 0\.5rem\)/);
+  assert.match(css, /\.story-target \{[^}]*scroll-margin-top: -0\.5rem/, "and a sheet still lands right under it");
+});
+
+test("the contents page is plain links, and says so when there is nothing to list", () => {
+  const html = renderToStaticMarkup(
+    h(HomeIndex, {
+      heading: "What else is in here",
+      groups: [
+        { title: "Works", rows: [{ href: "/works/one", label: "One", detail: "2026" }], more: { href: "/works", label: "All works" } },
+        { title: "Journal", rows: [], empty: "The first note is still being written." },
+      ],
+    })
+  );
+  assert.match(html, /<a class="story-row group" href="\/works\/one"><span[^>]*>One<\/span><span aria-hidden="true" class="story-dots"><\/span><span[^>]*>2026<\/span><\/a>/);
+  assert.match(html, /The first note is still being written\./);
+});
+
+test("the clock is Surabaya's, whoever is looking", () => {
+  assert.equal(localTimeLine(new Date("2026-12-24T07:05:00Z")), "It’s 14:05 in Surabaya right now.");
+  assert.match(localTimeLine(new Date("2026-12-24T17:30:00Z")), /^It’s 00:30 in Surabaya right now, so I’ll probably answer in the morning\.$/);
+});
+
+/* ── said once ────────────────────────────────────────────── */
+
+test("a project's page does not repeat a sentence it has just said", () => {
+  const subtitle = "3rd Place and Most Enterprise-Ready Solution, CyberHack 2026 Sima Arôme Manufacturing Innovation Challenge";
+  assert.equal(
+    sayOnce("3rd Place and Most Enterprise-Ready Solution at CyberHack 2026. A control tower that follows every factory batch from intake to dispatch.", subtitle),
+    "A control tower that follows every factory batch from intake to dispatch."
+  );
+  assert.equal(sayOnce("CyberHack 2026 with Sima Arome, team project. 3rd Place and Most Enterprise-Ready Solution", subtitle), "CyberHack 2026 with Sima Arome, team project.");
+  assert.equal(sayOnce("A Laravel app for shared kos bills.", "Final project, built with Wildan Kevin"), "A Laravel app for shared kos bills.");
+  assert.equal(sayOnce("Personal project", "My personal project"), "Personal project", "two words are a label, not a repeat");
+  assert.equal(sayOnce(null, subtitle), "");
+});
+
+test("a pinned work really comes to the front", () => {
+  const list = [{ id: "a", featured: false, sort_order: 0 }, { id: "b", featured: true, sort_order: 3 }, { id: "c", featured: true, sort_order: 1 }, { id: "d", featured: false, sort_order: 2 }];
+  assert.deepEqual(list.sort(curatedOrder).map((work) => work.id), ["c", "b", "a", "d"]);
+  assert.match(read("lib/data.ts"), /isPublicProject\)\.sort\(curatedOrder\)/, "in every list, previous and next included");
+});
+
+test("a reader count is shown once it says something", () => {
+  assert.equal(publicReaders(3), null);
+  assert.equal(publicReaders(null), null);
+  assert.equal(publicReaders(READERS_SHOWN_FROM), `${READERS_SHOWN_FROM} readers`);
+});

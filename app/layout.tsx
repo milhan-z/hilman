@@ -4,6 +4,8 @@ import { SITE_NAME, siteUrl } from "@/lib/site";
 import "./globals.css";
 // The HILMAN BITS motion styles, in the same stylesheet as everything else.
 import "@/components/bits/bits.css";
+// Home's one long scroll, for the same reason: one stylesheet, one request.
+import "@/components/story/story.css";
 
 export const viewport: Viewport = {
   width: "device-width",

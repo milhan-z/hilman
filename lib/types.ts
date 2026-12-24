@@ -8,19 +8,19 @@ export const STREAMS: Record<Stream, { name: string; tagline: string; blurb: str
     name: "Design",
     tagline: "Layout, posters, brand, UI",
     blurb:
-      "Visual systems, posters, brand explorations, and interfaces — where composition and intent meet.",
+      "Visual systems, posters, brand explorations, and interfaces, where composition and intent meet.",
   },
   "visual-stories": {
     name: "Film & Photo",
     tagline: "Editing, photo, video, documentation",
     blurb:
-      "Editing, photography, videography, and documentation — telling stories through moving and still frames.",
+      "Editing, photography, videography, and documentation, telling stories through moving and still frames.",
   },
   "digital-lab": {
     name: "Code",
     tagline: "Web, tools, creative code",
     blurb:
-      "Programming, web builds, tools, and creative coding — finished tech projects with a story behind them.",
+      "Programming, web builds, tools, and creative coding: finished tech projects with a story behind them.",
   },
 };
 
@@ -190,6 +190,7 @@ export interface MessageRow {
 }
 
 export interface Settings {
+  /** No longer shown or edited: the rotating words left Home before this field did. */
   hero_roles: string[];
   socials: { label: string; url: string }[];
   nav: { label: string; href: string }[];
@@ -199,15 +200,18 @@ export interface Settings {
 /**
  * Fallbacks used when a settings row is missing.
  *
- * `socials` is deliberately empty. It used to hold placeholder profiles
- * (bare instagram.com / github.com links and a hello@hilman.site address)
- * which shipped to the live site and sent visitors to accounts that were not
- * Hilman's. An unset link is better than a wrong one: the UI hides the
- * section until real accounts are entered in Studio → Settings.
+ * `socials` holds only accounts Hilman named himself. It once held
+ * placeholders (bare instagram.com / github.com links and a hello@hilman.site
+ * address), which shipped to the live site and sent visitors to accounts that
+ * were not his, and after that nothing, which sent them nowhere. What is
+ * entered in Studio → Settings replaces the whole list, an empty one included.
  */
 export const DEFAULT_SETTINGS: Settings = {
   hero_roles: ["Designer", "Editor", "Programmer", "Storyteller", "Technologist"],
-  socials: [],
+  socials: [
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/hilman-azhar" },
+    { label: "GitHub", url: "https://github.com/milhan-z" },
+  ],
   nav: [
     { label: "Works", href: "/works" },
     { label: "Journal", href: "/journal" },

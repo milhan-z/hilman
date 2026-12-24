@@ -14,7 +14,7 @@ const buttonVariants = {
   pen: "bg-hl text-hl-ink", // primary — yellow marker
   ghost: "border border-line-strong text-ink",
   hl: "bg-hl text-hl-ink",
-  red: "bg-red text-[#220603]",
+  red: "bg-red text-red-ink",
   // ghost, drawn on the cream paper (About's card), which is light in both themes
   paper: "border border-cream-ink text-cream-ink",
 } as const;
@@ -114,7 +114,8 @@ export function Tag({
   );
   if (href)
     return (
-      <Link href={href} className={cls}>
+      // The chip stays small; what a finger can hit is 44px tall.
+      <Link href={href} className={cn(cls, "relative after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']")}>
         {children}
       </Link>
     );

@@ -146,7 +146,7 @@ export function GalleryCarousel({ items }: { items: GalleryItem[] }) {
                 />
               </ZoomTrigger>
               {item.caption && (
-                <figcaption className="mt-2 font-hand text-base text-faint">
+                <figcaption className="mt-2 font-hand text-lg leading-snug text-soft">
                   {item.caption}
                 </figcaption>
               )}

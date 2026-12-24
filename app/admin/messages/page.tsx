@@ -37,7 +37,7 @@ export default async function AdminMessagesPage(
     <div className="max-w-3xl">
       <h1 className="font-display text-2xl font-bold">Messages</h1>
       <p className="mt-1 text-sm text-soft">
-        Notes left through the Connect form. Archiving keeps a message; deleting destroys it.
+        Notes left through the Connect form. Archive what is done; an archived message can be deleted for good.
       </p>
 
       {error && (
@@ -52,7 +52,7 @@ export default async function AdminMessagesPage(
             key={f.key}
             href={f.key === "open" ? "/admin/messages" : `/admin/messages?view=${f.key}`}
             aria-current={f.key === active.key ? "page" : undefined}
-            className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+            className={`inline-flex min-h-11 items-center rounded-full px-3.5 text-sm transition-colors ${
               f.key === active.key
                 ? "bg-ink text-paper"
                 : "border border-line text-soft hover:border-pen hover:text-pen"

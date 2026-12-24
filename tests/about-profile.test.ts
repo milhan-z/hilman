@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { PAGE_SCHEMAS } from "../components/admin/page-schemas";
 import { AboutSheet, aboutPhoto, afterGreeting } from "../components/about-sheet";
+import { rolesWithOpenLinks } from "../lib/about-roles";
+import { SHIPPED_WORKS } from "../lib/shipped-works";
 import { mockPages } from "../lib/mock";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 
@@ -85,12 +87,14 @@ test("the card: the photo on its yellow block, the greeting signed in red, and t
   assert.ok(!sheet(live, { photo: null }).includes("<img"), "and with no photo the card is words alone");
   assert.equal(aboutPhoto({ portrait_cutout: "https://images.example/c.png", portrait: "https://images.example/p.jpg" })?.cutout, true);
   assert.equal(aboutPhoto({}), null);
+  const shipped = aboutPhoto(about)?.src ?? "";
+  assert.ok(shipped.startsWith("/") && existsSync(new URL(`../public${shipped}`, import.meta.url)), "the starting portrait needs no second connection");
 
   assert.match(out, /<h2 id="about-hello"[^>]*>Hi, I&#x27;m <span class="[^"]*font-hand[^"]*text-cream-red[^"]*">Hilman\.<span aria-hidden="true"[^>]*><svg[^>]*class="bits-draw text-hl"/, "Hilman. signed in red, the pen drawing under it");
   assert.match(out, /<p class="[^"]*text-cream-soft[^"]*">An Informatics student at ITS, with a soft spot for the creative side of things\.<\/p>/);
   assert.match(out, /<h3[^>]*>A few things I gravitate towards<\/h3><ul[^>]*>(<li[^>]*><span aria-hidden="true" class="text-cream-red">✦<\/span>[^<]+<\/li>){5}<\/ul>/, "the interests, in the old page's boxed style");
-  assert.match(out, /<a class="[^"]*bg-hl text-hl-ink[^"]*" href="\/connect">Let&#x27;s make something<\/a>/);
-  assert.match(out, /<a class="[^"]*border-cream-ink text-cream-ink[^"]*" href="\/works">Explore my work<\/a>/, "a ghost button drawn for the paper");
+  assert.match(out, /<a class="[^"]*bg-hl text-hl-ink[^"]*" data-tone="pen" href="\/connect">Let&#x27;s make something<\/a>/);
+  assert.match(out, /<a class="[^"]*border-cream-ink text-cream-ink[^"]*" data-tone="paper" href="\/works">See my work<\/a>/, "a ghost button drawn for the paper");
 });
 
 test("on the paper: the story in handwriting, the note in red, curiosity and experience beside them", () => {
@@ -104,6 +108,38 @@ test("on the paper: the story in handwriting, the note in red, curiosity and exp
   assert.match(out, /<h3 id="focus-heading"[^>]*><span aria-hidden="true" class="absolute[^"]*-z-10"><span class="bits-draw-holder"><span aria-hidden="true" data-trigger="view" class="bits-brush bits-marker text-hl"/);
   assert.match(out, /<ul aria-labelledby="focus-heading"[^>]*>(<li[^>]*><span aria-hidden="true" class="text-cream-red">↗<\/span><span>[^<]+<\/span><\/li>){4}<\/ul>/, "where his curiosity goes, four ways, in the red pen");
   assert.ok(out.indexOf('id="focus-heading"') < out.indexOf('id="about-experience"'), "the notebook's own words first");
+});
+
+test("a role says what he did and where to see it, once he has written that", () => {
+  const roles = [
+    { year: "2026", text: "Vice Coordinator", place: "CommTECH", did: "Planned the days.\n\n  Cut the after movie.  ", link: "/works/camp", link_label: "How it went" },
+    { year: "2023", text: "Teacher", place: "A school" },
+  ];
+  const out = sheet(live, { roles });
+  assert.match(out, /CommTECH<\/p><ul[^>]*><li>Planned the days\.<\/li><li>Cut the after movie\.<\/li><\/ul>/, "one thing per line, blank lines left out");
+  assert.match(out, /<a class="[^"]*min-h-11[^"]*" href="\/works\/camp">How it went<\/a>/, "a link as tall as a finger");
+  assert.match(out, /A school<\/p><\/li>/, "and nothing after the place of a role that says no more");
+  assert.match(sheet(live, { roles: [{ ...roles[0], link: "https://its.ac.id", link_label: "" }] }), /<a [^>]*href="https:\/\/its\.ac\.id"[^>]*rel="noopener noreferrer"[^>]*>See more<\/a>|<a [^>]*rel="noopener noreferrer"[^>]*href="https:\/\/its\.ac\.id"[^>]*>See more<\/a>/);
+});
+
+test("a role does not lead to a work that is not on the site", () => {
+  const roles = [{ text: "A", link: "/works/camp" }, { text: "B", link: "/works?stream=film" }, { text: "C", link: "https://its.ac.id" }, { text: "D" }];
+  assert.deepEqual(rolesWithOpenLinks(roles, ["studio"]).map((role) => role.link), [undefined, "/works?stream=film", "https://its.ac.id", undefined]);
+  assert.deepEqual(rolesWithOpenLinks(roles, ["camp"]).map((role) => role.link)[0], "/works/camp");
+  assert.deepEqual(rolesWithOpenLinks([null, { text: " " }, { year: "2026" }, { text: "E" }], []).map((role) => role.text), ["E"], "a row without a role is not one");
+  assert.match(page, /rolesWithOpenLinks\(d\.timeline, /);
+});
+
+test("his two roles at ITS Global Engagement say what he did there", () => {
+  const roles = about.timeline.filter((role: { place: string }) => role.place === "ITS Global Engagement");
+  assert.equal(roles.length, 2);
+  for (const role of roles) {
+    const lines = role.did.split("\n");
+    assert.ok(lines.length >= 2 && lines.length <= 4, role.text);
+    for (const line of lines) assert.ok(line.length <= 110, line);
+    const work = role.link.match(/^\/works\/([a-z0-9-]+)$/)?.[1];
+    if (work) assert.ok(SHIPPED_WORKS.some((shipped) => shipped.slug === work), work);
+  }
 });
 
 test("no software", () => {
@@ -158,9 +194,9 @@ test("the Studio edits every part of it", () => {
   for (const key of ["portrait_cutout", "lede", "interests", "story", "personal_note", "focus", "timeline", "community_story", "moments"]) {
     assert.ok(fields.has(key), key);
   }
-  assert.match(fields.get("lede")?.hint ?? "", /no need to say your name again/);
+  assert.match(fields.get("lede")?.hint ?? "", /no need to say your name again/i);
   const timeline = fields.get("timeline");
-  assert.deepEqual(timeline?.kind === "objectList" && timeline.columns.map((c) => c.key), ["year", "text", "place"]);
+  assert.deepEqual(timeline?.kind === "objectList" && timeline.columns.map((c) => c.key), ["year", "text", "place", "did", "link", "link_label"]);
   assert.ok(!fields.has("currently"));
 });
 

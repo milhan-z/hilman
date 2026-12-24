@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Connect",
-  description: "Start a conversation with Hilman — projects, collaborations, or just a good link.",
+  description: "Start a conversation with Hilman about a project, a collaboration, or just a good link.",
 };
 
 export default async function ConnectPage() {
@@ -52,16 +52,16 @@ export default async function ConnectPage() {
           {settings.socials.length > 0 && (
             <nav aria-label="Elsewhere" className="mt-10">
               <h2 className="font-mono text-xs uppercase tracking-widest text-soft">Elsewhere</h2>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-1.5">
                 {settings.socials.map((s) => (
                   <li key={s.label}>
                     <a
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-pen underline-offset-4 hover:underline"
+                      className="inline-flex min-h-11 items-center text-pen underline-offset-4 hover:underline"
                     >
-                      {s.label} ↗
+                      {s.label}<span aria-hidden className="ml-1.5">↗</span><span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   </li>
                 ))}

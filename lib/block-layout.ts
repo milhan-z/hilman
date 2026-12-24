@@ -38,7 +38,8 @@ import { cn } from "./utils";
 /** The three widths a block can occupy, and the classes that produce them. */
 export const SPAN_CLASSES = {
   prose: "max-w-prose mx-auto w-full px-5",
-  wide: "max-w-content mx-auto w-full px-5 sm:px-8",
+  // 72rem, and never so wide that a 16:9 picture fills the window's height.
+  wide: "max-w-[min(72rem,var(--media-wide))] mx-auto w-full px-5",
   full: "max-w-none w-full",
 } as const;
 

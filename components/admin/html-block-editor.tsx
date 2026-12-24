@@ -105,7 +105,7 @@ export function HtmlBlockEditor({
       )}
 
       <p className="text-xs text-faint">
-        Saved with the rest of the document — nothing here reaches the public site until you
+        Saved with the rest of the document. Nothing here reaches the public site until you
         publish.
       </p>
     </div>

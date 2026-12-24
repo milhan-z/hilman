@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { Field, TextArea, TextInput } from "./fields";
+import { TextInput } from "./fields";
 import { SaveStatus, DraftRecoveryNotice } from "./save-status";
 import { useEditorDraft } from "./use-editor-draft";
 import { saveSettingsData } from "@/app/admin/actions";
@@ -43,14 +43,14 @@ export function linkProblem(url: string): string | null {
   try {
     parsed = new URL(value);
   } catch {
-    return "Not a valid URL — include https://";
+    return "Not a valid address. Start it with https://";
   }
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
     return "Use an https:// link or a mailto: address.";
   }
   const path = parsed.pathname.replace(/\/+$/, "");
   if (!path && PLACEHOLDER_HOSTS.includes(parsed.hostname)) {
-    return "This is the site's front page, not your profile — add your username.";
+    return "This is the site's front page, not your profile. Add your username.";
   }
   return null;
 }
@@ -60,7 +60,6 @@ type NavRow = { label: string; href: string };
 
 export function SettingsForm({ settings }: { settings: Settings }) {
   const draft = useEditorDraft("settings", {
-    hero_roles: settings.hero_roles.join("\n"),
     socials: (settings.socials ?? []) as Row[],
     nav: (settings.nav ?? []) as NavRow[],
   });
@@ -78,10 +77,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
     draft.markSaving();
     startTransition(async () => {
       const res = await saveSettingsData({
-        hero_roles: snapshot.hero_roles
-          .split("\n")
-          .map((r) => r.trim())
-          .filter(Boolean),
         socials: snapshot.socials
           .map((s) => ({ label: s.label.trim(), url: s.url.trim() }))
           .filter((s) => s.label && s.url),
@@ -105,19 +100,11 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         onDiscard={draft.discardRecovery}
       />
 
-      <Field label="Hero roles" hint="One per line — these rotate on the home page.">
-        <TextArea
-          rows={6}
-          value={draft.value.hero_roles}
-          onChange={(e) => draft.setValue((p) => ({ ...p, hero_roles: e.target.value }))}
-        />
-      </Field>
-
       <fieldset className="rounded-md border border-line bg-surface p-4">
         <legend className="px-1 text-sm font-medium text-ink">Where to find you</legend>
         <p className="mb-3 text-xs text-soft">
-          Only accounts you actually use. Empty means the “Elsewhere” lists stay hidden rather
-          than pointing somewhere wrong.
+          Only accounts you actually use. They stand at the end of Home, on Connect and in the
+          footer. With none here, those places leave them out.
         </p>
 
         {draft.value.socials.length === 0 && (

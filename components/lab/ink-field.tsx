@@ -125,7 +125,10 @@ export function InkField({ density = 90 }: { density?: number }) {
     }
 
     resize();
-    const onResize = () => resize();
+    const onResize = () => {
+      resize();
+      if (reduced || paused) drawStatic();
+    };
     const onMove = (e: PointerEvent) => {
       const rect = canvas!.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
@@ -157,16 +160,16 @@ export function InkField({ density = 90 }: { density?: number }) {
     <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
       <canvas
         ref={canvasRef}
-        className="h-[320px] w-full touch-none sm:h-[400px]"
-        aria-label="Ink Field — generative flow field. Move your cursor to stir the ink."
+        className="h-[320px] w-full touch-pan-y sm:h-[400px]"
+        aria-label="Ink Field, a generative flow field. A cursor or a finger stirs the ink."
         role="img"
       />
       <div className="flex items-center justify-between border-t border-line px-4 py-2.5">
-        <p className="font-hand text-lg text-faint">move your cursor — the ink follows</p>
+        <p className="font-hand text-lg text-faint">move across it, the ink follows</p>
         <button
           type="button"
           onClick={() => setPaused((v) => !v)}
-          className="min-h-11 rounded px-3 py-1.5 text-xs font-medium text-soft transition-colors hover:bg-n-100 hover:text-ink sm:min-h-0"
+          className="min-h-11 rounded px-3 py-1.5 text-xs font-medium text-soft transition-colors hover:bg-n-100 hover:text-ink"
         >
           {paused ? "Resume" : "Pause"}
         </button>

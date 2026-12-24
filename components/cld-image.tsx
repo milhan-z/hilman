@@ -56,6 +56,8 @@ export function Pic({
         fill
         sizes={sizes}
         preload={priority}
+        loading={priority ? undefined : loading}
+        fetchPriority={fetchPriority}
         unoptimized={unoptimized}
         className={cn("object-cover", className)}
       />

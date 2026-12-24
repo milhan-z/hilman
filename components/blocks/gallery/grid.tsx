@@ -54,7 +54,7 @@ export function GalleryGrid({
             />
           </ZoomTrigger>
           {item.caption && (
-            <figcaption className="mt-1.5 font-hand text-base text-faint">{item.caption}</figcaption>
+            <figcaption className="mt-2 font-hand text-lg leading-snug text-soft">{item.caption}</figcaption>
           )}
         </figure>
       ))}

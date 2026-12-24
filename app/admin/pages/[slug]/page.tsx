@@ -5,7 +5,7 @@ import {
   StructuredPageEditor,
 } from "@/components/admin/structured-page-editor";
 import { InitPagesButton } from "@/components/admin/init-pages-button";
-import { PAGE_SCHEMAS } from "@/components/admin/page-schemas";
+import { CORE_PAGES, PAGE_SCHEMAS } from "@/components/admin/page-schemas";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { PROFILE_DEFAULTS, resolveProfileData } from "@/lib/profile";
 
@@ -13,13 +13,14 @@ const PUBLIC_PATH: Record<string, string> = {
   home: "/",
   about: "/about",
   connect: "/connect",
+  lab: "/lab",
 };
 
 export default async function PageEditorPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
   const schema = PAGE_SCHEMAS[params.slug];
   const supabase = await createServerSupabase();
-  const { data: page, error } = await supabase
+  const { data: saved, error } = await supabase
     .from("pages")
     .select("*")
     .eq("slug", params.slug)
@@ -36,6 +37,10 @@ export default async function PageEditorPage(props: { params: Promise<{ slug: st
     );
   }
 
+  // Only the core pages are made by the database. Any other one with a form
+  // opens with what the site shows now, and its first save makes the row.
+  const page = saved ?? (schema && !CORE_PAGES.includes(params.slug) ? { slug: params.slug, title: schema.title, data: {} } : null);
+
   // A missing row is not a missing route. Offer to create it instead of 404ing
   // into a dead end that points at a destructive seed script.
   if (!page) {
@@ -47,7 +52,7 @@ export default async function PageEditorPage(props: { params: Promise<{ slug: st
           This page doesn&apos;t exist in the database yet.
         </p>
         <InitPagesButton missing={[params.slug]} />
-        <Link href="/admin/pages" className="inline-block text-sm text-pen hover:underline">
+        <Link href="/admin/pages" className="inline-flex min-h-11 items-center text-sm text-pen hover:underline">
           ← All pages
         </Link>
       </div>
@@ -56,9 +61,9 @@ export default async function PageEditorPage(props: { params: Promise<{ slug: st
 
   return (
     <div className="max-w-3xl">
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-bold">Edit page: {page.title}</h1>
-        <Link href="/admin/pages" className="text-sm text-pen hover:underline">
+        <Link href="/admin/pages" className="inline-flex min-h-11 items-center text-sm text-pen hover:underline">
           ← All pages
         </Link>
       </div>

@@ -4,7 +4,8 @@ A living creative archive for **Hilman**, working between **design · media · t
 Built like a designer's notebook: paper surfaces, a highlighter, an ink pen, and a
 red pen — disciplined, not scrapbook.
 
-- **Public site:** Home, Works (3 streams), project details rendered by a
+- **Public site:** Home (one scroll: a hello, then a sheet each for design,
+  code, film, people and writing), Works (3 streams), project details rendered by a
   polymorphic block engine, Journal, Lab (live experiments), About, Connect.
 - **CMS (`/admin`):** single-owner studio — projects & journal with a
   drag-reorder block builder, form-based page editors, media library (signed
@@ -14,7 +15,7 @@ red pen — disciplined, not scrapbook.
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 16.3 (App Router) + React 19, TypeScript, Server Actions |
+| Framework | Next.js 16.5 (App Router) + React 19, TypeScript, Server Actions |
 | Styling | Tailwind CSS + CSS-variable design tokens (dark/light) |
 | Animation | Framer Motion (respects `prefers-reduced-motion`) |
 | DB + Auth | Supabase (Postgres, Auth, RLS) via `@supabase/ssr` |

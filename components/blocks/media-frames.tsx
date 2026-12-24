@@ -52,12 +52,12 @@ export function BrowserFrame({
         </span>
         <span
           aria-hidden
-          className="ml-1 min-w-0 flex-1 truncate rounded bg-line px-2 py-0.5 text-2xs text-faint"
+          className="ml-1 min-w-0 flex-1 truncate rounded bg-line px-2 py-0.5 text-2xs text-soft"
         >
           {label ?? ""}
         </span>
       </div>
-      <div className="bg-n-900">{children}</div>
+      <div className="bg-black">{children}</div>
     </div>
   );
 }
@@ -79,7 +79,7 @@ export function PhoneFrame({
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-[280px] overflow-hidden rounded-[1.75rem] border-[6px] border-line-strong bg-n-900 shadow-lift",
+        "mx-auto w-full max-w-[280px] overflow-hidden rounded-[1.75rem] border-[6px] border-line-strong bg-black shadow-lift",
         className
       )}
     >

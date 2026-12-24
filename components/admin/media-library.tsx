@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
-import { Field, TextInput, inputCls } from "./fields";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Field, TextArea, TextInput, inputCls } from "./fields";
+import { MobileSheet } from "./mobile-sheet";
 import { uploadToCloudinary } from "./upload";
 import {
   deleteMedia,
@@ -13,22 +13,43 @@ import {
   type MediaReference,
 } from "@/app/admin/actions";
 import { mediaSrc } from "@/lib/cloudinary";
-import { useRouter } from "next/navigation";
 import type { MediaRow } from "@/lib/types";
 
 const initialState: ActionState = { status: "idle" };
 
+/** A picture that cannot be described to somebody who cannot see it. */
+const needsWords = (item: MediaRow) => item.kind === "image" && !item.alt?.trim();
+
+/**
+ * The media library: pictures you can look through, and one opened at a time.
+ *
+ * Every card used to carry its whole form (id, description, title, folder,
+ * Save, Delete), so thirteen photos were a page four screens long with a
+ * delete button every few centimetres. Now the wall is only pictures, and
+ * what can be done to one of them is on the sheet it opens.
+ */
 export function MediaLibrary({ media }: { media: MediaRow[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [folder, setFolder] = useState("hilman");
+  const [inFolder, setInFolder] = useState("");
+  const [query, setQuery] = useState("");
+  const [onlyBare, setOnlyBare] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const folders = Array.from(new Set(media.map((m) => m.folder).filter(Boolean))) as string[];
-  const [filter, setFilter] = useState<string>("");
 
-  const visible = filter ? media.filter((m) => m.folder === filter) : media;
+  const folders = Array.from(new Set(media.map((m) => m.folder).filter(Boolean))) as string[];
+  const bare = media.filter(needsWords).length;
+  const wanted = query.trim().toLowerCase();
+  const visible = media.filter(
+    (m) =>
+      (!inFolder || m.folder === inFolder) &&
+      (!onlyBare || needsWords(m)) &&
+      (!wanted || [m.title, m.alt, m.public_id].some((text) => text?.toLowerCase().includes(wanted)))
+  );
+  const open = media.find((m) => m.id === openId) ?? null;
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
@@ -57,34 +78,50 @@ export function MediaLibrary({ media }: { media: MediaRow[] }) {
 
   return (
     <div>
-      {/* uploader */}
-      <div className="rounded-lg border border-dashed border-line-strong bg-surface p-5">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="w-48">
-            <Field label="Folder">
-              <TextInput value={folder} onChange={(e) => setFolder(e.target.value)} />
-            </Field>
-          </div>
-          <label
-            className={`inline-flex min-h-[44px] cursor-pointer items-center rounded bg-hl px-5 text-sm font-medium text-hl-ink hover:opacity-90 ${busy ? "opacity-50" : ""}`}
-          >
-            {busy ? "Uploading…" : "Upload files"}
-            <input
-              ref={fileRef}
-              type="file"
-              multiple
-              className="sr-only"
-              disabled={busy}
-              onChange={(e) => onFiles(e.target.files)}
-            />
-          </label>
-          {folders.length > 0 && (
-            <select
-              aria-label="Filter by folder"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              className={`${inputCls} max-w-[200px]`}
-            >
+      <div className="flex flex-wrap items-end gap-3">
+        <label
+          className={`inline-flex min-h-12 cursor-pointer items-center rounded-md bg-hl px-5 text-sm font-semibold text-hl-ink focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pen hover:opacity-90 ${busy ? "opacity-50" : ""}`}
+        >
+          {busy ? "Uploading…" : "Upload"}
+          <input ref={fileRef} type="file" multiple className="sr-only" disabled={busy} onChange={(e) => onFiles(e.target.files)} />
+        </label>
+        <div className="w-40">
+          <Field label="Into folder">
+            <TextInput value={folder} onChange={(e) => setFolder(e.target.value)} />
+          </Field>
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-red">
+          {error}
+        </p>
+      )}
+      {warnings.length > 0 && (
+        <div role="alert" className="mt-3 rounded border border-red bg-red-soft p-3">
+          <p className="text-sm font-semibold text-red">Uploaded, but not fully filed</p>
+          <ul className="mt-1.5 space-y-1 text-xs text-soft">
+            {warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-soft">
+            The file is in Cloudinary. Upload it again to retry the library entry.
+          </p>
+        </div>
+      )}
+
+      {media.length > 0 && (
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            aria-label="Search the library"
+            placeholder="Search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className={`${inputCls} min-w-0 flex-1 sm:max-w-xs`}
+          />
+          {folders.length > 1 && (
+            <select aria-label="Show one folder" value={inFolder} onChange={(e) => setInFolder(e.target.value)} className={`${inputCls} !w-auto max-w-[12rem]`}>
               <option value="">All folders</option>
               {folders.map((f) => (
                 <option key={f} value={f}>
@@ -93,232 +130,192 @@ export function MediaLibrary({ media }: { media: MediaRow[] }) {
               ))}
             </select>
           )}
+          {bare > 0 && (
+            <button
+              type="button"
+              aria-pressed={onlyBare}
+              onClick={() => setOnlyBare(!onlyBare)}
+              className={`min-h-12 rounded border px-3.5 text-sm transition-colors ${onlyBare ? "border-hl bg-hl font-semibold text-hl-ink" : "border-line-strong text-soft hover:text-ink"}`}
+            >
+              {bare} without a description
+            </button>
+          )}
         </div>
-        {error && (
-          <p role="alert" className="mt-3 text-sm text-red">
-            {error}
-          </p>
-        )}
-        {warnings.length > 0 && (
-          <div role="alert" className="mt-3 rounded border border-red bg-red-soft p-3">
-            <p className="text-sm font-semibold text-red">Uploaded, but not fully filed</p>
-            <ul className="mt-1.5 space-y-1 text-xs text-soft">
-              {warnings.map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
-            <p className="mt-2 text-xs text-soft">
-              The file is in Cloudinary. Upload it again to retry the library entry.
-            </p>
-          </div>
-        )}
-        <p className="mt-3 text-xs text-soft">
-          Uploads are signed server-side and land in Cloudinary; images get f_auto/q_auto on delivery.
-        </p>
-      </div>
+      )}
 
-      {/* grid */}
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {visible.map((m) => (
-          <MediaCard key={m.id} item={m} />
-        ))}
-        {visible.length === 0 && (
-          <p className="col-span-full rounded border border-dashed border-line-strong p-10 text-center text-sm text-soft">
-            {filter ? `Nothing filed under “${filter}”.` : "Nothing in the library yet."}
-          </p>
-        )}
-      </div>
+      {visible.length > 0 ? (
+        <ul className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
+          {visible.map((m) => (
+            <li key={m.id}>
+              <Thumb item={m} onOpen={() => setOpenId(m.id)} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-5 rounded border border-dashed border-line-strong p-10 text-center text-sm text-soft">
+          {media.length === 0 ? "Nothing in the library yet. Upload a photo and it will be here." : "Nothing matches that."}
+        </p>
+      )}
+
+      {open && <MediaDetail key={open.id} item={open} onClose={() => setOpenId(null)} />}
     </div>
   );
 }
 
-function MetaSave() {
-  const { pending } = useFormStatus();
+function Thumb({ item, onOpen }: { item: MediaRow; onOpen: () => void }) {
+  const src = item.kind === "image" ? mediaSrc(item.public_id, { width: 400 }) : null;
+  const bare = needsWords(item);
   return (
     <button
-      type="submit"
-      disabled={pending}
-      className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded border border-line px-3 py-1.5 text-xs hover:border-pen hover:text-pen disabled:opacity-50"
+      type="button"
+      onClick={onOpen}
+      aria-label={`${item.title || item.alt || "Untitled"}${bare ? ", without a description" : ""}`}
+      className="relative block aspect-square w-full overflow-hidden rounded border border-line bg-n-100"
     >
-      {pending ? "…" : "Save"}
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+      ) : (
+        <span className="flex h-full items-center justify-center p-2 text-center text-xs text-soft">{item.title || item.format || "File"}</span>
+      )}
+      {/* The one thing worth finding on this wall: a picture nobody has described. */}
+      {bare && <span aria-hidden className="absolute right-1.5 top-1.5 h-3 w-3 rounded-full border-2 border-[#0a0a0a] bg-hl" />}
     </button>
   );
 }
 
-type DeleteStage =
-  | { step: "idle" }
-  | { step: "checking" }
-  | { step: "confirm"; refs: MediaReference[] }
-  | { step: "deleting" }
-  | { step: "error"; message: string };
+type Usage = { status: "checking" } | { status: "known"; references: MediaReference[] } | { status: "unknown"; reason: string };
 
-function MediaCard({ item }: { item: MediaRow }) {
+function MediaDetail({ item, onClose }: { item: MediaRow; onClose: () => void }) {
   const router = useRouter();
-  const [state, action] = useActionState(updateMediaMeta, initialState);
+  const [state, action, saving] = useActionState(updateMediaMeta, initialState);
   const [copied, setCopied] = useState(false);
-  const [stage, setStage] = useState<DeleteStage>({ step: "idle" });
-  const src = item.kind === "image" ? mediaSrc(item.public_id, { width: 400 }) : null;
+  const [usage, setUsage] = useState<Usage>({ status: "checking" });
+  const [asking, setAsking] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const src = item.kind === "image" ? mediaSrc(item.public_id, { width: 1000 }) : null;
 
-  /**
-   * Deleting an asset is checked against the content that still points at it,
-   * so a picture used by a published case study cannot disappear on one click.
-   */
-  async function startDelete() {
-    setStage({ step: "checking" });
-    const usage = await getMediaReferences(item.public_id);
+  // Where it is used is worth knowing before anything is changed, and it is
+  // what decides how deleting is asked about.
+  useEffect(() => {
+    let cancelled = false;
+    void getMediaReferences(item.public_id).then((answer) => {
+      if (!cancelled) setUsage(answer);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [item.public_id]);
 
-    // A lookup that failed is not an empty list. It used to come back as one,
-    // and this panel would then offer a clean "nothing uses it" delete for an
-    // asset whose usage nobody had actually managed to check.
-    if (usage.status === "unknown") {
-      setStage({ step: "error", message: usage.reason });
-      return;
-    }
-    setStage({ step: "confirm", refs: usage.references });
-  }
+  const used = usage.status === "known" ? usage.references : [];
 
-  async function confirmDelete(force: boolean) {
-    setStage({ step: "deleting" });
-    const res = await deleteMedia(item.id, item.public_id, item.kind, { force });
+  async function destroy() {
+    setDeleting(true);
+    setFailure(null);
+    const res = await deleteMedia(item.id, item.public_id, item.kind, { force: used.length > 0 });
+    setDeleting(false);
     if (res.status === "error") {
-      setStage({ step: "error", message: res.message ?? "Delete failed." });
+      setFailure(res.message ?? "Delete failed.");
       return;
     }
-    setStage({ step: "idle" });
+    onClose();
     router.refresh();
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
-      <div className="relative aspect-square bg-n-100">
+    <MobileSheet open onClose={onClose} title={item.title || "Photo"} size="wide">
+      <div className="space-y-5 pb-4">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={src}
-            alt={item.alt ?? item.public_id}
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-3xl" aria-hidden>
-            📄
-          </div>
-        )}
-      </div>
-      <div className="space-y-2 p-3">
-        <button
-          type="button"
-          onClick={() => {
-            navigator.clipboard.writeText(item.public_id);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          }}
-          className="w-full truncate rounded bg-n-100 px-2 py-1.5 text-left font-mono text-xs text-soft hover:text-pen"
-          title="Copy public_id"
-        >
-          {copied ? "copied ✓" : item.public_id}
-        </button>
-        <form action={action} className="space-y-2">
+          <img src={src} alt={item.alt ?? ""} className="mx-auto max-h-[38dvh] rounded border border-line object-contain" />
+        ) : null}
+
+        <form action={action} className="space-y-4">
           <input type="hidden" name="id" value={item.id} />
-          <input
-            name="alt"
-            defaultValue={item.alt ?? ""}
-            placeholder="alt text"
-            aria-label={`Alt text for ${item.public_id}`}
-            className="min-h-12 w-full rounded border border-line bg-raise px-2.5 py-1.5 text-base outline-none focus:border-pen sm:min-h-0 sm:text-xs"
-          />
-          <input
-            name="title"
-            defaultValue={item.title ?? ""}
-            placeholder="title"
-            aria-label={`Title for ${item.public_id}`}
-            className="min-h-12 w-full rounded border border-line bg-raise px-2.5 py-1.5 text-base outline-none focus:border-pen sm:min-h-0 sm:text-xs"
-          />
-          <input
-            name="folder"
-            defaultValue={item.folder ?? ""}
-            placeholder="folder"
-            aria-label={`Folder for ${item.public_id}`}
-            className="min-h-12 w-full rounded border border-line bg-raise px-2.5 py-1.5 text-base outline-none focus:border-pen sm:min-h-0 sm:text-xs"
-          />
-          <div className="flex items-center justify-between">
-            <MetaSave />
-            <button
-              type="button"
-              onClick={startDelete}
-              disabled={stage.step === "checking" || stage.step === "deleting"}
-              className="text-xs text-red underline-offset-4 hover:underline disabled:opacity-50"
-            >
-              {stage.step === "checking"
-                ? "Checking…"
-                : stage.step === "deleting"
-                  ? "Deleting…"
-                  : "Delete"}
-            </button>
+          <Field label="What is in it" hint="Read out to people who cannot see the picture. Say what it shows, not that it is a picture.">
+            <TextArea name="alt" rows={2} defaultValue={item.alt ?? ""} />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name" hint="Only for you, to find it again.">
+              <TextInput name="title" defaultValue={item.title ?? ""} />
+            </Field>
+            <Field label="Folder">
+              <TextInput name="folder" defaultValue={item.folder ?? ""} />
+            </Field>
           </div>
-          {state.status === "error" && (
-            <p role="alert" className="text-xs text-red">
-              {state.message}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" disabled={saving} className="min-h-12 rounded-md bg-hl px-5 text-sm font-semibold text-hl-ink disabled:opacity-50">
+              {saving ? "Saving…" : "Save"}
+            </button>
+            <p role="status" className={`text-sm ${state.status === "error" ? "text-red" : "text-soft"}`}>
+              {state.status === "error" ? state.message : state.status === "success" && !saving ? "Saved" : ""}
             </p>
-          )}
+          </div>
         </form>
 
-        {stage.step === "confirm" && (
-          <div className="rounded border border-line-strong bg-raise p-2.5 text-xs">
-            {stage.refs.length === 0 ? (
-              <p className="text-soft">
-                Nothing references this file. Delete it from Cloudinary and the library?
-              </p>
-            ) : (
-              <>
-                <p className="font-semibold text-red">
-                  Still used by {stage.refs.length} item{stage.refs.length > 1 ? "s" : ""}:
-                </p>
-                <ul className="mt-1 space-y-0.5 text-soft">
-                  {stage.refs.slice(0, 5).map((r, i) => (
-                    <li key={`${r.kind}-${r.ref_id}-${i}`}>
-                      <span className="font-mono text-soft">{r.kind}</span> — {r.label}
-                    </li>
-                  ))}
-                  {stage.refs.length > 5 && <li>…and {stage.refs.length - 5} more</li>}
-                </ul>
-                <p className="mt-1.5 text-soft">
-                  Deleting now leaves those places with a broken image.
-                </p>
-              </>
-            )}
-            <div className="mt-2.5 flex gap-2">
-              <button
-                type="button"
-                onClick={() => confirmDelete(stage.refs.length > 0)}
-                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded bg-red px-2.5 py-1 text-xs font-semibold text-[#220603]"
-              >
-                {stage.refs.length ? "Delete anyway" : "Delete"}
+        <div className="border-t border-line pt-4 text-sm text-soft">
+          {usage.status === "checking" && <p>Looking up where it is used…</p>}
+          {usage.status === "unknown" && <p className="text-red">{usage.reason}</p>}
+          {usage.status === "known" && (used.length === 0 ? (
+            <p>Not used anywhere yet.</p>
+          ) : (
+            <>
+              <p className="font-medium text-ink">Used in</p>
+              <ul className="mt-1 space-y-0.5">
+                {used.slice(0, 6).map((r, i) => (
+                  <li key={`${r.kind}-${r.ref_id}-${i}`}>{r.label} <span className="text-soft">({r.kind.replace("block:", "inside a ")})</span></li>
+                ))}
+                {used.length > 6 && <li>and {used.length - 6} more</li>}
+              </ul>
+            </>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard.writeText(item.public_id);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1500);
+            }}
+            className="min-h-12 rounded border border-line-strong px-4 text-sm text-soft hover:text-ink"
+          >
+            {copied ? "Copied" : "Copy its address"}
+          </button>
+          {!asking && (
+            <button
+              type="button"
+              // A lookup that failed is not an empty list: with no answer to
+              // "is it used?", there is no delete to offer.
+              disabled={usage.status !== "known"}
+              onClick={() => setAsking(true)}
+              className="ml-auto min-h-12 px-3 text-sm text-red disabled:opacity-50"
+            >
+              Delete
+            </button>
+          )}
+        </div>
+
+        {asking && (
+          <div className="rounded border border-red bg-red-soft p-4 text-sm">
+            <p className="font-semibold text-red">{used.length ? `Still used in ${used.length} ${used.length === 1 ? "place" : "places"}` : "Delete this file for good?"}</p>
+            <p className="mt-1 text-soft">
+              {used.length ? "Deleting it leaves a missing picture there." : "Nothing uses it. It goes from the library and from Cloudinary, and cannot be brought back."}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={destroy} disabled={deleting} className="min-h-12 rounded bg-red px-4 font-semibold text-red-ink disabled:opacity-50">
+                {deleting ? "Deleting…" : used.length ? "Delete anyway" : "Delete"}
               </button>
-              <button
-                type="button"
-                onClick={() => setStage({ step: "idle" })}
-                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded border border-line px-2.5 py-1 text-xs"
-              >
-                Cancel
+              <button type="button" onClick={() => setAsking(false)} className="min-h-12 rounded border border-line-strong px-4">
+                Keep it
               </button>
             </div>
           </div>
         )}
-
-        {stage.step === "error" && (
-          <p role="alert" className="text-xs text-red">
-            {stage.message}{" "}
-            <button
-              type="button"
-              onClick={() => setStage({ step: "idle" })}
-              className="underline"
-            >
-              dismiss
-            </button>
-          </p>
-        )}
+        {failure && <p role="alert" className="text-sm text-red">{failure}</p>}
       </div>
-    </div>
+    </MobileSheet>
   );
 }

@@ -1,0 +1,104 @@
+{
+  "slug": "2112",
+  "stream": "visual-stories",
+  "year": 2026,
+  "subtitle": "The recap: our year as volunteers in eight minutes",
+  "excerpt": "The main film of our farewell on 21 December. It starts with the silly moments, goes through the year in order, and ends in our office.",
+  "cover": "/works/2112/cover.webp",
+  "thumbnail": "/works/2112/cover.webp",
+  "sort_order": 1.3,
+  "meta": {
+    "role": "Idea and direction, choosing the footage and the photos, the edit",
+    "tools": ["Premiere Pro", "After Effects", "Blender"],
+    "client": "ITS Global Engagement, farewell of Volunteer Season 16, 21 December 2026"
+  },
+  "document": {
+    "version": 1,
+    "kind": "project",
+    "title": "2112",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": { "text": "Our farewell was on 21 December, and its main film is cut to *2112* by Reality Club. It is 8 minutes and 12 seconds long, and there is a whole year of volunteering in it." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/2112/title.mp4", "caption": "a wall of our own reels, and the title taped onto it", "fit": "cover" }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "The first idea, finished last" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "This is where the whole farewell began. At the end of October I wanted to take the footage we already had and cut it to the epilogue from *La La Land*, where everything goes by once more in a few minutes." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The song changed and the idea stayed. The film opens with *September* and nothing but silly moments. Then a clock ticks, there are a few words from the staff, and the year starts again at the beginning, in October 2025." }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "Every cut" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "A clip from the first months stays for four seconds, which is two bars of the song. When the band comes in, it is one bar. Near the end there are only photos, 45 of them, and right before the peak a new one comes every second." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/2112/cuts.mp4", "caption": "the whole film as its cuts, read from the project file", "fit": "cover" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "I put 104 markers on the song while the middle of the film was still empty. The cuts follow them, and the bars in between." }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "The portal" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The peak of the song has no words. The clouds open, nine of our photos come through them, and the colours keep changing. I picked the photos and their order. The first and the last one fill the whole screen." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/2112/portal.mp4", "caption": "two of the nine, in After Effects", "fit": "cover" }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "Our office, one last time" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The last scene starts at the photos on our board, moves on to the shelf, and keeps going back until you see the whole room. Then the room comes apart, and only points are left." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/2112/table.mp4", "caption": "from the shelf to the last few points", "fit": "cover" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "In [Bundle of Joy](/works/bundle-of-joy) the points turn into the real office. Here it is the other way round." }
+      },
+      {
+        "type": "heading",
+        "data": { "level": 2, "text": "What stayed and what went" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "There were more than 200 clips to go through for the silly part alone. The first cut of the year had 126 pieces. I threw out 15 of them and put in 11 photos instead." }
+      },
+      {
+        "type": "link",
+        "data": {
+          "url": "/works/volunteer-profile-video",
+          "title": "Season 16 Volunteer Profile Video",
+          "description": "From August: seven minutes about the same people, and the first walk backwards out of that office.",
+          "thumbnail": "/works/volunteer-profile-video/cover.webp",
+          "presentation": "related"
+        }
+      }
+    ]
+  }
+}

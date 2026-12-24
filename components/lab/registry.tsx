@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import { WallLoading } from "./wall-still";
 
 /**
  * Registry for `custom` blocks — maps a component name (stored in the CMS)
@@ -10,6 +11,7 @@ import type { ComponentType } from "react";
 const registry: Record<string, ComponentType<any>> = {
   "ink-field": dynamic(() => import("./ink-field").then((m) => m.InkField), { ssr: false }),
   "doodle-pad": dynamic(() => import("./doodle-pad").then((m) => m.DoodlePad), { ssr: false }),
+  wall: dynamic(() => import("./wall").then((m) => m.Wall), { ssr: false, loading: WallLoading }),
 };
 
 export function CustomBlock({

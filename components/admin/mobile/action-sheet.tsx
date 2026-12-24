@@ -106,7 +106,7 @@ export function ActionSheet({
                       item.onSelect?.();
                       close();
                     }}
-                    className="min-h-12 rounded-md bg-red text-sm font-semibold text-white"
+                    className="min-h-12 rounded-md bg-red text-sm font-semibold text-red-ink"
                   >
                     {item.label}
                   </button>

@@ -23,7 +23,7 @@ import { DEFAULT_SETTINGS } from "@/lib/types";
 export default function NotFound({ params }: { params?: Promise<unknown> }) {
   const isPage = params !== undefined;
   return (
-    <div className="dotgrid flex min-h-screen flex-col items-center justify-center px-5 py-16 text-center">
+    <main id="main" className="dotgrid flex min-h-screen flex-col items-center justify-center px-5 py-16 text-center">
       {/* The card pulled from the drawer, drawn on the notebook's cream paper
           (light in either theme). At most 70% of a phone's width, so the
           title below stays on the first screen. */}
@@ -48,7 +48,7 @@ export default function NotFound({ params }: { params?: Promise<unknown> }) {
         Back to the first page →
       </Link>
       <nav aria-label="Other sections" className="mt-8">
-        <p className="font-hand text-lg text-faint">or open another section —</p>
+        <p className="font-hand text-lg text-faint">or open another section</p>
         <ul className="mt-2 flex flex-wrap justify-center gap-x-1 gap-y-1">
           {DEFAULT_SETTINGS.nav.map((item) => (
             <li key={item.href}>
@@ -62,6 +62,6 @@ export default function NotFound({ params }: { params?: Promise<unknown> }) {
           ))}
         </ul>
       </nav>
-    </div>
+    </main>
   );
 }

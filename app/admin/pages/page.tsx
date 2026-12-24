@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { InitPagesButton } from "@/components/admin/init-pages-button";
-import { PAGE_SCHEMAS } from "@/components/admin/page-schemas";
+import { CORE_PAGES, PAGE_SCHEMAS } from "@/components/admin/page-schemas";
 
 const PUBLIC_PATH: Record<string, string> = {
   home: "/",
   about: "/about",
   connect: "/connect",
+  lab: "/lab",
 };
 
 export default async function AdminPagesPage() {
@@ -16,16 +17,21 @@ export default async function AdminPagesPage() {
     .select("slug, title, updated_at")
     .order("slug");
 
-  const rows = pages ?? [];
-  const present = new Set(rows.map((p) => p.slug));
-  const missing = Object.keys(PAGE_SCHEMAS).filter((slug) => !present.has(slug));
+  const saved = pages ?? [];
+  const present = new Set(saved.map((p) => p.slug));
+  const missing = CORE_PAGES.filter((slug) => !present.has(slug));
+  // The others open with what the site shows now, and get their row when saved.
+  const rows = [
+    ...saved,
+    ...Object.values(PAGE_SCHEMAS).filter(({ slug }) => !present.has(slug) && !CORE_PAGES.includes(slug)),
+  ];
 
   return (
     <div className="max-w-3xl space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold">Pages</h1>
         <p className="mt-1 text-sm text-soft">
-          The written parts of Home, About, and Connect — edited as forms, not JSON.
+          The written parts of Home, About, Connect and the Lab, as forms.
         </p>
       </div>
 

@@ -1,3 +1,7 @@
+import { STORY_LOOK_CHOICES, STORY_LOOKS } from "@/lib/home-story";
+import { LAB_PLAY } from "@/lib/lab";
+import { PROFILE_VERSION } from "@/lib/profile-version";
+
 /**
  * What each editable page actually contains.
  *
@@ -6,7 +10,24 @@
  * `{ year, text }` — the form knows.
  */
 
-export type FieldSpec =
+export interface ListColumn {
+  key: string;
+  label: string;
+  hint?: string;
+  multiline?: boolean;
+  placeholder?: string;
+  /** A fixed set of answers. The first one is what a new row starts with. */
+  options?: { value: string; label: string; hint?: string }[];
+  /** One picture, chosen from the library. */
+  media?: boolean;
+  /** A list of pictures, kept as the lines lib/home-story.ts reads. */
+  pictures?: boolean;
+  /** With `pictures`: a short clip can be one of them, whatever the row's look. */
+  clips?: boolean;
+}
+
+/** `group` starts a new part of the form: a heading above this field. */
+export type FieldSpec = { group?: string } & (
   | { kind: "text"; key: string; label: string; hint?: string; placeholder?: string }
   | { kind: "longtext"; key: string; label: string; hint?: string; rows?: number }
   | { kind: "media"; key: string; label: string; hint?: string }
@@ -18,8 +39,11 @@ export type FieldSpec =
       label: string;
       hint?: string;
       itemLabel: string;
-      columns: { key: string; label: string; multiline?: boolean; placeholder?: string }[];
-    };
+      columns: ListColumn[];
+      /** Long rows fold away, each under the first of these that has a value. */
+      foldUnder?: string[];
+    }
+);
 
 export interface PageSchema {
   slug: string;
@@ -28,54 +52,67 @@ export interface PageSchema {
   fields: FieldSpec[];
 }
 
+/**
+ * The pages whose rows the database makes itself (ensure_core_pages). Any
+ * other page here has no row until it is saved for the first time.
+ */
+export const CORE_PAGES = ["home", "about", "connect"];
+
 export const PAGE_SCHEMAS: Record<string, PageSchema> = {
   home: {
     slug: "home",
     title: "Home",
-    blurb:
-      "Your introduction, followed by full project sections. Pin published Projects and arrange their order in Projects to curate Home; all pinned works appear. With no pins, Home shows the first three published works. Covers, summaries and contributions come from each project. Journal follows, then Play, your About community story, and the invitation.",
+    blurb: "One long scroll: your hello, a sentence, then the sheets below, one on top of the other. After them Home lists your works and notes by itself.",
     fields: [
       {
+        group: "First screen",
         kind: "longtext",
         key: "headline",
-        label: "Opening headline",
-        hint: "A short introduction that sounds like you. Keep it easy to read on a phone.",
-        rows: 3,
+        label: "What you do",
+        hint: "The line under your name. About ten words: a stranger reads this one first. Words between *asterisks* open that kind of work: design, build or code, edit or film.",
+        rows: 2,
       },
       {
         kind: "longtext",
         key: "intro",
-        label: "Positioning sentence",
-        hint: "One or two sentences a stranger can understand. Shown under your name.",
-        rows: 3,
+        label: "Who you are",
+        hint: "One line under that: what you study, where, and who you work with.",
+        rows: 2,
       },
+      { kind: "media", key: "portrait", label: "Another photo", hint: "Optional. Without one, Home uses your portrait from About." },
+      { kind: "text", key: "portrait_alt", label: "Photo description", hint: "What is in that photo, for people who cannot see it." },
       {
-        kind: "text",
-        key: "note",
-        label: "Personal note",
-        hint: "A small detail, interest, or thought. Appears on the notebook cover when no Home photo is set.",
+        group: "The yellow page",
+        kind: "longtext",
+        key: "statement",
+        label: "Your sentence",
+        hint: "Put *asterisks* around a word and the red pen underlines it.",
+        rows: 2,
       },
-      { kind: "media", key: "portrait", label: "Home photo", hint: "An optional real photo of you or a moment you want to share. Cloudinary public_id or Cloudinary image URL." },
-      { kind: "text", key: "portrait_alt", label: "Photo description", hint: "Describe the image for people using a screen reader." },
-      { kind: "text", key: "portrait_caption", label: "Photo caption", hint: "A short story or detail about this moment." },
+      { kind: "text", key: "statement_note", label: "Under it", hint: "What the sheets that follow are about." },
       {
-        kind: "text",
-        key: "journal_hook",
-        label: "Journal link label",
-        hint: "Text on the link to the journal, e.g. “Read the notes”.",
+        group: "The sheets",
+        kind: "objectList",
+        key: "story",
+        label: "Sheets",
+        itemLabel: "Sheet",
+        hint: "One thing about you per sheet, and one link further in. Five is plenty: every extra sheet makes Home longer.",
+        foldUnder: ["tab", "title"],
+        columns: [
+          { key: "tab", label: "Word on the tab", placeholder: "Design" },
+          { key: "look", label: "What lies on it", options: STORY_LOOKS.map((value) => ({ value, ...STORY_LOOK_CHOICES[value] })) },
+          { key: "title", label: "Title" },
+          { key: "text", label: "The story", multiline: true, hint: "Two or three sentences. On a phone more than that pushes the picture off the sheet." },
+          { key: "result", label: "One line worth its own row", placeholder: "A prize, a number, a date" },
+          { key: "pictures", label: "Pictures", pictures: true },
+          { key: "link", label: "Where the link goes", placeholder: "/works/… or https://…" },
+          { key: "link_label", label: "Words on the link", placeholder: "Read the case study" },
+        ],
       },
-      {
-        kind: "text",
-        key: "field",
-        label: "Creative interests",
-        hint: "Shown beside your studies, e.g. “Design · Media · Code”. Leave empty to omit your interests.",
-      },
-      {
-        kind: "text",
-        key: "based",
-        label: "Based in",
-        hint: "An optional public location beside your studies and interests. Leave empty to omit it.",
-      },
+      { group: "The end of Home", kind: "text", key: "closing_heading", label: "Invitation" },
+      { kind: "text", key: "closing_text", label: "Under it", hint: "What people can write to you about." },
+      { group: "The footer, on every page", kind: "text", key: "note", label: "Personal note", hint: "One short line beside your name." },
+      { kind: "text", key: "based", label: "Based in", hint: "Optional." },
     ],
   },
 
@@ -91,14 +128,14 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         label: "Portrait cut-out",
         hint: "A half-body photo of you with the background removed (a transparent PNG), about 4:5. Shown on the card's yellow block.",
       },
-      { kind: "media", key: "portrait", label: "Portrait", hint: "Used on the yellow block when there is no cut-out. Cloudinary public_id or Cloudinary image URL." },
+      { kind: "media", key: "portrait", label: "Portrait", hint: "Used on the yellow block when there is no cut-out." },
       { kind: "text", key: "portrait_alt", label: "Portrait description", hint: "Describe your photo for people using a screen reader." },
       { kind: "text", key: "portrait_caption", label: "Portrait caption", hint: "Optional. A few handwritten words under the photo." },
       {
         kind: "longtext",
         key: "lede",
         label: "Introduction",
-        hint: "One sentence on the card, under “Hi, I’m Hilman.” — no need to say your name again.",
+        hint: "One sentence on the card, under “Hi, I’m Hilman.” No need to say your name again.",
         rows: 3,
       },
       {
@@ -134,11 +171,14 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         key: "timeline",
         label: "Work experience",
         itemLabel: "Role",
-        hint: "Newest first: when, what you did, and where. Shown on the sheet as a timeline.",
+        hint: "Newest first: when, your role, and where. Shown on the sheet as a timeline.",
         columns: [
           { key: "year", label: "When", placeholder: "July 2023 – July 2024" },
           { key: "text", label: "Role", multiline: true },
           { key: "place", label: "Where", placeholder: "Organisation or place" },
+          { key: "did", label: "What you did", multiline: true, hint: "One thing per line. Two or three are enough. Can stay empty." },
+          { key: "link", label: "Where the link goes", placeholder: "/works/… or https://…" },
+          { key: "link_label", label: "Words on the link", placeholder: "How it went" },
         ],
       },
       {
@@ -159,10 +199,10 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         key: "moments",
         label: "Personal moments",
         itemLabel: "Moment",
-        hint: "A photo and a small story from your life. Photos are optional; text-only moments also work. Use a Cloudinary public_id or Cloudinary image URL.",
+        hint: "A photo and a small story from your life. Photos are optional; a moment can be words alone.",
         columns: [
           { key: "title", label: "Moment title", placeholder: "A moment worth remembering" },
-          { key: "image", label: "Photo", placeholder: "Cloudinary public_id or Cloudinary URL" },
+          { key: "image", label: "Photo", media: true },
           { key: "alt", label: "Image description", placeholder: "Describe what is in the photo" },
           { key: "caption", label: "The story", multiline: true },
         ],
@@ -185,6 +225,32 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         rows: 3,
       },
       { kind: "text", key: "note", label: "Handwritten note", hint: "A short aside in the margin." },
+    ],
+  },
+
+  lab: {
+    slug: "lab",
+    title: "Lab",
+    blurb: "The wild ones: what you want to make, and what people can already try. Ink Field, the Doodle Pad and the three drawings stay under your ideas by themselves.",
+    fields: [
+      { kind: "longtext", key: "intro", label: "Introduction", hint: "One or two sentences beside the title.", rows: 3 },
+      {
+        kind: "objectList",
+        key: "ideas",
+        label: "Ideas",
+        itemLabel: "Idea",
+        hint: "A title is enough to start. An idea people can try goes to the top by itself.",
+        foldUnder: ["title"],
+        columns: [
+          { key: "title", label: "The idea", placeholder: "Somebody behind the wall" },
+          { key: "when", label: "Since when", placeholder: "November 2026" },
+          { key: "text", label: "What you want to make", multiline: true, hint: "What is it, and why does it not leave you alone? Two to four sentences. A new line starts a new paragraph." },
+          { key: "play", label: "What people can try", hint: "The part you can play with is code. Once it is built, you pick it here.", options: [{ value: "", label: "Nothing yet, it is still an idea" }, ...Object.entries(LAB_PLAY).map(([value, { label }]) => ({ value, label }))] },
+          { key: "pictures", label: "A picture or a short clip", pictures: true, clips: true, hint: "A sketch is fine. An idea people can try does not need one." },
+          { key: "link", label: "Where the link goes", placeholder: "/works/… or https://…" },
+          { key: "link_label", label: "Words on the link", placeholder: "What it became" },
+        ],
+      },
     ],
   },
 };
@@ -211,7 +277,11 @@ export function readField(data: Record<string, any>, field: FieldSpec): any {
   }
 }
 
-/** Drop unused optional fields, but retain an intentional blank over a public default. */
+/**
+ * Drop unused optional fields, but retain an intentional blank over a public
+ * default. The version stamp says these values were seen and saved, so none
+ * of them is mistaken for a forgotten default later (lib/profile.ts).
+ */
 export function cleanPageData(
   schema: PageSchema,
   form: Record<string, any>,
@@ -244,5 +314,6 @@ export function cleanPageData(
     const text = String(value ?? "").trim();
     if (text || preserveEmpty.has(field.key)) out[field.key] = text;
   }
+  out.profile_version = PROFILE_VERSION;
   return out;
 }

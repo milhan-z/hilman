@@ -97,7 +97,7 @@ const GalleryBlock: BlockFC = ({ data }) => {
 const YouTubeBlock: BlockFC = ({ data }) => {
   if (resolveYouTubeLayout(data) === "cinema") {
     return (
-      <div className="!max-w-none rounded-lg bg-n-900 px-3 py-4 sm:px-8 sm:py-8">
+      <div className="!max-w-none rounded-lg border border-line bg-black px-3 py-4 sm:px-8 sm:py-8 [&_figcaption]:text-white/75">
         <div className="mx-auto max-w-4xl">
           <YouTubeFacade youtubeId={data.youtube_id} caption={data.caption} />
         </div>
@@ -291,7 +291,7 @@ export function BlockRenderer({ blocks }: { blocks: Block[] }) {
           const Renderer = renderers[block.type];
           if (!Renderer) return null;
           return (
-            <div key={block.id} id={`block-${block.id}`} className={cn("scroll-mt-24", blockLayoutClasses(block.data, block.type))}>
+            <div key={block.id} id={`block-${block.id}`} className={cn("scroll-mt-6", blockLayoutClasses(block.data, block.type))}>
               <Renderer data={block.data ?? {}} />
             </div>
           );

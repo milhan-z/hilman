@@ -199,9 +199,9 @@ export async function signOut() {
 
 /** Turns a Postgres error from the save functions into something readable. */
 function saveError(error: { code?: string; message: string }): string {
-  if (error.code === "23505") return "That slug is already taken — pick another one.";
+  if (error.code === "23505") return "That slug is already taken. Pick another one.";
   if (error.code === "42501") return "This account isn't allowed to edit the site.";
-  if (error.code === "P0002") return "That item no longer exists — it may have been deleted.";
+  if (error.code === "P0002") return "That item no longer exists. It may have been deleted.";
   if (error.code === "PGRST202")
     return "The save function is missing from the database. Apply supabase/migrations/0004_atomic_saves.sql.";
   return error.message;
@@ -455,31 +455,11 @@ export async function createTag(formData: FormData) {
 export async function deleteTag(id: string) {
   await guardOrThrow();
   const supabase = await createServerSupabase();
-  await supabase.from("tags").delete().eq("id", id);
+  // The screen says whether it worked, so a refusal has to reach it.
+  const { error } = await supabase.from("tags").delete().eq("id", id);
+  if (error) throw new Error("The tag could not be deleted.");
   revalidatePath("/admin/taxonomy");
   revalidateSite();
-}
-
-export async function createCategory(formData: FormData) {
-  await guardOrThrow();
-  const name = String(formData.get("name") ?? "").trim();
-  if (!name) return;
-  const stream = String(formData.get("stream") ?? "") || null;
-  const supabase = await createServerSupabase();
-  await supabase.from("categories").insert({
-    name,
-    slug: slugify(name),
-    stream,
-    description: String(formData.get("description") ?? "").trim() || null,
-  });
-  revalidatePath("/admin/taxonomy");
-}
-
-export async function deleteCategory(id: string) {
-  await guardOrThrow();
-  const supabase = await createServerSupabase();
-  await supabase.from("categories").delete().eq("id", id);
-  revalidatePath("/admin/taxonomy");
 }
 
 /* ── media ─────────────────────────────────────────────── */
@@ -644,7 +624,6 @@ export async function deleteMedia(
 
 /** Structured settings save used by the form editor. */
 export async function saveSettingsData(input: {
-  hero_roles: string[];
   socials: { label: string; url: string }[];
   nav: { label: string; href: string }[];
 }): Promise<ActionState> {
@@ -656,7 +635,6 @@ export async function saveSettingsData(input: {
 
   const supabase = await createServerSupabase();
   const { error } = await supabase.from("settings").upsert([
-    { key: "hero_roles", value: input.hero_roles },
     { key: "socials", value: input.socials },
     { key: "nav", value: input.nav },
   ]);

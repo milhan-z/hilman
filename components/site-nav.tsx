@@ -28,11 +28,11 @@ export function SiteNav({ items }: { items: { label: string; href: string }[] })
   // No backdrop-blur: the header is solid --paper, so a blur behind it never
   // showed, and it still made the browser re-blur the page under a sticky bar
   // on every frame of scrolling.
-  return <header ref={headerRef} className="sticky top-0 z-40 border-b border-line bg-paper" onKeyDown={(event) => {
+  return <header ref={headerRef} data-site-header="" className="sticky top-0 z-40 border-b border-line bg-paper" onKeyDown={(event) => {
     if (event.key === "Escape" && open) { setOpen(false); toggleRef.current?.focus(); }
   }}>
-    <nav aria-label="Main" className="mx-auto flex h-16 max-w-wide items-center justify-between gap-4 px-5 sm:h-20 sm:px-8 lg:px-12">
-      <Link href="/" className="group flex items-center gap-4" aria-label="Hilman — home">
+    <nav aria-label="Main" className="mx-auto flex h-16 max-w-wide items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+      <Link href="/" className="group flex items-center gap-4" aria-label="Hilman, home">
         <span className="font-display text-2xl font-bold tracking-tight transition-colors group-hover:text-pen">Hilman<span className="text-pen">.</span></span>
         <span className="hidden border-l border-line-strong pl-4 font-hand text-lg text-soft xl:block">a personal notebook</span>
       </Link>
@@ -50,7 +50,7 @@ export function SiteNav({ items }: { items: { label: string; href: string }[] })
       </div>
     </nav>
     <div id="mobile-nav" hidden={!open} className="border-t border-line bg-surface px-5 py-3 md:!hidden">
-      <nav aria-label="Mobile">{items.map((item) => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={isActive(item.href) ? "page" : undefined} className={cn("notebook-nav-link flex min-h-12 items-center justify-between border-b border-line py-3 last:border-b-0", isActive(item.href) ? "text-pen" : "text-ink")}><span className="notebook-nav-label">{item.label}</span><span aria-hidden className="text-soft">↗</span></Link>)}</nav>
+      <nav aria-label="Mobile">{items.map((item) => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={isActive(item.href) ? "page" : undefined} className={cn("notebook-nav-link flex min-h-12 items-center border-b border-line py-3 last:border-b-0", isActive(item.href) ? "text-pen" : "text-ink")}><span className="notebook-nav-label">{item.label}</span></Link>)}</nav>
     </div>
   </header>;
 }

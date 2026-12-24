@@ -6,6 +6,7 @@ import { readTimeLabel } from "@/lib/read-time-core";
 import { MobileSheet } from "../mobile-sheet";
 import { CheckRow, Field, Select, TextArea, TextInput } from "../fields";
 import { MediaField } from "../block-editors";
+import { ProjectLinksField } from "../project-links-field";
 import { TagField } from "../tag-field";
 import { VoiceNoteField } from "../voice-note-field";
 import { PublishBadge } from "./status-line";
@@ -43,20 +44,17 @@ export interface MetadataSheetProps {
 export function MetadataSummary({
   kind,
   doc,
-  published,
   readingMinutes,
   onOpen,
 }: {
   kind: "project" | "journal";
   doc: EditorDoc;
-  published: boolean;
   readingMinutes: number;
   onOpen: () => void;
 }) {
   // Typed names count: they are this entry's tags from the next save on.
   const tags = doc.tagIds.length + (doc.newTags?.length ?? 0);
   const bits = [
-    published ? "Live" : "Draft",
     kind === "project" ? STREAMS[doc.stream as Stream]?.name ?? doc.stream : null,
     kind === "project" ? doc.year || null : readTimeLabel(readingMinutes),
     tags > 0 ? `${tags} tag${tags === 1 ? "" : "s"}` : null,
@@ -74,10 +72,7 @@ export function MetadataSummary({
       className="group/meta flex min-h-11 w-full items-center justify-between gap-3 text-left"
     >
       <span className="min-w-0 truncate text-xs text-faint">{bits.join(" · ")}</span>
-      <span
-        aria-hidden
-        className="shrink-0 text-xs text-soft underline decoration-line underline-offset-4 transition-colors group-active/meta:text-pen"
-      >
+      <span className="shrink-0 text-xs text-soft underline decoration-line underline-offset-4 transition-colors group-active/meta:text-pen">
         Details
       </span>
     </button>
@@ -182,6 +177,8 @@ export function MetadataSheet({
           </div>
         )}
 
+        {isProject && <ProjectLinksField doc={doc} patch={patch} />}
+
         <TagField doc={doc} patch={patch} allTags={allTags} />
 
         <div className="rounded-md border border-line bg-raise px-3.5">
@@ -233,7 +230,7 @@ export function MetadataSheet({
                 </Field>
                 <Field
                   label="Extra details (JSON)"
-                  hint='{ "role": "…", "tools": ["…"], "client": "…" }'
+                  hint="Your role, the tools, who it was for and the links, all in one text. The fields above and on the page write it for you."
                 >
                   <TextArea
                     rows={5}

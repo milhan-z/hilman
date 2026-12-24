@@ -16,6 +16,9 @@ export function mediaSrc(
   // The studio shows these through components/admin/pending-media.tsx instead.
   if (publicIdOrUrl.startsWith("pending:")) return null;
   if (/^https?:\/\//.test(publicIdOrUrl)) return publicIdOrUrl;
+  // A file that ships with the site itself, in public/ — the pictures Home's
+  // story starts with. A public_id never begins with a slash.
+  if (publicIdOrUrl.startsWith("/") && !publicIdOrUrl.startsWith("//")) return publicIdOrUrl;
   if (!CLOUD_NAME) return null;
   const t = ["f_auto", `q_${opts.quality ?? "auto"}`];
   if (opts.width) t.push(`w_${opts.width}`, "c_limit");

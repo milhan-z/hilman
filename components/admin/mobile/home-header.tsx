@@ -39,7 +39,7 @@ export function HomeHeader({ name }: { name: string }) {
     kind === "synced"
       ? "Everything is on the site"
       : kind === "offline"
-        ? `Offline — your work is on ${device}`
+        ? `Offline. Your work is on ${device}`
         : detail;
 
   return (

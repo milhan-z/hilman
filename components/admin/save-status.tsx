@@ -32,10 +32,10 @@ export function SaveStatus({ state }: { state: SaveState }) {
   // has not seen it. Collapsing those two is the confusion this whole file
   // exists to avoid.
   if (state.kind === "queued") {
-    return <StatusLine tone="pending">Saved on {device} — waiting to send</StatusLine>;
+    return <StatusLine tone="pending">Saved on {device}, waiting to send</StatusLine>;
   }
   if (state.kind === "error") {
-    return <StatusLine tone="bad">Couldn&apos;t save — {state.message}</StatusLine>;
+    return <StatusLine tone="bad">Couldn&apos;t save: {state.message}</StatusLine>;
   }
   return (
     <StatusLine tone={state.savedAt ? "good" : "neutral"}>
@@ -66,7 +66,7 @@ export function DraftRecoveryNotice<T>({
         There are unsaved changes on {device} from {relative(recovery.savedAt)}.
       </p>
       <p className="mt-1 text-sm text-soft">
-        They never reached the site. Restoring only fills the form back in — you still decide
+        They never reached the site. Restoring only fills the form back in. You still decide
         whether to save.
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:flex">

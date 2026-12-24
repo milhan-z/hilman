@@ -171,7 +171,7 @@ export function MediaPickerSheet({
       // the missing one can be tried again.
       setError(
         `${refs.length} ${refs.length === 1 ? "photo" : "photos"} added. ` +
-          `${failures.length} couldn't be kept — ${failures[0]}`
+          `${failures.length} couldn't be kept: ${failures[0]}`
       );
       onPick(refs);
       void flushOutbox();
@@ -340,7 +340,7 @@ export function MediaPickerSheet({
                       type="button"
                       onClick={() => toggle(row)}
                       aria-pressed={multiple ? isSelected : undefined}
-                      aria-label={multiple && isSelected ? `${label} — chosen ${order + 1}` : label}
+                      aria-label={multiple && isSelected ? `${label}, chosen ${order + 1}` : label}
                       className={cn(
                         "relative block aspect-square w-full overflow-hidden rounded-md border transition-colors",
                         isSelected ? "border-hl ring-2 ring-hl" : "border-line hover:border-pen"

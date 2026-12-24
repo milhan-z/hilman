@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { browserStorage, formatReaders, recallReaders, type ReadKind } from "@/lib/readers";
+import { browserStorage, publicReaders, recallReaders, type ReadKind } from "@/lib/readers";
 
 /**
  * The count on a card in Works and Journal.
@@ -40,7 +40,7 @@ export function ReaderTally({
     setReady(true);
   }, [kind, id]);
 
-  const label = ready ? formatReaders(Math.max(reads ?? 0, recalled ?? 0)) : null;
+  const label = ready ? publicReaders(Math.max(reads ?? 0, recalled ?? 0)) : null;
   if (!label) return null;
   return (
     <>

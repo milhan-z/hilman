@@ -2,23 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-.personal-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 60% 40%, var(--pen-soft), transparent 65%);
-  opacity: 0.3;
-  pointer-events: none;
-}
-.notebook-cover, .portrait-paper {
+.portrait-paper {
   color: var(--cream-ink);
   background: var(--cream);
   border: 1px solid var(--cream-line);
   box-shadow: 5px 5px 0 var(--paper), 6px 6px 0 var(--line-strong), 0 20px 60px #0002;
-}
-.notebook-cover {
-  border-radius: 3px 12px 12px 3px;
-  background-image: linear-gradient(90deg, transparent 17px, var(--cream-line) 18px, transparent 19px);
 }
 .portrait-paper { padding: 12px; }
 
@@ -216,8 +204,6 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   to { stroke-dasharray: 1; stroke-dashoffset: 0; }
 }
 
-.practice-link { transition: background-color 200ms ease; }
-.practice-link:hover { background-color: var(--raise); }
 /* Studio tab bar: the hint that a destination is genuinely still loading.
    It starts invisible, so a prefetched route — the normal case — never shows
    it. A flicker on every fast navigation reads as jank, not as feedback. */
@@ -300,6 +286,7 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
 
   /* supporting accents */
   --red: #ff6b5b;
+  --red-ink: #220603; /* words on a red button: dark here, white on Paper */
   --red-soft: rgba(255, 107, 91, 0.14);
   --cyan: #18d9b4;
   --cyan-soft: rgba(24, 217, 180, 0.14);
@@ -351,18 +338,22 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   --line: rgba(120, 104, 78, 0.22);
   --line-strong: rgba(120, 104, 78, 0.42);
 
-  --pen: #8a6a00; /* accessible amber link text on cream */
-  --pen-deep: #6f5500;
+  /* Ink on cream, each at least 4.5:1 on --paper and on its own -soft tint
+     (link text, tags, error lines). The first set was measured against white
+     and came out at 4.4, 4.3 and 3.5 on the paper it is actually used on. */
+  --pen: #7d6000;
+  --pen-deep: #665000;
   --pen-soft: rgba(245, 197, 24, 0.2);
   --hl: #f5c518;
   --hl-ink: #2a2208;
   --hl-soft: rgba(243, 196, 10, 0.45);
 
-  --red: #cc3a33;
-  --red-soft: rgba(204, 58, 51, 0.1);
-  --cyan: #0a8f78;
-  --cyan-soft: rgba(10, 143, 120, 0.12);
-  --green: #2f9e44;
+  --red: #b92f29;
+  --red-ink: #ffffff;
+  --red-soft: rgba(185, 47, 41, 0.1);
+  --cyan: #077060;
+  --cyan-soft: rgba(7, 112, 96, 0.12);
+  --green: #237a34;
 
   --cream: #fffdf7;
   --cream-ink: #1f1b15;
@@ -417,6 +408,12 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
 }
 
 @layer base {
+  /* The site's header stays on top of whatever is scrolled under it. Without
+     this, a link reached backwards with the keyboard, or an address with a #,
+     stops exactly behind it. Its height, its line and a little air. */
+  html:has([data-site-header]) {
+    scroll-padding-top: calc(4rem + 1px + 0.5rem);
+  }
   html {
     scroll-behavior: smooth;
   }
@@ -519,14 +516,19 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
      16px across a 632px column is about 79 characters a line, which is past
      the point where the eye starts losing its place on the return sweep. The
      column is the right width for an article; the type was simply too small
-     for it. 17px on a phone and 18px from a laptop up brings the measure to
-     roughly 70 characters without moving the column at all. */
-  /* How far media is allowed to step outside the reading column.
+     for it. 17px on a phone and 20px from a laptop up brings the measure to
+     about 65 characters without moving the column at all. */
+  /* How far media is allowed to step outside the reading column: no further
+     than leaves room for the words above or below it. A 16:9 picture is
+     56% as tall as it is wide, so 112svh of width is 63% of the window's
+     height. On a 700px laptop window 60rem was 540px tall, and nobody could
+     see a clip and the sentence about it at the same time.
      Works is the default: a case study is looked at, and its photographs
      earn the room. See MEDIA_SPAN_CLASS in lib/block-layout.ts. */
   :root {
-    --media-lg: 54rem;
-    --media-xl: 60rem;
+    --media-lg: clamp(42rem, 112svh, 54rem);
+    --media-xl: clamp(42rem, 112svh, 60rem);
+    --media-wide: clamp(42rem, 128svh, 72rem);
   }
 
   /* A journal entry is writing that sometimes has a picture in it. At the
@@ -535,8 +537,43 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
      Closer to the prose, the reading holds together. Same blocks, same
      engine; the page simply asks for less. */
   [data-reading="intimate"] {
-    --media-lg: 46rem;
-    --media-xl: 48rem;
+    --media-lg: clamp(42rem, 100svh, 46rem);
+    --media-xl: clamp(42rem, 100svh, 48rem);
+  }
+
+  /* A picture that is not a wide one: as wide as it can be while it is still
+     seen whole, under the header and with its caption. */
+  .fit-window {
+    max-width: min(100%, calc(76svh * var(--ratio))) !important;
+  }
+
+  /* A work's page has its own margins. The blocks' came on top of them and
+     took a fifth of a phone's width away from the words. */
+  .work-body > div > div {
+    padding-inline: 0;
+  }
+  /* From a wide laptop up its chapters stay at the left, and everything else
+     starts on one line beside them. */
+  @media (min-width: 1280px) {
+    .work-body[data-chapters] > div > div {
+      margin-inline: 0 auto;
+    }
+  }
+  .work-chapters a {
+    color: var(--soft);
+  }
+  .work-chapters a:hover {
+    color: var(--ink);
+  }
+  /* The chapter being read, where the browser keeps track of that itself. */
+  @supports (scroll-target-group: auto) {
+    .work-chapters ol {
+      scroll-target-group: auto;
+    }
+    .work-chapters a:target-current {
+      color: var(--ink);
+      box-shadow: inset 3px 0 0 var(--hl);
+    }
   }
 
   .prose-h {
@@ -547,7 +584,8 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   }
   @media (min-width: 1024px) {
     .prose-h {
-      font-size: 1.125rem;
+      font-size: 1.25rem;
+      line-height: 1.65;
     }
   }
   .prose-h > * + * {

@@ -1,14 +1,14 @@
 # Lottie — Hilman Bits illustrated moments
 
 **Lottie is for illustrated moments. HILMAN BITS is for interface motion.**
-Current placements play **once**, then rest. Home Play also offers an explicit replay button.
+Current placements play **once**, then rest. The Lab's three drawings also offer an explicit replay button.
 The loop variant is archived and unused. See `docs/HILMAN-BITS.md` for the current placement budget.
 
 The original three assets are one family: a small story about paper. New Play drawings extend that family.
 
 | asset | where | the paper is… | trigger |
 |---|---|---|---|
-| `filed-idea` | Home invitation; replaces its animated underline | **created**: loose scraps are gathered into a card | on view, once |
+| `filed-idea` | Archived, unused (Home's invitation until December 2026) | **created**: loose scraps are gathered into a card | on view, once |
 | `sent-note` | Archived, unused (Connect uses button feedback) | **sent**: a signed note leaves the desk | only after the message was really sent |
 | `page-not-filed` | 404 (`app/not-found.tsx`) | **searched for**: a card is pulled out and it is empty | on load, once |
 | `page-not-filed-loop` | Archived, unused looping variant | the same, and it goes back | on load, loops |
@@ -36,7 +36,7 @@ On LottieFiles (workspace "milzhar's Workspace", Drafts), LottieFiles makes its 
 - Page Not Filed (loop) — https://app.lottiefiles.com/animation/7fa7f980-6408-4cab-8e80-50312efb1ea1
 - `sent-note` v2 and `filed-idea` are **not uploaded yet**: the workspace is at its 5-animation limit. The LottieFiles "Sent Note" (8d821702-…) is still v1.
 
-## Home Play drawings (October 2026)
+## Three small drawings (October 2026; on Home first, in the Lab since December)
 
 `play-design`, `play-motion`, and `play-code` are original shape-only drawings:
 a sketch and yellow pencil, a folded plane with a curved ink trail, and a

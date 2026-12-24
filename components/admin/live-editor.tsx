@@ -1108,6 +1108,8 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
               status={status}
               onAction={runAction}
               blockedReason={blocked}
+              // An empty title is the next thing to do, not something gone wrong.
+              blockedTone={doc.title.trim() ? "bad" : "neutral"}
               trailing={
                 published && publicHref ? (
                   <a
@@ -1120,11 +1122,6 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                   </a>
                 ) : null
               }
-              idleActions={
-                <p className="pb-1 text-xs text-faint">
-                  Everything here is on the site. Edit anything to get the save options back.
-                </p>
-              }
             />
           </>
         }
@@ -1135,7 +1132,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
               There's a newer version of this {kind} saved on {device}.
             </p>
             <p className="mt-1 text-sm text-soft">
-              It never reached the site. Restoring only refills the editor — you still choose what
+              It never reached the site. Restoring only refills the editor. You still choose what
               to do with it.
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -1192,7 +1189,6 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
             <MetadataSummary
               kind={kind}
               doc={doc}
-              published={published}
               readingMinutes={readingMinutes}
               onOpen={() => setDetailsOpen(true)}
             />
@@ -1302,11 +1298,8 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                     </div>
                   ) : (
                     <header className="mb-6 border-b border-dashed border-line-strong pb-5">
-                      <div className="flex flex-wrap items-center gap-2 text-2xs text-faint">
-                        <span>{published ? "Live" : "Draft"}</span>
-                        <span>·</span>
-                        <span>{readTimeLabel(readingMinutes)}</span>
-                      </div>
+                      {/* On a phone the line above has just said it. */}
+                      <p className="hidden text-xs text-soft lg:block">{readTimeLabel(readingMinutes)}</p>
                       <InlineTextarea
                         value={doc.title}
                         onChange={(title) => patch({ title })}
@@ -1322,7 +1315,11 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                     </header>
                   )}
 
+                  {/* Plain divs: each block sits in a wrapper of its own, and an
+                      <li> inside a <div> inside a <ul> is not a list to
+                      anything that reads the page aloud. */}
                   <Reorder.Group
+                    as="div"
                     axis="y"
                     values={blocks}
                     onReorder={setPreview}
@@ -1414,7 +1411,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                       </button>
 
                       <p className="text-xs text-faint">
-                        Templates only add prompts to replace — they never write claims for you.
+                        Templates only add prompts to replace. They never write claims for you.
                       </p>
                     </div>
                   )}
@@ -1576,6 +1573,7 @@ function InlineTextarea({
     <textarea
       ref={ref}
       value={value}
+      aria-label={placeholder}
       onChange={(event) => onChange(event.target.value)}
       className={cn(
         "w-full resize-none border-0 border-b border-dashed border-transparent bg-transparent p-0 font-inherit outline-none transition-colors hover:border-line focus:border-pen",

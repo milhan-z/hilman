@@ -135,7 +135,7 @@ test("the brush is the bar Home always had, swept rather than painted", () => {
   assert.match(ink, /border-radius: 50%;/, "tapered at both ends");
   assert.match(ink, /transform-origin: left center;/, "grown from its left end");
   assert.match(css, /@keyframes bits-brush \{\s*from \{\s*scale: 0 1;/, "by scale alone — the compositor's");
-  const home = readFileSync(new URL("../app/(site)/page.tsx", import.meta.url), "utf8");
+  const home = readFileSync(new URL("../components/story/home-story.tsx", import.meta.url), "utf8");
   assert.match(home, /absolute -bottom-\[0\.09em\] left-0 right-\[8%\]">\s*<HandDrawnReveal variant="brush" tone="hl"/, "where the bar was");
   assert.ok(!/personal-name/.test(readFileSync(new URL("../app/globals.css", import.meta.url), "utf8")), "and the old bar is gone");
 });
@@ -199,7 +199,7 @@ test("a sequence never spreads over more than five steps", () => {
 test("no page title is ever inside a reveal", () => {
   // The title is the first paint, and usually the page's largest text: an
   // entrance on it would be an entrance on the page's LCP.
-  for (const path of ["app/(site)/page.tsx", "app/(site)/works/[slug]/page.tsx", "app/(site)/journal/[slug]/page.tsx"]) {
+  for (const path of ["app/(site)/works/[slug]/page.tsx", "app/(site)/journal/[slug]/page.tsx"]) {
     const src = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
     let depth = 0;
     for (const [tag] of src.matchAll(/<\/?EditorialReveal\b[^>]*?\/?>|<h1\b/g)) {
@@ -607,10 +607,10 @@ test("the 404 draws its card only where it is the page, never in the copy every 
   // notFound(); a client component there is downloaded by all of them.
   const copy = html(h(NotFound, {}));
   assert.ok(!copy.includes("bits-moment"), "the copy inside every page has no drawing");
-  assert.match(copy, /^<div class="dotgrid[^"]*"><p class="font-mono[^"]*">Error 404 \/ page not filed<\/p>/);
+  assert.match(copy, /^<main id="main" class="dotgrid[^"]*"><p class="font-mono[^"]*">Error 404 \/ page not filed<\/p>/);
   const page = html(h(NotFound, { params: Promise.resolve({}) }));
   assert.match(
     page,
-    /^<div class="dotgrid[^"]*"><div class="portrait-paper mb-8 max-w-full"><div aria-hidden="true" role="presentation" class="bits-moment max-w-\[70vw\]" style="width:240px"><img[^>]*src="\/lottie\/page-not-filed.svg"/
+    /^<main id="main" class="dotgrid[^"]*"><div class="portrait-paper mb-8 max-w-full"><div aria-hidden="true" role="presentation" class="bits-moment max-w-\[70vw\]" style="width:240px"><img[^>]*src="\/lottie\/page-not-filed.svg"/
   );
 });

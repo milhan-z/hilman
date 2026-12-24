@@ -33,7 +33,7 @@ export default function SiteError({
         This page could not load its content.
       </h1>
       <p className="mt-4 text-lg leading-relaxed text-soft">
-        Something went wrong reading the archive — this is a fault on my side, not
+        Something went wrong reading the archive. This is a fault on my side, not
         an empty shelf. The work is still there.
       </p>
       {error.digest && (

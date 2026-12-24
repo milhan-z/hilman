@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { signIn, signInWithPin, type ActionState } from "../actions";
 
@@ -25,9 +25,29 @@ function SubmitButton({ label, busy }: { label: string; busy: string }) {
 }
 
 function PinForm({ onUseEmail }: { onUseEmail: () => void }) {
-  const [state, action] = useActionState(signInWithPin, initialState);
+  const [state, action, pending] = useActionState(signInWithPin, initialState);
   const [pin, setPin] = useState("");
+  // The keypad below is the phone's keyboard. Letting the system's come up as
+  // well covered the keypad with a second one.
+  const [touch, setTouch] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    setTouch(coarse);
+    if (!coarse) field.current?.focus();
+  }, []);
+
+  // The sixth digit is the answer; there is nothing left to decide.
+  useEffect(() => {
+    if (pin.length === PIN_LENGTH) formRef.current?.requestSubmit();
+  }, [pin]);
+
+  // A wrong one is cleared, ready to be typed again.
+  useEffect(() => {
+    if (state.status === "error") setPin("");
+  }, [state]);
 
   const press = (key: string) =>
     setPin((current) =>
@@ -36,33 +56,35 @@ function PinForm({ onUseEmail }: { onUseEmail: () => void }) {
 
   return (
     <form ref={formRef} action={action} className="mt-7">
-      {/* The real value; the dots below are only a picture of it. */}
-      <label htmlFor="pin" className="mb-2 block font-mono text-2xs uppercase tracking-widest text-faint">
+      <label htmlFor="pin" className="mb-2 block text-center text-sm text-soft">
         Your PIN
       </label>
-      <input
-        id="pin"
-        name="pin"
-        type="password"
-        inputMode="numeric"
-        autoComplete="off"
-        pattern={`\\d{${PIN_LENGTH}}`}
-        maxLength={PIN_LENGTH}
-        required
-        autoFocus
-        value={pin}
-        onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, PIN_LENGTH))}
-        aria-describedby={state.status === "error" ? "pin-error" : undefined}
-        className={`${fieldCls} text-center font-mono text-2xl tracking-[0.6em]`}
-      />
-
-      <div aria-hidden className="mt-4 flex justify-center gap-2.5">
+      {/* The dots are the field: the input lies over them, unseen, so typing,
+          pasting and a screen reader all still work. */}
+      <div className="relative mx-auto flex w-fit justify-center gap-4 rounded-md px-5 py-4 focus-within:outline focus-within:outline-2 focus-within:outline-pen">
         {Array.from({ length: PIN_LENGTH }, (_, index) => (
           <span
             key={index}
-            className={`h-2.5 w-2.5 rounded-full transition-colors ${index < pin.length ? "bg-hl" : "bg-line-strong"}`}
+            aria-hidden
+            className={`h-3.5 w-3.5 rounded-full border transition-colors ${index < pin.length ? "border-hl bg-hl" : "border-line-strong"}`}
           />
         ))}
+        <input
+          ref={field}
+          id="pin"
+          name="pin"
+          type="password"
+          inputMode={touch ? "none" : "numeric"}
+          autoComplete="off"
+          pattern={`\\d{${PIN_LENGTH}}`}
+          maxLength={PIN_LENGTH}
+          required
+          readOnly={pending}
+          value={pin}
+          onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, PIN_LENGTH))}
+          aria-describedby={state.status === "error" ? "pin-error" : undefined}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        />
       </div>
 
       {/* A keypad for thumbs. Everything here is also reachable by typing. */}
@@ -75,9 +97,10 @@ function PinForm({ onUseEmail }: { onUseEmail: () => void }) {
               key={index}
               type="button"
               onClick={() => press(key)}
+              disabled={pending}
               tabIndex={-1}
               aria-label={key === "⌫" ? "Delete last digit" : `Digit ${key}`}
-              className="min-h-12 rounded-md border border-line bg-raise font-mono text-lg text-ink transition-colors hover:border-pen hover:text-pen active:translate-y-px"
+              className="min-h-14 touch-manipulation rounded-md border border-line bg-raise text-xl text-ink transition-colors hover:border-pen active:bg-card-hover disabled:opacity-50"
             >
               {key}
             </button>
@@ -97,7 +120,7 @@ function PinForm({ onUseEmail }: { onUseEmail: () => void }) {
       <button
         type="button"
         onClick={onUseEmail}
-        className="mt-4 w-full text-center font-mono text-2xs uppercase tracking-widest text-faint transition-colors hover:text-pen"
+        className="mt-2 min-h-12 w-full text-center text-sm text-soft underline-offset-4 transition-colors hover:text-pen hover:underline"
       >
         Sign in with email instead
       </button>
@@ -111,11 +134,11 @@ function EmailForm({ onUsePin }: { onUsePin: () => void }) {
   return (
     <form action={action} className="mt-7 space-y-4">
       <label className="block">
-        <span className="mb-1.5 block font-mono text-2xs uppercase tracking-widest text-faint">Email</span>
+        <span className="mb-1.5 block text-sm font-medium">Email</span>
         <input name="email" type="email" required autoComplete="email" className={fieldCls} />
       </label>
       <label className="block">
-        <span className="mb-1.5 block font-mono text-2xs uppercase tracking-widest text-faint">Password</span>
+        <span className="mb-1.5 block text-sm font-medium">Password</span>
         <input name="password" type="password" required autoComplete="current-password" className={fieldCls} />
       </label>
       {state.status === "error" && (
@@ -127,7 +150,7 @@ function EmailForm({ onUsePin }: { onUsePin: () => void }) {
       <button
         type="button"
         onClick={onUsePin}
-        className="w-full text-center font-mono text-2xs uppercase tracking-widest text-faint transition-colors hover:text-pen"
+        className="min-h-12 w-full text-center text-sm text-soft underline-offset-4 transition-colors hover:text-pen hover:underline"
       >
         Use the PIN instead
       </button>
@@ -139,13 +162,13 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"pin" | "email">("pin");
 
   return (
-    <div className="dotgrid flex min-h-screen items-center justify-center px-5 py-12">
+    <main className="dotgrid flex min-h-[100dvh] items-center justify-center px-5 py-8">
       <div className="w-full max-w-sm rounded-md border border-line-strong bg-surface p-8 shadow-lift">
         <p className="font-hand text-xl text-faint">staff entrance</p>
         <h1 className="mt-1 flex items-baseline gap-1 font-display text-2xl font-bold">
-          <span className="flex items-baseline gap-0.5">
+          <span>
             Hilman
-            <span aria-hidden className="inline-block h-2 w-2 rounded-[1px] bg-red" />
+            <span className="text-pen">.</span>
           </span>
           <span className="font-hand text-xl font-normal text-faint">studio</span>
         </h1>
@@ -155,6 +178,6 @@ export default function LoginPage() {
           <EmailForm onUsePin={() => setMode("pin")} />
         )}
       </div>
-    </div>
+    </main>
   );
 }

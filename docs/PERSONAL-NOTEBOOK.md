@@ -7,11 +7,11 @@ accents, cream paper, and handwritten details support those stories.
 
 ## What changed
 
-- Home introduces Hilman clearly, then shows individual project proof sections,
-  the archive link, Journal, the existing NotebookPlay, people, and an invitation
-  to collaborate. Each project uses its real cover (or thumbnail), subtitle,
-  excerpt and contribution without requiring a click into the case study. When no genuine
-  projects are ready, it describes interests without presenting them as work.
+- Home is one scroll. The first screen says who he is, what he does and where the
+  work is; scrolling lays one sheet each for design, code, film, people and
+  writing on top of the other, and each leads to one place with more. After them
+  a contents page lists the works and notes by name. (Until December 2026 Home
+  was a stack of project sections.)
 - About supports personal interests, a community story, a real portrait, and
   optional photo moments with captions and alternative text.
 - Works uses the readable labels Design, Film & Photo, and Code. Project pages
@@ -43,8 +43,12 @@ Unverified seeded portraits, timeline claims, and social URLs are not shown.
 
 ## Make it yours in Studio
 
-1. **Pages → Home:** refine the headline, introduction, and small handwritten note.
-   Optionally add a real image with its own caption and descriptive alternative text.
+1. **Pages → Home:** the first screen (what you do, in about ten words), the
+   sentence on the yellow page (words between *asterisks* get the red pen), and
+   the sheets. A sheet has a short tab, a title, a few plain sentences, one link
+   and its pictures, each with a description; its *look* decides how the pictures
+   lie. Three to five sheets read well. A sheet without a title is left out, and
+   the ruled one borrows the newest Journal entry by itself.
 2. **Pages → About:** add a portrait, adjust the community story, and collect a few
    moments with people. Each moment accepts an image, title, caption, and alt text.
    Use the media library's Cloudinary assets or configured Cloudinary URLs.
@@ -52,16 +56,17 @@ Unverified seeded portraits, timeline claims, and social URLs are not shown.
    For each, describe why it existed, your exact role, a meaningful decision, the
    process, and the result. Use only outcomes you can substantiate. Replace every
    writing prompt before publishing.
-   Pin the projects you want on Home and arrange their order in Projects. All
-   pinned, public projects appear; without pins Home uses the first three
-   public projects as before. No project names or claims are hardcoded. The
-   cover/thumbnail and the excerpt should explain the work; the Role field
-   provides “My contribution”. Blank details stay blank rather than inventing
-   a client or result. A missing image produces no placeholder proof.
+   Pinned projects come first, on Works and in Home's contents page (which
+   lists five, or every pinned one); within that, a lower sort order comes first. The cover and the excerpt
+   should explain the work; the Role field provides “My part”. Blank details stay
+   blank rather than inventing a client or result. **Details → Links** makes the
+   buttons at the top of the project's page (live app, demo video, source code).
+   Upload covers to the media library instead of pasting an address from GitHub:
+   only pictures in the library are resized for the screen that asks.
 4. **Journal:** add observations, behind-the-scenes notes, or experiments. Short
    genuine notes are welcome; there is no arbitrary minimum story length.
-   Home leads with the first featured entry (or the newest entry), then up to
-   two more titles. A voice-note marker appears only for valid recording metadata.
+   Home's ruled sheet shows the first featured entry (or the newest), and the
+   contents page up to four more titles.
 5. **Settings:** enter verified social URLs. Publish a CV link only if an actual
    current file is available.
 

@@ -1,6 +1,6 @@
 import { mockJournal, mockProjects, mockSettings } from "./mock";
 import { findStarterPrompts, type StarterFinding } from "./starter-prompts";
-import type { Block, JournalPost, Project, Settings } from "./types";
+import { DEFAULT_SETTINGS, type Block, type JournalPost, type Project, type Settings } from "./types";
 
 export interface ContentQualityIssue {
   code: "demo" | "template" | "placeholder-link" | "test-text";
@@ -130,8 +130,17 @@ export function getJournalQualityIssues(content: ContentQualityInput): ContentQu
 export const isPublicProject = (project: Project) => project.status === "published" && getProjectQualityIssues(project).length === 0;
 export const isPublicJournalPost = (post: JournalPost) => post.status === "published" && getJournalQualityIssues(post).length === 0;
 
-/** Keep custom links; remove only the exact unverified URLs shipped in the seed. */
+/**
+ * Keep custom links; remove only the exact unverified URLs shipped in the seed.
+ *
+ * A stored list that held nothing but those was never filled in, and leaving
+ * it empty left a visitor with no way to find Hilman outside this site: it
+ * gives way to the accounts in DEFAULT_SETTINGS. A list emptied in Studio is a
+ * choice, and stays empty.
+ */
 export function sanitizePublicSettings(settings: Settings): Settings {
   const demoUrls = new Set(mockSettings.socials.map((social) => social.url));
-  return { ...settings, socials: settings.socials.filter((social) => !demoUrls.has(social.url)) };
+  const own = settings.socials.filter((social) => !demoUrls.has(social.url));
+  const neverFilledIn = settings.socials.length > 0 && own.length === 0;
+  return { ...settings, socials: neverFilledIn ? DEFAULT_SETTINGS.socials : own };
 }

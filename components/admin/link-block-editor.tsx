@@ -152,7 +152,7 @@ export function LinkBlockEditor({
                 onChange={(e) => onChange({ ...data, presentation: e.target.value })}
               >
                 <option value="default">Link card</option>
-                <option value="related">Related — editorial</option>
+                <option value="related">Related (editorial)</option>
               </Select>
             </Field>
             <Field label="Call to action" hint={`Defaults to “${relatedCta(data.url)}”`}>

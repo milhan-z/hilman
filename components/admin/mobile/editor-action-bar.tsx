@@ -1,6 +1,6 @@
 "use client";
 
-import type { EditorAction, EditorStatus } from "@/lib/studio-editor-state";
+import type { EditorAction, EditorStatus, StatusTone } from "@/lib/studio-editor-state";
 import { StatusLine } from "./status-line";
 import { cn } from "@/lib/utils";
 
@@ -28,18 +28,18 @@ export interface EditorActionBarProps {
   onAction: (action: EditorAction) => void;
   /** Disables both buttons and says why — a missing title, mostly. */
   blockedReason?: string | null;
+  /** How loudly that is said. Red is for something wrong, not for something still to do. */
+  blockedTone?: StatusTone;
   /** Rendered on the right of the status row: preview links, the ••• menu. */
   trailing?: React.ReactNode;
-  /** Shown when there is nothing to save, in place of the buttons. */
-  idleActions?: React.ReactNode;
 }
 
 export function EditorActionBar({
   status,
   onAction,
   blockedReason,
+  blockedTone = "bad",
   trailing,
-  idleActions,
 }: EditorActionBarProps) {
   const actions = [status.secondary, status.primary].filter(Boolean) as EditorAction[];
   const busy = status.state === "SAVING_DRAFT" || status.state === "PUBLISHING";
@@ -58,17 +58,23 @@ export function EditorActionBar({
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-2">
         <div className="flex min-h-6 items-center justify-between gap-3">
-          <StatusLine tone={blockedReason ? "bad" : status.tone}>
-            {blockedReason ?? status.statusLine}
-          </StatusLine>
-          {trailing}
+          {/* Said beside the buttons it explains. With no buttons it would only
+              repeat the line at the top of the screen. */}
+          {(actions.length > 0 || blockedReason) && (
+            <StatusLine tone={blockedReason ? blockedTone : status.tone}>
+              {blockedReason ?? status.statusLine}
+            </StatusLine>
+          )}
+          {trailing && <span className="ml-auto">{trailing}</span>}
         </div>
 
         {status.note && !blockedReason && (
           <p className="text-xs leading-snug text-faint">{status.note}</p>
         )}
 
-        {actions.length > 0 ? (
+        {/* With nothing to save there is nothing to press, and the line above
+            already says where the work is. */}
+        {actions.length > 0 && (
           <div className={cn("grid gap-2", actions.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
             {actions.map((action) => (
               <button
@@ -91,8 +97,6 @@ export function EditorActionBar({
               </button>
             ))}
           </div>
-        ) : (
-          idleActions
         )}
       </div>
     </div>
