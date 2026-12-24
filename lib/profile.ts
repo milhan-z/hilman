@@ -43,17 +43,17 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
       {
         tab: "Film",
         look: "film",
-        title: "The manual is a video.",
-        text: "FS² is a student booth event at ITS. I built its digital passport, which gets a stamp at every booth, and edited the tutorial that shows visitors how to use it.",
+        title: "One last walk through the office.",
+        text: "For our volunteers’ farewell I scanned our office with my phone and turned it into a cloud of points. The camera walks out backwards, and at the front door the points become the real room again.",
         result: "",
-        link: "https://fs2-oct.vercel.app",
-        link_label: "Open the passport",
+        link: "/works/farewell-season-16",
+        link_label: "See how it was made",
         pictures: [
-          "/story/fs2-tutorial.mp4 | The start of the tutorial: a red neon FS² sign flickers on, then the passport slides in on a phone",
-          "/story/fs2-tutorial-poster.webp",
-          // His own upright cut of the same tutorial, for phones.
-          "/story/fs2-tutorial-tall.mp4",
-          "/story/fs2-tutorial-tall-poster.webp",
+          "/works/farewell-season-16/room.mp4 | The camera moves backwards through an office made of points and glowing bubbles, until the points turn into the real front office",
+          "/works/farewell-season-16/room-poster.webp",
+          // The same steps cut upright, for phones.
+          "/works/farewell-season-16/room-tall.mp4",
+          "/works/farewell-season-16/room-tall-poster.webp",
         ].join("\n"),
       },
       {
@@ -61,7 +61,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         look: "stamps",
         title: "The people are part of the story, too.",
         text: "Since February I have been on the media team of ITS Global Engagement, and this fall I am a buddy for international students, too. Those connections matter to me just as much as the things we make.",
-        result: "three booths from the FS² passport",
+        result: "three stamps from FS², our student booth event",
         link: "/about#people",
         link_label: "More about me",
         pictures: [

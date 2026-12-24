@@ -154,5 +154,16 @@ export function storyPages(rows: unknown, note?: JournalPost | null): StoryPage[
   });
 }
 
+/**
+ * A sheet that points at one work points at the list while that work is not
+ * on the site: before it is published, or after it was taken down in Studio.
+ */
+export function withOpenLinks(pages: StoryPage[], works: string[]): StoryPage[] {
+  return pages.map((page) => {
+    const slug = page.link.match(/^\/works\/([^/?#]+)/)?.[1];
+    return !slug || works.includes(slug) ? page : { ...page, link: "/works", linkLabel: "See my work" };
+  });
+}
+
 /** A short film, stored the way a Loop Clip is (lib/loop-clip.ts) or as a plain address. */
 export const isClip = (src: string) => /\.mp4($|\?)/i.test(src);

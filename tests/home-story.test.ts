@@ -8,7 +8,7 @@ import { cleanPageData, PAGE_SCHEMAS, readField } from "../components/admin/page
 import { HomeIndex } from "../components/story/home-index";
 import { HomeStory } from "../components/story/home-story";
 import { localTimeLine } from "../components/story/local-time";
-import { formatStoryPhotos, parseInk, parseStoryPhotos, storyPages, STORY_LOOKS } from "../lib/home-story";
+import { formatStoryPhotos, parseInk, parseStoryPhotos, storyPages, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 import { PROFILE_VERSION } from "../lib/profile-version";
 import { publicReaders, READERS_SHOWN_FROM } from "../lib/readers";
@@ -69,7 +69,7 @@ test("the starting pictures are files this site ships, each described", () => {
     }
   }
   for (const img of out.match(/<img [^>]*>/g) ?? []) assert.match(img, /alt="[^"]+"/);
-  assert.match(out, /<source media="\(max-width: 1023px\)" srcSet="\/story\/fs2-tutorial-tall-poster\.webp"\/>/, "the upright cut on a phone");
+  assert.match(out, /<source media="\(max-width: 1023px\)" srcSet="\/works\/farewell-season-16\/room-tall-poster\.webp"\/>/, "the upright cut on a phone");
   assert.ok(!out.includes("<video"), "no clip is fetched before it is near");
 });
 
@@ -86,6 +86,25 @@ test("a sheet is left out when it has nothing to say", () => {
 test("two sheets never share an address, and none takes the page's own", () => {
   const ids = storyPages([{ tab: "Main", title: "a" }, { tab: "Design", title: "b" }, { tab: "design!", title: "c" }, { tab: "✎", title: "d" }]).map((page) => page.id);
   assert.deepEqual(ids, ["main-page", "design", "design-2", "page"]);
+});
+
+test("a sheet never points at a work nobody can open", () => {
+  const sheet = (link: string) => storyPages([{ title: "One", link, link_label: "See how it was made" }]);
+  const [open] = withOpenLinks(sheet("/works/here"), ["here"]);
+  assert.equal(open.link, "/works/here");
+  assert.equal(open.linkLabel, "See how it was made");
+  const [gone] = withOpenLinks(sheet("/works/not-there"), ["here"]);
+  assert.equal(gone.link, "/works", "a work that is not on the site leads to the list instead");
+  assert.equal(gone.linkLabel, "See my work");
+  for (const link of ["/works", "/about#people", "https://fs2-oct.vercel.app", ""]) {
+    assert.equal(withOpenLinks(sheet(link), [])[0].link, link, "every other link is left alone");
+  }
+  const [chapter] = withOpenLinks(sheet("/works/here#block-2"), ["here"]);
+  assert.equal(chapter.link, "/works/here#block-2");
+});
+
+test("Home checks its sheets against the list, unless the list could not be read", () => {
+  assert.match(read("app/(site)/page.tsx"), /projectsRes\.ok \? withOpenLinks\(sheets, projects\.map\(\(project\) => project\.slug\)\) : sheets/);
 });
 
 test("an unknown or missing look still draws, and a sheet can be words alone", () => {

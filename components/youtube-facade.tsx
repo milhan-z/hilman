@@ -4,17 +4,27 @@ import { useState } from "react";
 import { extractYouTubeId } from "@/lib/embed";
 
 /**
+ * YouTube has no large still for a small or old upload, and does not say so:
+ * it answers with a grey picture 120 pixels wide.
+ */
+export const isMissingStill = (width: number): boolean => width > 0 && width <= 120;
+
+/**
  * Lite YouTube embed — renders only a thumbnail + play button until clicked,
  * keeping the iframe (and ~1MB of YouTube JS) off the critical path.
  * Accepts a bare id, a watch/share URL, or a pasted <iframe> snippet.
  */
 export function YouTubeFacade({ youtubeId, caption }: { youtubeId: string; caption?: string }) {
   const [playing, setPlaying] = useState(false);
+  const [still, setStill] = useState<"maxresdefault" | "hqdefault">("maxresdefault");
   const id = extractYouTubeId(youtubeId);
+  const check = (img: HTMLImageElement | null) => {
+    if (img?.complete && isMissingStill(img.naturalWidth)) setStill("hqdefault");
+  };
 
   return (
     <figure>
-      <div className="relative aspect-video overflow-hidden rounded-md border border-line bg-n-900">
+      <div className="relative aspect-video overflow-hidden rounded-md border border-line bg-black">
         {playing ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
@@ -32,7 +42,10 @@ export function YouTubeFacade({ youtubeId, caption }: { youtubeId: string; capti
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+              // Asked twice: it can have arrived before the page came alive.
+              ref={check}
+              onLoad={(event) => check(event.currentTarget)}
+              src={`https://i.ytimg.com/vi/${id}/${still}.jpg`}
               alt=""
               loading="lazy"
               className="h-full w-full object-cover opacity-90 transition-opacity duration-base group-hover:opacity-100"

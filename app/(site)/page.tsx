@@ -6,7 +6,7 @@ import { Button } from "@/components/ui";
 import { mediaSrc } from "@/lib/cloudinary";
 import { getJournalPosts, getPage, getProjects, getSettings, load } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
-import { storyPages } from "@/lib/home-story";
+import { storyPages, withOpenLinks } from "@/lib/home-story";
 import { resolveProfileData } from "@/lib/profile";
 
 export const revalidate = 60;
@@ -30,7 +30,8 @@ export default async function HomePage() {
 
   const entries = journalRes.ok ? journalRes.value : [];
   const lead = entries.find((post) => post.featured) ?? entries[0];
-  const pages = storyPages(home.story, lead);
+  const sheets = storyPages(home.story, lead);
+  const pages = projectsRes.ok ? withOpenLinks(sheets, projects.map((project) => project.slug)) : sheets;
   // The ruled sheet shows the lead entry, when there is one in Studio; then
   // the list below has no need to name it again.
   const above = pages.find((page) => lead && page.link === `/journal/${lead.slug}`);

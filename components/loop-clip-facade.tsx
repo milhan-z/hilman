@@ -92,7 +92,7 @@ export function LoopClipFacade({
   }
 
   const screen = (aspect: string) => (
-    <div ref={boxRef} className={cn("relative overflow-hidden bg-n-900", aspect)}>
+    <div ref={boxRef} className={cn("relative overflow-hidden bg-black", aspect)}>
       {visible && (
         <>
           <video

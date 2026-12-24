@@ -57,7 +57,7 @@ export function BrowserFrame({
           {label ?? ""}
         </span>
       </div>
-      <div className="bg-n-900">{children}</div>
+      <div className="bg-black">{children}</div>
     </div>
   );
 }
@@ -79,7 +79,7 @@ export function PhoneFrame({
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-[280px] overflow-hidden rounded-[1.75rem] border-[6px] border-line-strong bg-n-900 shadow-lift",
+        "mx-auto w-full max-w-[280px] overflow-hidden rounded-[1.75rem] border-[6px] border-line-strong bg-black shadow-lift",
         className
       )}
     >

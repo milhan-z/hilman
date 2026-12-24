@@ -1,0 +1,182 @@
+{
+  "slug": "farewell-season-16",
+  "stream": "visual-stories",
+  "year": 2026,
+  "subtitle": "The opening film for our volunteers’ farewell, made from a phone scan of our office",
+  "excerpt": "A camera walks backwards through the office of ITS Global Engagement, past glowing bubbles with our photos inside, and out of the front door. This is how each part was made, from the raw material to the film.",
+  "cover": "/works/farewell-season-16/cover.webp",
+  "thumbnail": "/works/farewell-season-16/cover.webp",
+  "sort_order": 0.5,
+  "meta": {
+    "role": "Idea and direction, the office scan, photo selection, editing",
+    "tools": ["Scaniverse", "Blender", "After Effects", "Premiere Pro", "Claude", "Codex"],
+    "client": "ITS Global Engagement, farewell of Volunteer Season 16, 21 December 2026"
+  },
+  "document": {
+    "version": 1,
+    "kind": "project",
+    "title": "Farewell, Season 16",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": { "text": "Season 16 was my year as a volunteer at ITS Global Engagement. On 21 December 2026 we had our farewell, and I made the video for it." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "Most of this page is about the opening, which was planned for the minutes before the host comes on stage. It has two halves: a walk through our office as a cloud of points, and a roll call in a paper scrapbook. After that there is one scene from the main video, too." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/farewell-season-16/first.mp4", "caption": "the first bubble, about ten seconds in", "fit": "cover", "span": "wide" }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "Where the idea came from" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "At the end of October the plan was a recap: the footage we already had, cut to the epilogue from *La La Land*." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "Other things I was making changed that. In early November I put a small 3D mascot into a one-shot video of our office, filmed while walking backwards out of the front door. At the end of the month I scanned a desk fan with my phone and turned it into a 3D model. On 3 December I scanned the whole office." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/farewell-season-16/mascot.mp4", "caption": "November: the mascot, on the same walk out of the door", "fit": "cover", "span": "wide" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "An office made of loose points looks like something you are trying to remember. If you walk through it backwards, you keep looking at the place while you leave it. The rest came from *Inside Out*, where a memory is a glowing ball and its colour is a feeling. The music starts there as well, with *Bundle of Joy* by Michael Giacchino." }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "One walk, seen three ways" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "This is the same walk three times, from the same camera. First the scan as my phone made it, then only its points in Blender, then the film." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/farewell-season-16/layers.mp4", "caption": "the scan, the points, the film", "fit": "cover", "span": "wide" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The scan had holes, so the walls and the ceiling were repaired first, and the edges fade into the dark instead of just stopping. What is left are about 2.7 million points. Each one has its own small delay, so the room gathers slowly, and it never quite holds still after that." }
+      },
+      {
+        "type": "image",
+        "data": {
+          "src": "/works/farewell-season-16/outside.webp",
+          "alt": "The point-cloud office seen from outside in the dark: a long, narrow building of faint dots with glowing bubbles inside, and a yellow line running through it to the outline of a camera",
+          "caption": "from outside: the yellow line is the camera’s walk, about 40 metres",
+          "width": 1600,
+          "height": 717,
+          "layout": "full",
+          "span": "wide"
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The camera moves at about 0.4 metres per second and never turns fast. Along the way hang 63 bubbles with our photos and clips inside. Fifteen of them get their own moment, and the others just fill the rooms." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/farewell-season-16/plan.mp4", "caption": "the whole two-minute walk in fourteen seconds: the big dots are the fifteen", "fit": "cover", "span": "wide" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The colours follow the mood of the photo, more or less. Yellow is cheerful and pink is warm. Orange is for eating together, green for working or taking it easy, blue for nights and rain. Purple is for anything spooky, and red is for when we were loud." }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "It had to stay one take" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "The final file of the opening is called v19c, and a lot of those versions were about the camera." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "When the music changed, the walk was suddenly too long for it. One version sped the camera up, to 1.8 times at its fastest, and it rushed past exactly the things you wanted to look at. The next one kept the old speed and jumped over the empty parts of the corridor, six times, each jump behind a flash of light. You could still feel every cut." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The version we kept walks at the old speed, from the back of the office to the front door, without a single jump." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The bubbles had a problem of their own. For a while they drifted along with the camera, so they seemed to hang in front of the lens instead of in the room. Now each one keeps its place, and when it lights up, the light runs through the points around it." }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "Points, then the real room" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "At the front door the points turn into real footage. It is the same office, filmed while walking backwards out of the same door, so both cameras move the same way." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/farewell-season-16/room.mp4", "caption": "the last steps before the door", "fit": "cover", "span": "wide" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The change takes about five seconds. In an earlier version it took one, and the points looked stuck to the picture." }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "A roll call cut from paper" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "The second half introduces everybody: the volunteers, the coordinators and the staff. Paper covers the building piece by piece, then the camera pulls back, and the whole front of the office is a page in a scrapbook." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/farewell-season-16/rollcall.mp4", "caption": "from the real front door to the first page", "fit": "cover", "span": "wide" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "It moves in short, uneven steps, like stop motion. The song is *Roll Call* from *Thomas & Friends*, which calls the engines by name, so in that part every name gets one of our eight coordinators." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "Everyone else is in group photos, with a paper label next to each face. I had a list of who was in which photo, and a small script looked for the shortest set with nobody missing. It came down to 49 names in 18 photos." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The style took a few tries. There was a retro TV version, and there were three quick tests of the same stage. These are only the tests. The paper one grew into the scrapbook." }
+      },
+      {
+        "type": "gallery",
+        "data": {
+          "layout": "grid",
+          "items": [
+            { "src": "/works/farewell-season-16/stage-railway.webp", "alt": "Style test: a cartoon landscape with a red steam engine pulling two wagons", "caption": "test: a cartoon railway" },
+            { "src": "/works/farewell-season-16/stage-paper.webp", "alt": "Style test: a small theatre of cut paper with hills, clouds on strings and a row of coloured flags", "caption": "test: cut paper" },
+            { "src": "/works/farewell-season-16/stage-comic.webp", "alt": "Style test: a comic page with empty panels in orange, teal and yellow", "caption": "test: a comic" }
+          ]
+        }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "Nine photos and a portal" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "The main video has one more scene like this. When *2112* by Reality Club reaches its instrumental peak, the clouds open, and nine of our photos come through them while the colours keep changing." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/farewell-season-16/portal.mp4", "caption": "two of the nine, in After Effects", "fit": "cover", "span": "wide" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "I picked the photos and their order. The first and the last one fill the whole screen." }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "Who did what" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "The idea, the scan, the photos and the decisions are mine. Claude wrote the Python scripts that build the opening in Blender, and Codex built the first version of the portal in After Effects. My part was to watch every version, say what felt wrong, and ask for the next one." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "Two things are in my notes for next time. Don’t speed up the moments people came to see, and give the change from points to real footage enough time." }
+      },
+      {
+        "type": "link",
+        "data": {
+          "url": "/works/volunteer-profile-video",
+          "title": "Season 16 Volunteer Profile Video",
+          "description": "In August the credits already walked backwards out of the same door.",
+          "thumbnail": "/works/volunteer-profile-video/cover.webp",
+          "presentation": "related"
+        }
+      }
+    ]
+  }
+}

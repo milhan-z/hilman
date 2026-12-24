@@ -1,0 +1,108 @@
+{
+  "slug": "volunteer-profile-video",
+  "stream": "visual-stories",
+  "year": 2026,
+  "subtitle": "Seven minutes about the volunteers of ITS Global Engagement, led in by a paper bird",
+  "excerpt": "I edited the whole video and helped with the concept. The bird is one drawing used twice, and the names of the divisions stand inside the real rooms.",
+  "cover": "/works/volunteer-profile-video/cover.webp",
+  "thumbnail": "/works/volunteer-profile-video/cover.webp",
+  "sort_order": 1.5,
+  "meta": {
+    "role": "The full edit, with the tracked bird and letters. Helped with the concept and the script.",
+    "tools": ["Premiere Pro", "After Effects"],
+    "client": "ITS Global Engagement, published by ITS International Office in September 2026",
+    "links": [{ "label": "Watch on YouTube", "url": "https://youtu.be/DVgs0wKcgy8" }]
+  },
+  "document": {
+    "version": 1,
+    "kind": "project",
+    "title": "Season 16 Volunteer Profile Video",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": { "text": "This is the profile video of my volunteer season: who we are, and what our three divisions do all year. I did the whole edit, and helped with the concept and the script." }
+      },
+      {
+        "type": "youtube",
+        "data": { "youtube_id": "DVgs0wKcgy8", "caption": "the whole video, 7:04", "layout": "cinema", "span": "wide" }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "The bird is one drawing" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "Our storyboard opened with a volunteer walking in through the front door. In the finished video a paper bird flies in instead." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "It looks folded, but it is a flat picture of half a bird. I placed it twice, turned one copy around, and hinged the two in the middle so they can flap." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/volunteer-profile-video/wing.mp4", "caption": "how one picture becomes a bird", "fit": "cover", "span": "wide" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The harder part was keeping it in the room. The real camera is moving, so After Effects follows small points on the walls and the glass until it knows how that camera moved. The bird then flies in front of a copy of it." }
+      },
+      {
+        "type": "image",
+        "data": {
+          "src": "/works/volunteer-profile-video/tracking.webp",
+          "alt": "After Effects showing the front door of the office covered in small coloured tracking crosses, with the paper bird in the doorway and the layer list below",
+          "caption": "every little cross is a point it follows",
+          "width": 1321,
+          "height": 706,
+          "layout": "full"
+        }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/volunteer-profile-video/bird.mp4", "caption": "and in the video", "fit": "cover", "span": "wide" }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "Words that stay in the room" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "The big letters are held by the same trick. Every division starts with its name standing in a real room while the camera moves past it, and at the end the credits hang along the corridor." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/volunteer-profile-video/credits.mp4", "caption": "credits in the corridor", "fit": "cover", "span": "wide" }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The camera walks backwards through all of it, from the back of the office to the front door. The same walk came back in December, in the video for our farewell." }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "Seven minutes on a timeline" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "The project file holds 94 clips from 39 files, 28 pieces of sound and 158 lines of subtitles. Below, every bar is one of them, drawn from that file." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/volunteer-profile-video/timeline.mp4", "caption": "seven minutes of video in twenty seconds", "fit": "cover", "span": "wide" }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "From May to September" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "The storyboard is from May. It went from 32 scenes to 24, because two whole sections came out. The first test of the bird is from the same month." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "Most of the editing happened at the start of August. The draft was reviewed on the 10th, we filmed the closing again on the 11th, and on the 25th it was approved. It went online on 2 September." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "One line in the script is about my own division: “When an event wraps up and everyone else goes home, MEDFO stays.” It describes editing quite well." }
+      },
+      {
+        "type": "link",
+        "data": {
+          "url": "/works/farewell-season-16",
+          "title": "Farewell, Season 16",
+          "description": "Four months later, the same walk is made of points.",
+          "thumbnail": "/works/farewell-season-16/cover.webp",
+          "presentation": "related"
+        }
+      }
+    ]
+  }
+}
