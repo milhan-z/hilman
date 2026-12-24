@@ -175,9 +175,20 @@ test("the plain page comes first: nothing sticks or moves outside its conditions
 test("sheets stack only where a whole sheet fits", () => {
   const stack = css.match(/@media ([^{]+)\{\s*\.story\[data-story="stacked"\] \.story-pages/)?.[1] ?? "";
   assert.match(stack, /min-height: 34rem/);
-  assert.match(css, /height: calc\(100svh - var\(--story-nav\)/, "measured with the phone's toolbar showing");
-  const guard = read("components/story/story-guard.tsx");
-  assert.match(guard, /dataset\.story = "plain"/, "and large text gets the plain page");
+  const room = css.match(/--story-room: ([^;]+);/)?.[1] ?? "";
+  assert.match(room, /^calc\(100svh - var\(--story-nav\) - var\(--story-tab\) - var\(--story-gap\)\)$/, "measured with the phone's toolbar showing");
+  assert.doesNotMatch(room, /--story-edge/, "the margin at its sides grows with a wide window; taken off the height as well, the words no longer fit");
+  assert.match(css, /\.story\[data-story="stacked"\] \.story-sheet \{\s*height: var\(--story-room\)/);
+  assert.match(css, /\.story-room \{[^}]*height: var\(--story-room\)/, "the guard's ruler is exactly as tall as a sheet");
+});
+
+test("the layout never changes under someone who is reading", () => {
+  const guard = read("components/story/story-guard.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+  // It used to put the other layout on to see whether it fitted. On a laptop
+  // that made the yellow page vanish halfway through growing.
+  assert.equal(guard.match(/dataset\.story = /g)?.length, 1, "set in one place, once the answer is known");
+  assert.match(guard, /if \(story\.dataset\.story === next\) return;\s*const stay = placeIn\(story\);\s*story\.dataset\.story = next;\s*stay\(\);/, "and whoever is halfway stays where they were");
+  assert.match(out, /<span[^>]*class="story-room"/, "the ruler is in the page");
 });
 
 test("only what is cheap moves, and it is always an animation tied to the scrollbar", () => {

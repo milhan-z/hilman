@@ -414,11 +414,6 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   html:has([data-site-header]) {
     scroll-padding-top: calc(4rem + 1px + 0.5rem);
   }
-  @media (min-width: 640px) {
-    html:has([data-site-header]) {
-      scroll-padding-top: calc(5rem + 1px + 0.5rem);
-    }
-  }
   html {
     scroll-behavior: smooth;
   }
