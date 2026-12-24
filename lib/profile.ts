@@ -144,7 +144,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         title: "Somebody behind the wall",
         when: "November 2026",
         play: "wall",
-        text: "For Global Night I set up a projection as decoration. What I had in mind was people pushing through a wall from behind. A video can show that, but it never notices who is standing in front of it.\nSo Claude and I built the first version of a wall that does. Touch it and a hand meets yours. Hold still and a face comes to look. Knock, and it knocks back as often as you did.",
+        text: "For Global Night I set up a projection as decoration. What I had in mind was people pushing through a wall from behind. A video can show that, but it never notices who is standing in front of it.\nThis is the first version of a wall that does. Touch it and a hand meets yours. Hold still and a face comes to look. Knock, and it knocks back as often as you did.",
         pictures: "",
         link: "",
         link_label: "",

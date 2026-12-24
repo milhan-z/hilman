@@ -9,7 +9,7 @@
   "sort_order": 1.2,
   "meta": {
     "role": "Concept and direction, choosing the photos, the list of names",
-    "tools": ["Blender", "Google Sheets", "Claude"],
+    "tools": ["Blender", "Google Sheets"],
     "client": "ITS Global Engagement, farewell of Volunteer Season 16, 21 December 2026"
   },
   "document": {
@@ -77,7 +77,7 @@
       },
       {
         "type": "paragraph",
-        "data": { "text": "Some of us are in two or three of them. Then the label is in the photo with the fewest people." }
+        "data": { "text": "Some of us are in two or three of them. Then the label is in the photo with the fewest people. Before the full render I went through three rounds of stills and corrected the labels that were wrong." }
       },
       {
         "type": "heading",
@@ -117,14 +117,6 @@
       {
         "type": "loop-clip",
         "data": { "src": "/works/roll-call/letters.mp4", "caption": "the last page", "fit": "cover" }
-      },
-      {
-        "type": "heading",
-        "data": { "level": 2, "text": "Who did what" }
-      },
-      {
-        "type": "paragraph",
-        "data": { "text": "The concept, the photos and the list of names are mine. Claude wrote the scripts that build the pages in Blender, and the one that picked the 18 photos. I corrected the name labels and went through three rounds of stills before the full render." }
       },
       {
         "type": "link",

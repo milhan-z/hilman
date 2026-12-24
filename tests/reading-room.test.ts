@@ -27,6 +27,15 @@ test("the title and the cover share the first screen", () => {
   assert.ok(opening.indexOf("<dl") < opening.indexOf('aria-label="In this project"'), "then the facts, then the chapters");
 });
 
+test("the paper under the cover is as wide as the page in Safari, too", () => {
+  // Safari counts the paper's padding on top of a picture that is `h-full` in
+  // the flow, and the shape turns that height into width: every work was 12px
+  // wider than a phone. A picture out of the flow asks for nothing.
+  const paper = page.slice(page.indexOf("The paper keeps its own shape"), page.indexOf("(facts.length > 0"));
+  assert.match(paper, /<div className="relative aspect-\[4\/3\] rounded-md bg-n-200 dark:bg-cream sm:aspect-\[16\/10\]">\s*<div className="absolute inset-3 sm:inset-5">/);
+  assert.doesNotMatch(paper, /\bh-full\b|\bp-\d/, "no height and no padding for the shape to grow from");
+});
+
 test("the chapters stay beside the text while it is read", () => {
   assert.match(page, /aria-label="In this project"[^>]*className="[^"]*xl:sticky xl:top-24/);
   assert.match(css, /\.work-body\[data-chapters\] > div > div \{\s*margin-inline: 0 auto;/, "and text and pictures start on one line");

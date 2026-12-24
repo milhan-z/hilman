@@ -136,8 +136,8 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
               phone. The paper keeps its own shape, so nothing below moves when
               the picture arrives. */}
           {project.cover_public_id && (
-            <div className="aspect-[4/3] rounded-md bg-n-200 p-3 dark:bg-cream sm:aspect-[16/10] sm:p-5">
-              <div className="relative h-full w-full">
+            <div className="relative aspect-[4/3] rounded-md bg-n-200 dark:bg-cream sm:aspect-[16/10]">
+              <div className="absolute inset-3 sm:inset-5">
                 {/* Where the card's photograph lands when the card is opened. */}
                 <WorkTransition name={workPhotoName(project.id)}>
                   <Pic src={project.cover_public_id} alt={`${project.title}, the whole picture`} fill priority sizes="(max-width: 1023px) 92vw, 700px" className="!object-contain" />

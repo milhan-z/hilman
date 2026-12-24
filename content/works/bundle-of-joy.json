@@ -9,7 +9,7 @@
   "sort_order": 0.5,
   "meta": {
     "role": "Idea and direction, the office scan, choosing the photos and clips",
-    "tools": ["Scaniverse", "Blender", "Claude"],
+    "tools": ["Scaniverse", "Blender"],
     "client": "ITS Global Engagement, farewell of Volunteer Season 16, 21 December 2026"
   },
   "document": {
@@ -122,15 +122,15 @@
       },
       {
         "type": "heading",
-        "data": { "level": 2, "text": "Who did what" }
+        "data": { "level": 2, "text": "For next time" }
       },
       {
         "type": "paragraph",
-        "data": { "text": "The idea, the scan, the photos and the decisions are mine. Claude wrote the Python scripts that build the walk in Blender. My part was to watch every version, say what felt wrong, and ask for the next one." }
+        "data": { "text": "Most of the work was watching. I looked at every version from the first second to the last, found what felt wrong, and went again." }
       },
       {
         "type": "paragraph",
-        "data": { "text": "Two things are in my notes for next time. Don’t speed up the moments people came to see, and give the change from points to real footage enough time." }
+        "data": { "text": "Two things are in my notes now. Don’t speed up the moments people came to see, and give the change from points to real footage enough time." }
       },
       {
         "type": "link",

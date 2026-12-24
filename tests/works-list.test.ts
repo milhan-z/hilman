@@ -70,10 +70,10 @@ test("the tools of a field are read off its works, most used first, each named o
   const line = toolsIn([work("a", "digital-lab", many("Laravel")), work("b", "digital-lab", many("React"))]);
   assert.equal(line.length, 10, "a line, not a list");
   assert.deepEqual(line.slice(0, 2), ["Laravel", "React"], "and what a work names first is not lost behind what another names last");
-  const films = [["Scaniverse", "Blender", "Claude"], ["Blender", "Google Sheets", "Claude"], ["Premiere Pro", "After Effects", "Blender", "Claude"], ["Premiere Pro", "After Effects"]];
+  const films = [["Scaniverse", "Blender", "Photoshop"], ["Blender", "Google Sheets", "Photoshop"], ["Premiere Pro", "After Effects", "Blender", "Photoshop"], ["Premiere Pro", "After Effects"]];
   assert.deepEqual(
     toolsIn(films.map((tools, i) => work(`film-${i}`, "visual-stories", { meta: { tools } }))),
-    ["Premiere Pro", "Blender", "Scaniverse", "After Effects", "Claude", "Google Sheets"],
+    ["Premiere Pro", "Blender", "Scaniverse", "After Effects", "Photoshop", "Google Sheets"],
     "named last in many of them is still a helper"
   );
 });
