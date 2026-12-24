@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { ScreenHeading } from "@/components/admin/screen-heading";
 import { InitPagesButton } from "@/components/admin/init-pages-button";
 import { CORE_PAGES, PAGE_SCHEMAS } from "@/components/admin/page-schemas";
 
@@ -31,7 +32,7 @@ export default async function AdminPagesPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <h1 className="flex min-h-12 items-center font-display text-2xl font-bold sm:text-3xl">Pages</h1>
+      <ScreenHeading title="Pages" />
 
       {error && (
         <p role="alert" className="rounded border border-red bg-red-soft p-4 text-sm text-red">

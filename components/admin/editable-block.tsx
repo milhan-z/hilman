@@ -415,8 +415,8 @@ export function EditableBlock({
   const renderSlashMenu = () => {
     return (
       <div className="absolute left-0 top-full mt-1 z-30 w-56 rounded-lg border border-line bg-raise p-1 shadow-lift backdrop-blur max-h-60 overflow-y-auto">
-        <div className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider text-faint border-b border-line mb-1">
-          Turn into block...
+        <div className="px-2 py-1 text-sm text-soft border-b border-line mb-1">
+          Turn it into
         </div>
         {BLOCK_TYPES.map((item, idx) => {
           const isSelected = idx === selectedIndex;

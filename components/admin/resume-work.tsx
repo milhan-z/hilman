@@ -5,7 +5,8 @@ import Link from "next/link";
 import { listDrafts, type LocalDraft } from "@/lib/studio-local/drafts";
 import { listSnapshots, type ServerSnapshot } from "@/lib/studio-local/snapshots";
 import { useSyncState } from "./studio-runtime";
-import { PublishBadge, useDeviceName } from "./mobile/status-line";
+import { useDeviceName } from "./mobile/status-line";
+import { ago } from "@/lib/ago";
 
 /**
  * Where you left off.
@@ -17,18 +18,9 @@ import { PublishBadge, useDeviceName } from "./mobile/status-line";
  *
  * Reads the local database, so it is right even when the network is not — and
  * it crosses that against the last thing the server said about each row, so a
- * half-edited live article is labelled Live rather than being quietly demoted
- * to "a draft" because there is an unsaved copy of it on this phone.
+ * half-edited live article is said to be on the site rather than being quietly
+ * demoted to "a draft" because there is an unsaved copy of it on this phone.
  */
-
-const relative = (iso: string) => {
-  const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (Number.isNaN(seconds)) return "recently";
-  if (seconds < 60) return "just now";
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;
-  if (seconds < 86_400) return `${Math.round(seconds / 3600)} h ago`;
-  return new Date(iso).toLocaleDateString();
-};
 
 /** "journal:abc123" → the editor it came from. A quick note has no row yet. */
 function hrefFor(draft: LocalDraft): string | null {
@@ -65,39 +57,24 @@ export function ResumeWork() {
   if (!rows || rows.length === 0) return null;
 
   return (
-    <section aria-labelledby="resume-heading" className="space-y-2.5">
-      <h2 id="resume-heading" className="font-mono text-2xs uppercase tracking-widest text-faint">
-        Continue
-      </h2>
-      <ul className="space-y-2.5">
+    <section aria-labelledby="resume-heading">
+      <h2 id="resume-heading" className="font-display text-lg font-semibold">Where you left off</h2>
+      <p className="mt-0.5 text-sm text-soft">Written on {device}. The site has not got it yet.</p>
+      <ul className="mt-3 divide-y divide-line border-y border-line">
         {rows.map(({ draft, snapshot }) => (
           <li key={draft.key}>
-            <Link
-              href={hrefFor(draft)!}
-              prefetch={false}
-              className="flex min-h-[68px] items-center gap-3 rounded-lg border border-hl bg-hl-soft px-3.5 py-3 transition-[background-color,transform] duration-[120ms] hover:border-pen active:scale-[0.99] active:bg-card-hover"
-            >
+            <Link href={hrefFor(draft)!} prefetch={false} className="flex min-h-[4.5rem] items-center gap-3 py-2.5 transition-colors hover:bg-raise active:bg-card-hover">
+              <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-hl" />
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
-                    {draft.label ?? "Untitled"}
-                  </span>
-                  <PublishBadge label={snapshot?.status === "published" ? "Live" : "Draft"} />
+                <span className="line-clamp-2 text-base font-medium leading-snug text-ink">{draft.label ?? "Untitled"}</span>
+                <span className="mt-0.5 block truncate text-sm text-soft">
+                  {[snapshot?.status === "published" ? "On the site, with changes" : "Draft", ago(draft.editedAt)].join(" · ")}
                 </span>
-                <span className="mt-0.5 block truncate text-xs text-faint">
-                  Edited {relative(draft.editedAt)} · on {device}
-                </span>
-              </span>
-              <span aria-hidden className="shrink-0 text-faint">
-                →
               </span>
             </Link>
           </li>
         ))}
       </ul>
-      <p className="text-xs text-faint">
-        These are on {device} and the site has not got them. Opening one refills the editor.
-      </p>
     </section>
   );
 }

@@ -132,13 +132,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="flex min-h-[100dvh] flex-col lg:flex-row">
         {/* Desktop sidebar. Below `lg` everything in here is hidden: the phone
             gets <StudioMobileHeader /> above and the tab bar below. */}
-        <aside className="hidden border-line bg-surface lg:block lg:w-60 lg:shrink-0 lg:border-r">
-          <div className="lg:p-5">
+        <aside className="hidden border-line bg-surface lg:sticky lg:top-0 lg:h-[100dvh] lg:flex lg:w-60 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r">
+          <div className="flex items-center justify-between py-3 pl-5 pr-2">
             <Link href="/admin" className="shrink-0 font-display text-lg font-bold">
               Hilman<span className="text-pen">.</span>{" "}
               <span className="font-hand text-lg text-faint">studio</span>
             </Link>
-            <div className="flex items-center gap-1.5 lg:mt-3">
+            <div className="flex items-center">
               {/* Where your work actually is — queued, syncing, or on the site. */}
               <SyncIndicator />
               <ThemeToggle />
@@ -147,11 +147,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div>
             <AdminNav />
           </div>
-          <div className="border-t border-line p-5">
+          <div className="mt-auto border-t border-line px-5 py-3">
             <p className="truncate text-xs text-faint">{user.email}</p>
-            <div className="mt-1 flex items-center gap-4 text-sm">
-              <Link href="/" className="inline-flex min-h-11 items-center text-pen hover:underline">
-                View site ↗
+            <div className="flex items-center gap-4 text-sm">
+              <Link href="/" className="inline-flex min-h-11 items-center text-soft transition-colors hover:text-ink">
+                See the site
               </Link>
               <SignOutButton className="min-h-11" />
             </div>

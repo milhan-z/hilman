@@ -175,7 +175,7 @@ export function CommandPalette() {
               setActive(0);
             }}
             onKeyDown={onInputKey}
-            placeholder="Jump to anything… (works, notes, pages, actions)"
+            placeholder="Find a work, a note, a page"
             className="min-h-[52px] w-full bg-transparent text-base text-ink outline-none placeholder:text-faint"
             aria-label="Search the studio"
           />
@@ -194,7 +194,7 @@ export function CommandPalette() {
             return (
               <div key={item.key}>
                 {showGroup && (
-                  <p className="px-3 pb-1 pt-2.5 font-mono text-2xs font-semibold uppercase tracking-widest text-faint">
+                  <p className="px-3 pb-1 pt-2.5 text-sm text-soft">
                     {item.group}
                   </p>
                 )}
@@ -210,22 +210,11 @@ export function CommandPalette() {
                 >
                   <span className="truncate font-medium">{item.label}</span>
                   <span className="flex shrink-0 items-center gap-2">
-                    {item.status && (
-                      <span
-                        className={cn(
-                          "rounded-full px-1.5 py-0.5 font-mono text-2xs font-bold uppercase",
-                          i === active
-                            ? "bg-black/15 text-hl-ink"
-                            : item.status === "published"
-                              ? "bg-pen-soft text-pen"
-                              : "bg-n-200 text-soft"
-                        )}
-                      >
-                        {item.status}
-                      </span>
+                    {item.status === "draft" && (
+                      <span className={cn("text-sm", i === active ? "text-hl-ink" : "text-soft")}>Draft</span>
                     )}
                     {item.hint && (
-                      <span className={cn("text-2xs", i === active ? "text-hl-ink" : "text-faint")}>
+                      <span className={cn("text-sm", i === active ? "text-hl-ink" : "text-soft")}>
                         {item.hint}
                       </span>
                     )}

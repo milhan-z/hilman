@@ -1,3 +1,4 @@
+import { ScreenHeading } from "@/components/admin/screen-heading";
 import { SettingsForm } from "@/components/admin/settings-form";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { sanitizePublicSettings } from "@/lib/content-quality";
@@ -13,7 +14,7 @@ export default async function AdminSettingsPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="flex min-h-12 items-center font-display text-2xl font-bold sm:text-3xl">Settings</h1>
+      <ScreenHeading title="Settings" />
       <QueryError what="the current settings" error={error?.message} />
       <SettingsForm settings={settings} />
     </div>

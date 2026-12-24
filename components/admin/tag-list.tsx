@@ -37,14 +37,14 @@ export function TagList({ tags }: { tags: TagUse[] }) {
   }
 
   if (tags.length === 0) {
-    return <p className="mt-5 rounded border border-dashed border-line-strong p-8 text-center text-sm text-soft">No tags yet. They are also made while you write, in the Tags field of a work or a note.</p>;
+    return <p className="mt-6 border-y border-line py-8 text-center text-sm text-soft">No tags yet. They are also made while you write, in the Tags field of a work or a note.</p>;
   }
 
   return (
     <>
-      <ul className="mt-5 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+      <ul className="mt-6 divide-y divide-line border-y border-line">
         {tags.map((tag) => (
-          <li key={tag.id} className="px-3.5">
+          <li key={tag.id}>
             <div className="flex min-h-12 items-center gap-3">
               <span className="min-w-0 flex-1 truncate font-medium">{tag.name}</span>
               <span className="text-sm text-soft">{tag.uses === null ? "" : tag.uses === 0 ? "not used" : `on ${tag.uses}`}</span>
@@ -53,7 +53,7 @@ export function TagList({ tags }: { tags: TagUse[] }) {
                 aria-label={`Delete the tag ${tag.name}`}
                 aria-expanded={asking === tag.id}
                 onClick={() => setAsking(asking === tag.id ? null : tag.id)}
-                className="-mr-2 min-h-12 px-2 text-sm text-red"
+                className="-mr-2 min-h-12 px-2 text-sm text-soft transition-colors hover:text-red"
               >
                 Delete
               </button>

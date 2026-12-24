@@ -1,6 +1,6 @@
 "use client";
 
-import { Field, TextArea, TextInput } from "./fields";
+import { Field, LongText, TextArea, TextInput } from "./fields";
 import { MediaField } from "./media-field";
 import { ProjectLinksField } from "./project-links-field";
 import { PublicationDateField } from "./publication-date-field";
@@ -47,7 +47,7 @@ export function DetailsFields({ kind, doc, patch, allTags, published, readingMin
       </p>
 
       <Field label="Short description" hint="On its card and in search results.">
-        <TextArea rows={3} value={doc.excerpt} onChange={(event) => patch({ excerpt: event.target.value })} />
+        <LongText rows={3} value={doc.excerpt} onChange={(excerpt) => patch({ excerpt })} />
       </Field>
 
       <div className={cn("grid gap-4", isProject && "grid-cols-2")}>

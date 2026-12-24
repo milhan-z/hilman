@@ -129,7 +129,7 @@ export function PendingPhoto({
         <img src={url} alt="" className="block max-h-56 w-full object-cover" />
       )}
       <figcaption className="flex items-center justify-between gap-2 px-3 py-2">
-        <span className="inline-flex items-center gap-1.5 font-mono text-2xs uppercase tracking-wide text-soft">
+        <span className="inline-flex items-center gap-1.5 text-sm text-soft">
           <span
             aria-hidden
             className={cn("h-2 w-2 rounded-full", entry.blocked ? "bg-red" : "animate-pulse bg-hl")}
@@ -188,7 +188,7 @@ export function PendingClip({
         <video src={url} controls muted playsInline className="block max-h-56 w-full bg-n-900" />
       )}
       <figcaption className="flex items-center justify-between gap-2 px-3 py-2">
-        <span className="inline-flex items-center gap-1.5 font-mono text-2xs uppercase tracking-wide text-soft">
+        <span className="inline-flex items-center gap-1.5 text-sm text-soft">
           <span
             aria-hidden
             className={cn("h-2 w-2 rounded-full", entry.blocked ? "bg-red" : "animate-pulse bg-hl")}
@@ -248,7 +248,7 @@ export function PendingRecording({
         )}
       </div>
       <figcaption className="flex items-center justify-between gap-2 px-3 py-2">
-        <span className="inline-flex items-center gap-1.5 font-mono text-2xs uppercase tracking-wide text-soft">
+        <span className="inline-flex items-center gap-1.5 text-sm text-soft">
           <span
             aria-hidden
             className={cn("h-2 w-2 rounded-full", entry.blocked ? "bg-red" : "animate-pulse bg-hl")}

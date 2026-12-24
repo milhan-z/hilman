@@ -11,7 +11,8 @@ import { InstallHelp } from "@/components/admin/install-help";
 import { ResumeWork } from "@/components/admin/resume-work";
 import { HomeHeader } from "@/components/admin/mobile/home-header";
 import { QuickAddGrid } from "@/components/admin/mobile/quick-add-grid";
-import { PublishBadge } from "@/components/admin/mobile/status-line";
+import { RecentList } from "@/components/admin/recent-list";
+import { ago } from "@/lib/ago";
 
 /**
  * Home.
@@ -31,109 +32,84 @@ import { PublishBadge } from "@/components/admin/mobile/status-line";
 
 export default async function AdminHome() {
   return (
-    <div className="max-w-6xl space-y-7 pb-4">
+    <div className="max-w-5xl pb-4">
       {/* The studio has exactly one user and the masthead already says who.
           Asking the database for a name to greet him with would put a query in
           front of the first line on the screen. */}
       <HomeHeader name="Hilman" />
+      <div className="mt-6">
+        <QuickAddGrid />
+      </div>
 
-      {/* Both of these read the browser, not the database, so they are on
-          screen before the first query has answered. */}
-      <ResumeWork />
-      <QuickAddGrid />
+      {/* A laptop has room for what came in beside what you were doing. */}
+      <div className="mt-9 grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="space-y-9">
+          {/* Reads the browser, not the database, so it is on screen before the
+              first query has answered. */}
+          <ResumeWork />
+          <Suspense fallback={<RecentSkeleton />}>
+            <Recent />
+          </Suspense>
+        </div>
 
-      <Suspense fallback={<SectionSkeleton label="Recent" rows={4} />}>
-        <Recent />
-      </Suspense>
-
-      <InstallHelp />
-
-      {/* Everything below here is reference material. It streams in last on
-          purpose: none of it is a reason to have opened the app. */}
-      <Suspense fallback={null}>
-        <SiteState />
-      </Suspense>
+        {/* Everything here is reference material. It streams in last on
+            purpose: none of it is a reason to have opened the app. */}
+        <div className="space-y-9 empty:hidden">
+          <Suspense fallback={null}>
+            <SiteState />
+          </Suspense>
+          <InstallHelp />
+        </div>
+      </div>
     </div>
   );
 }
 
 /* ── recent work ───────────────────────────────────────── */
 
-interface RecentRow {
-  id: string;
-  title: string;
-  status: string;
-  updated_at: string;
-  kind: "project" | "journal";
-}
-
 async function Recent() {
   const supabase = await createServerSupabase();
   const [projects, journal] = await Promise.all([
     supabase
       .from("projects")
-      .select("id, title, status, updated_at")
+      .select("id, title, status, updated_at, stream, thumbnail_public_id, cover_public_id")
       .order("updated_at", { ascending: false })
-      .limit(4),
+      .limit(5),
     supabase
       .from("journal_posts")
-      .select("id, title, status, updated_at")
+      .select("id, title, status, updated_at, cover_public_id")
       .order("updated_at", { ascending: false })
-      .limit(4),
+      .limit(5),
   ]);
 
   const error = projects.error?.message ?? journal.error?.message ?? null;
-  const rows: RecentRow[] = [
-    ...(projects.data ?? []).map((row) => ({ ...row, kind: "project" as const })),
-    ...(journal.data ?? []).map((row) => ({ ...row, kind: "journal" as const })),
+  const rows = [
+    ...(projects.data ?? []).map((row) => ({
+      ...row,
+      kind: "project" as const,
+      image: row.thumbnail_public_id || row.cover_public_id,
+      corner: row.stream === "digital-lab",
+    })),
+    ...(journal.data ?? []).map((row) => ({ ...row, kind: "journal" as const, image: row.cover_public_id, corner: false })),
   ]
     .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))
-    .slice(0, 6);
-
-  if (error) {
-    return (
-      <section className="space-y-2.5">
-        <SectionHeading>Recent</SectionHeading>
-        <p role="alert" className="rounded-lg border border-red bg-red-soft p-4 text-sm text-red">
-          The studio could not read your work just now. {error}
-        </p>
-      </section>
-    );
-  }
-
-  if (rows.length === 0) {
-    return (
-      <section className="space-y-2.5">
-        <SectionHeading>Recent</SectionHeading>
-        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-sm text-faint">
-          Nothing here yet. Start with a note.
-        </p>
-      </section>
-    );
-  }
+    .slice(0, 5)
+    .map(({ id, kind, title, status, image, corner, updated_at }) => ({ id, kind, title, status, image, corner, when: ago(updated_at) }));
 
   return (
-    <section className="space-y-2.5">
-      <SectionHeading>Recent</SectionHeading>
-      <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-        {rows.map((row) => (
-          <li key={`${row.kind}-${row.id}`}>
-            <Link
-              href={`/admin/${row.kind === "project" ? "projects" : "journal"}/${row.id}`}
-              prefetch={false}
-              className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5 transition-colors active:bg-card-hover"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-ink">{row.title}</span>
-                <span className="mt-0.5 block text-xs text-faint">
-                  {row.kind === "project" ? "Work" : "Note"} · {relative(row.updated_at)}
-                </span>
-              </span>
-              <PublishBadge label={row.status === "published" ? "Live" : "Draft"} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <section aria-labelledby="recent-heading">
+      <SectionHeading id="recent-heading">Touched last</SectionHeading>
+      <div className="mt-3">
+        {error ? (
+          <p role="alert" className="rounded-md border border-red bg-red-soft p-4 text-sm text-red">
+            Studio could not read your work just now. {error}
+          </p>
+        ) : rows.length === 0 ? (
+          <p className="border-y border-line py-6 text-sm text-soft">Nothing here yet. A note is the quickest start.</p>
+        ) : (
+          <RecentList rows={rows} />
+        )}
+      </div>
     </section>
   );
 }
@@ -145,9 +121,8 @@ async function SiteState() {
   // The layout already asked this during the same render; this reuses it.
   const owner = await checkOwnerForRender();
 
-  const [projects, journal, messages] = await Promise.all([
+  const [projects, messages] = await Promise.all([
     supabase.from("projects").select("id", { count: "exact", head: true }),
-    supabase.from("journal_posts").select("id", { count: "exact", head: true }),
     supabase.from("messages").select("*").in("status", ["new", "read"]).order("created_at", { ascending: false }).limit(3),
   ]);
 
@@ -157,23 +132,27 @@ async function SiteState() {
     : null;
   const inbox = ((messages.error ? inboxFallback?.data : messages.data) ?? []) as InboxMessage[];
 
-  const dbError = projects.error?.message ?? journal.error?.message ?? null;
+  const dbError = projects.error?.message ?? null;
+  const uploads = cloudinaryConfigured();
+  const inOrder = !dbError && owner.ok && uploads && !siteUrlIsPlaceholder;
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-9">
       <Suspense fallback={null}>
         <HiddenFromSite />
       </Suspense>
 
       {inbox.length > 0 && (
-        <section className="space-y-2.5">
+        <section aria-labelledby="inbox-heading">
           <div className="flex items-baseline justify-between gap-3">
-            <SectionHeading>Inbox</SectionHeading>
-            <Link href="/admin/messages" prefetch={false} className="inline-flex min-h-11 items-center text-sm text-pen">
-              All messages →
+            <SectionHeading id="inbox-heading">Messages</SectionHeading>
+            <Link href="/admin/messages" prefetch={false} className="inline-flex min-h-11 items-center text-sm text-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
+              All of them
             </Link>
           </div>
-          <InboxList messages={inbox} />
+          <div className="mt-1">
+            <InboxList messages={inbox} />
+          </div>
         </section>
       )}
 
@@ -183,29 +162,19 @@ async function SiteState() {
         statusColumnMissing={Boolean(messages.error)}
       />
 
-      <details className="rounded-lg border border-line bg-surface">
-        <summary className="flex min-h-12 cursor-pointer items-center justify-between px-4 text-sm font-medium text-soft">
-          The site at a glance
-          <span aria-hidden className="text-faint">⌄</span>
+      <details className="group border-y border-line">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-sm text-soft [&::-webkit-details-marker]:hidden">
+          {inOrder ? "The database, uploads and address are in order" : "Something behind the site needs a look"}
+          <span className="shrink-0 transition-transform duration-fast group-open:rotate-180 motion-reduce:transition-none">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-faint"><path d="m6 9 6 6 6-6" /></svg>
+          </span>
         </summary>
-        <div className="border-t border-line p-4">
-          <dl className="grid grid-cols-3 gap-3 text-center">
-            <Count label="Works" value={projects.error ? null : projects.count ?? 0} href="/admin/projects" />
-            <Count label="Journal" value={journal.error ? null : journal.count ?? 0} href="/admin/journal" />
-            <Count label="Messages" value={inbox.length} href="/admin/messages" />
-          </dl>
-          <dl className="mt-5 space-y-3 text-sm">
-            <HealthRow label="Database" ok={!dbError} okText="Connected" failText="Error" />
-            <HealthRow label="Owner enforcement" ok={owner.ok} okText="Database-enforced" failText="Unknown" />
-            <HealthRow label="Media uploads" ok={cloudinaryConfigured()} okText="Configured" failText="Unconfigured" />
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="font-medium text-soft">Public address</dt>
-              <dd className={`truncate font-mono text-xs ${siteUrlIsPlaceholder ? "text-red" : "text-soft"}`}>
-                {siteUrl.replace(/^https?:\/\//, "")}
-              </dd>
-            </div>
-          </dl>
-        </div>
+        <dl className="space-y-2.5 pb-4 text-sm">
+          <HealthRow label="Database" ok={!dbError} okText="Connected" failText="Error" />
+          <HealthRow label="Only you can write" ok={owner.ok} okText="Yes" failText="Unknown" />
+          <HealthRow label="Uploads" ok={uploads} okText="Working" failText="Not set up" />
+          <HealthRow label="Address" ok={!siteUrlIsPlaceholder} okText={siteUrl.replace(/^https?:\/\//, "")} failText={siteUrl.replace(/^https?:\/\//, "")} />
+        </dl>
       </details>
     </div>
   );
@@ -235,7 +204,7 @@ async function HiddenFromSite() {
   return (
     <section
       role="status"
-      className="rounded-lg border border-hl bg-hl-soft p-4"
+      className="rounded-md border border-hl bg-hl-soft p-4"
       aria-label="Published items that are not on the site"
     >
       <p className="text-sm font-semibold text-ink">
@@ -244,15 +213,15 @@ async function HiddenFromSite() {
       <p className="mt-1 text-sm text-soft">
         They still carry demo copy, a writing prompt, or a placeholder link. The lists say which.
       </p>
-      <div className="mt-3 flex gap-4 text-sm text-pen">
+      <div className="mt-1 flex gap-4 text-sm text-ink">
         {hiddenProjects.size > 0 && (
-          <Link href="/admin/projects" prefetch={false} className="underline-offset-4 hover:underline">
-            Works →
+          <Link href="/admin/projects" prefetch={false} className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Works
           </Link>
         )}
         {hiddenJournal.size > 0 && (
-          <Link href="/admin/journal" prefetch={false} className="underline-offset-4 hover:underline">
-            Journal →
+          <Link href="/admin/journal" prefetch={false} className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Journal
           </Link>
         )}
       </div>
@@ -262,40 +231,23 @@ async function HiddenFromSite() {
 
 /* ── small pieces ──────────────────────────────────────── */
 
-function SectionHeading({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="font-mono text-2xs uppercase tracking-widest text-faint">{children}</h2>
-  );
+function SectionHeading({ id, children }: { id: string; children: React.ReactNode }) {
+  return <h2 id={id} className="font-display text-lg font-semibold">{children}</h2>;
 }
 
-function SectionSkeleton({ label, rows }: { label: string; rows: number }) {
+function RecentSkeleton() {
   return (
-    <section className="space-y-2.5">
-      <SectionHeading>{label}</SectionHeading>
-      <ul className="space-y-2" aria-hidden>
-        {Array.from({ length: rows }, (_, index) => (
-          <li
-            key={index}
-            className="h-[56px] animate-pulse rounded-lg border border-line bg-surface motion-reduce:animate-none"
-            style={{ opacity: 1 - index * 0.18 }}
-          />
+    <section>
+      <SectionHeading id="recent-heading">Touched last</SectionHeading>
+      <ul className="mt-3 animate-pulse divide-y divide-line border-y border-line motion-reduce:animate-none" aria-hidden>
+        {Array.from({ length: 4 }, (_, index) => (
+          <li key={index} className="flex min-h-[76px] items-center gap-3.5" style={{ opacity: 1 - index * 0.18 }}>
+            <div className="h-14 w-[4.5rem] shrink-0 rounded-[3px] bg-line" />
+            <div className="h-4 w-1/2 rounded bg-line" />
+          </li>
         ))}
       </ul>
     </section>
-  );
-}
-
-function Count({ label, value, href }: { label: string; value: number | null; href: string }) {
-  return (
-    <div>
-      <dt className="sr-only">{label}</dt>
-      <dd>
-        <Link href={href} prefetch={false} className="block rounded-md py-1">
-          <span className="block text-2xl font-bold text-ink">{value ?? "—"}</span>
-          <span className="mt-0.5 block text-xs text-soft">{label}</span>
-        </Link>
-      </dd>
-    </div>
   );
 }
 
@@ -311,12 +263,9 @@ function HealthRow({
   failText: string;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2 last:border-0 last:pb-0">
-      <dt className="font-medium text-soft">{label}</dt>
-      <dd className={`inline-flex items-center gap-1.5 font-semibold ${ok ? "text-pen" : "text-red"}`}>
-        <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${ok ? "bg-pen" : "bg-red"}`} />
-        {ok ? okText : failText}
-      </dd>
+    <div className="flex items-baseline justify-between gap-3">
+      <dt className="text-soft">{label}</dt>
+      <dd className={ok ? "truncate text-ink" : "truncate font-semibold text-red"}>{ok ? okText : failText}</dd>
     </div>
   );
 }
@@ -358,7 +307,7 @@ function Warnings({
   if (items.length === 0) return null;
 
   return (
-    <div role="alert" className="space-y-3 rounded-lg border border-red bg-red-soft p-4">
+    <div role="alert" className="space-y-3 rounded-md border border-red bg-red-soft p-4">
       {items.map((item) => (
         <div key={item.title}>
           <p className="text-sm font-semibold text-red">{item.title}</p>
@@ -367,13 +316,4 @@ function Warnings({
       ))}
     </div>
   );
-}
-
-function relative(iso: string): string {
-  const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (Number.isNaN(seconds)) return "recently";
-  if (seconds < 60) return "just now";
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;
-  if (seconds < 86_400) return `${Math.round(seconds / 3600)} h ago`;
-  return new Date(iso).toLocaleDateString();
 }

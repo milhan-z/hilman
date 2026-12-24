@@ -10,15 +10,17 @@ export const metadata = {
   title: "Journal — Studio",
 };
 
+/** What is on the site in the site's order, newest first; then drafts, the last one touched first. */
+const byDate = (a: Dated, b: Dated) => when(b).localeCompare(when(a));
+type Dated = { status: string; published_at: string | null; updated_at: string };
+const when = (post: Dated) => (post.status === "published" && post.published_at) || post.updated_at;
+
 export default async function AdminJournalPage() {
   const supabase = await createServerSupabase();
   // Selecting everything so the public-visibility check sees the same content
   // the public reads do; the list itself is mapped down before it crosses to
   // the client.
-  const { data: posts, error } = await supabase
-    .from("journal_posts")
-    .select("*")
-    .order("updated_at", { ascending: false });
+  const { data: posts, error } = await supabase.from("journal_posts").select("*");
 
   const [hidden, reads] = await Promise.all([
     findHiddenPublished("journal", posts ?? []),
@@ -34,7 +36,7 @@ export default async function AdminJournalPage() {
         newHref="/admin/journal/new"
         publicBase="/journal"
         searchPlaceholder="Search the journal"
-        items={(posts ?? []).map((post) => ({
+        items={(posts ?? []).sort(byDate).map((post) => ({
           id: post.id,
           title: post.title,
           slug: post.slug,

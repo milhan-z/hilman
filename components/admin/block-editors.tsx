@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Field, Select, TextArea, TextInput } from "./fields";
+import { Field, LongText, Select, TextArea, TextInput } from "./fields";
 import { MediaField } from "./media-field";
 import { PendingPhoto } from "./pending-media";
 import { isPendingRef } from "@/lib/studio-media-refs";
@@ -316,7 +316,7 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
   ),
   paragraph: ({ data, onChange }) => (
     <Field label="Text" hint="**bold**, *italic*, [words](address).">
-      <TextArea rows={4} value={data.text ?? ""} onChange={(e) => onChange({ ...data, text: e.target.value })} />
+      <LongText rows={4} value={data.text ?? ""} onChange={(text) => onChange({ ...data, text })} />
     </Field>
   ),
   markdown: ({ data, onChange }) => (
@@ -336,7 +336,7 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
         <TextInput value={data.caption ?? ""} onChange={(e) => onChange({ ...data, caption: e.target.value })} />
       </Field>
       <Field label="What is in it" hint="For people who can’t see it, and for search engines.">
-        <TextArea rows={2} value={data.alt ?? ""} onChange={(e) => onChange({ ...data, alt: e.target.value })} />
+        <LongText rows={2} value={data.alt ?? ""} onChange={(alt) => onChange({ ...data, alt })} />
       </Field>
     </div>
   ),
@@ -377,7 +377,7 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
         label="Embed URL or <iframe> code"
         hint="Paste the share URL or the whole <iframe> snippet (Figma, CodePen, Maps…). I'll pull out the src and size automatically."
       >
-        <TextArea rows={3} value={data.url ?? ""} onChange={(e) => onChange({ ...data, url: e.target.value })} />
+        <LongText rows={2} value={data.url ?? ""} onChange={(url) => onChange({ ...data, url })} />
       </Field>
       <Field label="Provider (optional)" hint="Just for the accessible title, e.g. figma, codepen.">
         <TextInput value={data.provider ?? ""} placeholder="figma, codepen…" onChange={(e) => onChange({ ...data, provider: e.target.value })} />
@@ -387,7 +387,7 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
   quote: ({ data, onChange }) => (
     <div className="space-y-3">
       <Field label="Quote">
-        <TextArea rows={3} value={data.text ?? ""} onChange={(e) => onChange({ ...data, text: e.target.value })} />
+        <LongText rows={3} value={data.text ?? ""} onChange={(text) => onChange({ ...data, text })} />
       </Field>
       <Field label="Source">
         <TextInput value={data.source ?? ""} onChange={(e) => onChange({ ...data, source: e.target.value })} />

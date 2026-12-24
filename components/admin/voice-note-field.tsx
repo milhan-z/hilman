@@ -166,7 +166,7 @@ export function VoiceNoteField({
     <fieldset className="min-w-0">
       <legend className="mb-1.5 flex w-full items-baseline justify-between gap-2 text-sm font-medium text-ink">
         Voice note
-        <span className="font-mono text-2xs uppercase tracking-wide text-faint">Optional</span>
+        <span className="text-sm font-normal text-soft">Optional</span>
       </legend>
 
       {!hasNote && (
@@ -195,7 +195,7 @@ export function VoiceNoteField({
               className="block w-full"
             />
           </div>
-          <figcaption className="px-3 py-2 font-mono text-2xs uppercase tracking-wide text-soft">
+          <figcaption className="px-3 py-2 text-sm text-soft">
             {name ? `${name} · ` : ""}
             {facts.join(" · ")}
           </figcaption>
@@ -203,7 +203,7 @@ export function VoiceNoteField({
       )}
 
       {pending && facts.length > 1 && (
-        <p className="mt-1.5 font-mono text-2xs uppercase tracking-wide text-faint">{facts.join(" · ")}</p>
+        <p className="mt-1.5 text-sm text-soft">{facts.join(" · ")}</p>
       )}
 
       <div className="mt-2.5 flex flex-wrap gap-2">

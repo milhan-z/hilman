@@ -188,7 +188,7 @@ export function SyncDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         )}
 
         {state.lastSyncedAt && (
-          <p className="font-mono text-2xs uppercase tracking-wide text-faint">
+          <p className="text-sm text-soft">
             Last synced {relative(state.lastSyncedAt)}
           </p>
         )}
@@ -297,7 +297,7 @@ export function SyncDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               ))}
             </ul>
             {space && (
-              <p className="mt-2.5 font-mono text-2xs uppercase tracking-wide text-faint">
+              <p className="mt-2.5 text-sm text-soft">
                 {megabytes(space.usage)} of {megabytes(space.quota)} used on this device
               </p>
             )}
@@ -326,7 +326,7 @@ export function SyncDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     <p className="min-w-0 truncate text-sm font-semibold text-ink">
                       {titleOf(mutation)}
                     </p>
-                    <span className="shrink-0 font-mono text-2xs uppercase tracking-wide text-faint">
+                    <span className="shrink-0 text-sm text-soft">
                       {mutation.entity}
                     </span>
                   </div>

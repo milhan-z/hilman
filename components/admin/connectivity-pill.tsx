@@ -78,41 +78,50 @@ export function connectivityFrom(state: {
   return { kind: "synced", label: "Synced", detail: "The site has everything you've saved." };
 }
 
-const DOT: Record<StudioConnectivity, string> = {
-  synced: "bg-pen",
+const DOT: Record<Exclude<StudioConnectivity, "synced">, string> = {
   queued: "bg-hl",
-  syncing: "bg-hl animate-pulse",
+  syncing: "bg-hl animate-pulse motion-reduce:animate-none",
   offline: "bg-faint",
   attention: "bg-red",
 };
 
-export function ConnectivityPill({ onOpen }: { onOpen: () => void }) {
-  const state = useSyncState();
-  const { kind, label, detail } = connectivityFrom(state);
-  const waiting = state.queued + state.blocked + state.conflicts + state.media;
-
+/**
+ * The state of your work, as loud as it needs to be.
+ *
+ * Everything on the site is how it should be, so that is a small mark you can
+ * press and not a word on every screen. The words come when there is
+ * something to know.
+ */
+export function SyncMark({ kind, label, detail, waiting, onOpen }: { kind: StudioConnectivity; label: string; detail: string; waiting: number; onOpen: () => void }) {
+  const said = `${label}. ${detail} Open sync details.`;
+  if (kind === "synced") {
+    return (
+      <button type="button" onClick={onOpen} aria-label={said} title={detail} className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-faint transition-colors hover:text-ink">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M17.5 19a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.3 11.1 4 4 0 0 0 7 19z" />
+          <path d="m9.3 14.2 2 2 3.6-3.6" />
+        </svg>
+      </button>
+    );
+  }
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${label}. ${detail} Open sync details.`}
+      aria-label={said}
       className={cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-full border px-3 font-mono text-2xs uppercase tracking-wide transition-colors",
-        kind === "attention"
-          ? "border-red bg-red-soft text-red"
-          : "border-line bg-raise text-soft hover:text-ink"
+        "inline-flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm transition-colors",
+        kind === "attention" ? "border-red bg-red-soft text-red" : "border-line bg-raise text-soft hover:text-ink"
       )}
     >
       <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", DOT[kind])} />
       {label}
-      {waiting > 0 && (
-        <span
-          aria-hidden
-          className="rounded-full bg-line-strong px-1.5 text-2xs font-semibold text-ink"
-        >
-          {waiting}
-        </span>
-      )}
+      {waiting > 0 && <span className="tnum font-semibold text-ink"> {waiting}</span>}
     </button>
   );
+}
+
+export function ConnectivityPill({ onOpen }: { onOpen: () => void }) {
+  const state = useSyncState();
+  return <SyncMark {...connectivityFrom(state)} waiting={state.queued + state.blocked + state.conflicts + state.media} onOpen={onOpen} />;
 }

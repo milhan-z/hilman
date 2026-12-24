@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { choice, choiceRow } from "./choices";
 import { HiddenNotice } from "./hidden-notice";
 import { ActionSheet, MoreButton, type ActionItem } from "./mobile/action-sheet";
 import { StatusLine } from "./mobile/status-line";
+import { ScreenHeading } from "./screen-heading";
 import { StudioIcon } from "./studio-icon";
 import { useSyncState } from "./studio-runtime";
 import { Thumb } from "./thumb";
@@ -215,15 +217,14 @@ export function ContentDirectory({ kind, title, items, newHref, publicBase, grou
 
   return (
     <div className="max-w-4xl">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">{title}</h1>
+      <ScreenHeading title={title}>
         {mode !== "arrange" && (
           <Link href={newHref} prefetch={false} className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-md bg-hl pl-3 pr-4 text-sm font-semibold text-hl-ink">
             <StudioIcon name="plus" size={18} />
             New {name}
           </Link>
         )}
-      </div>
+      </ScreenHeading>
 
       {error && (
         <p role="alert" className="mt-4 rounded-md border border-red bg-red-soft px-3.5 py-3 text-sm text-red">
@@ -238,9 +239,9 @@ export function ContentDirectory({ kind, title, items, newHref, publicBase, grou
       ) : (
         <>
           {ways.length > 1 && (
-            <div role="group" aria-label={`Which ${name}s to show`} className="-mx-4 mt-3 flex overflow-x-auto px-1 [scrollbar-width:none] sm:-mx-3 sm:px-0 [&::-webkit-scrollbar]:hidden">
+            <div role="group" aria-label={`Which ${name}s to show`} className={cn(choiceRow, "mt-3")}>
               {ways.map((option) => (
-                <button key={option.value} type="button" aria-pressed={chosen === option.value} onClick={() => setWay(option.value)} className={cn("min-h-12 shrink-0 rounded-md px-3 text-base transition-colors", chosen === option.value ? "bg-raise font-medium text-ink" : "text-soft hover:text-ink")}>{option.label}</button>
+                <button key={option.value} type="button" aria-pressed={chosen === option.value} onClick={() => setWay(option.value)} className={choice(chosen === option.value)}>{option.label}</button>
               ))}
             </div>
           )}

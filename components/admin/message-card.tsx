@@ -25,29 +25,8 @@ export interface InboxMessage {
   handled_at?: string | null;
 }
 
-const STATUS_LABEL: Record<MessageStatus, string> = {
-  new: "New",
-  read: "Read",
-  actioned: "Followed up",
-  archived: "Archived",
-};
-
-const STATUS_STYLE: Record<MessageStatus, string> = {
-  new: "bg-hl text-hl-ink",
-  read: "bg-n-200 text-ink",
-  actioned: "bg-pen-soft text-pen",
-  archived: "bg-n-100 text-soft",
-};
-
-export function StatusPill({ status }: { status: MessageStatus }) {
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[status]}`}
-    >
-      {STATUS_LABEL[status]}
-    </span>
-  );
-}
+/** Said beside the date, where it is not what the list is about anyway. */
+const PUT_AWAY: Partial<Record<MessageStatus, string>> = { actioned: "Followed up", archived: "Archived" };
 
 export function MessageCard({ message }: { message: InboxMessage }) {
   const router = useRouter();
@@ -79,35 +58,25 @@ export function MessageCard({ message }: { message: InboxMessage }) {
 
   const replySubject = encodeURIComponent(`Re: your note via hilman.`);
   const mailto = `mailto:${message.email}?subject=${replySubject}`;
-  const action =
-    "min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded border border-line px-2.5 py-1.5 text-xs text-soft transition-colors hover:border-pen hover:text-pen disabled:opacity-50";
+  const action = "flex min-h-12 items-center rounded-md px-3 text-sm text-soft transition-colors hover:text-ink disabled:opacity-50";
 
   return (
-    <li
-      id={`message-${message.id}`}
-      className={`scroll-mt-20 rounded-lg border bg-surface p-5 shadow-card ${status === "new" ? "border-hl" : "border-line"}`}
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-medium">
-          {message.name}{" "}
-          <a
-            href={mailto}
-            className="ml-1 text-sm font-normal text-pen underline-offset-4 hover:underline"
-          >
-            {message.email}
-          </a>
+    <li id={`message-${message.id}`} className="scroll-mt-24 py-5">
+      <div className="flex items-baseline gap-3">
+        <p className="flex min-w-0 flex-1 items-baseline gap-2.5 text-base font-medium">
+          {status === "new" && <span aria-hidden className="h-2.5 w-2.5 shrink-0 self-center rounded-full bg-hl" />}
+          <span className="truncate">{message.name}</span>
+          {status === "new" && <span className="sr-only"> (new)</span>}
         </p>
-        <div className="flex items-center gap-2">
-          <StatusPill status={status} />
-          <span className="text-xs text-soft">{formatDate(message.created_at)}</span>
-        </div>
+        <p className="shrink-0 text-sm text-soft">{[PUT_AWAY[status], formatDate(message.created_at)].filter(Boolean).join(" · ")}</p>
       </div>
+      <p className="truncate text-sm text-soft">{message.email}</p>
 
-      <p className="mt-3 whitespace-pre-wrap leading-relaxed text-ink">{message.body}</p>
+      <p className="mt-3 max-w-prose whitespace-pre-wrap text-base leading-relaxed text-ink">{message.body}</p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <a href={mailto} className={`${action} no-underline`}>
-          Reply by email ↗
+      <div className="-mx-3 mt-2 flex flex-wrap items-center">
+        <a href={mailto} className={`${action} font-medium !text-ink underline decoration-line-strong underline-offset-4`}>
+          Reply
         </a>
         {status === "new" && (
           <button type="button" className={action} disabled={pending} onClick={() => move("read")}>
@@ -115,27 +84,17 @@ export function MessageCard({ message }: { message: InboxMessage }) {
           </button>
         )}
         {status !== "actioned" && (
-          <button
-            type="button"
-            className={action}
-            disabled={pending}
-            onClick={() => move("actioned")}
-          >
-            Mark followed up
+          <button type="button" className={action} disabled={pending} onClick={() => move("actioned")}>
+            Followed up
           </button>
         )}
         {status !== "archived" ? (
-          <button
-            type="button"
-            className={action}
-            disabled={pending}
-            onClick={() => move("archived")}
-          >
+          <button type="button" className={action} disabled={pending} onClick={() => move("archived")}>
             Archive
           </button>
         ) : (
           <button type="button" className={action} disabled={pending} onClick={() => move("read")}>
-            Unarchive
+            Back to open
           </button>
         )}
         {/* Only what has already been put away can be destroyed, so the button
@@ -143,7 +102,7 @@ export function MessageCard({ message }: { message: InboxMessage }) {
         {status === "archived" && (
           <button
             type="button"
-            className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 ml-auto rounded border border-line px-2.5 py-1.5 text-xs text-red transition-colors hover:border-red disabled:opacity-50"
+            className="flex min-h-12 items-center rounded-md px-3 text-sm text-red disabled:opacity-50 sm:ml-auto"
             disabled={pending}
             onClick={() => setConfirming(true)}
           >
@@ -153,35 +112,22 @@ export function MessageCard({ message }: { message: InboxMessage }) {
       </div>
 
       {confirming && (
-        <div className="mt-3 rounded border border-red bg-red-soft p-3 text-xs">
-          <p className="font-semibold text-red">
-            Delete this message from {message.name} for good?
-          </p>
-          <p className="mt-1 text-soft">
-            It cannot be recovered. Left here, it stays out of the way.
-          </p>
-          <div className="mt-2.5 flex gap-2">
-            <button
-              type="button"
-              onClick={destroy}
-              disabled={pending}
-              className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded bg-red px-2.5 py-1 font-semibold text-red-ink disabled:opacity-50"
-            >
+        <div className="mt-2 rounded-md border border-red bg-red-soft p-4 text-sm">
+          <p className="font-semibold text-red">Delete this message from {message.name} for good?</p>
+          <p className="mt-1 text-soft">It cannot be brought back. Left here, it is out of the way.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={destroy} disabled={pending} className="min-h-12 rounded-md bg-red px-4 font-semibold text-red-ink disabled:opacity-50">
               {pending ? "Deleting…" : "Delete permanently"}
             </button>
-            <button
-              type="button"
-              onClick={() => setConfirming(false)}
-              className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded border border-line px-2.5 py-1"
-            >
-              Cancel
+            <button type="button" onClick={() => setConfirming(false)} className="min-h-12 rounded-md border border-line-strong px-4">
+              Keep it
             </button>
           </div>
         </div>
       )}
 
       {error && (
-        <p role="alert" className="mt-2 text-xs text-red">
+        <p role="alert" className="mt-2 text-sm text-red">
           {error}
         </p>
       )}

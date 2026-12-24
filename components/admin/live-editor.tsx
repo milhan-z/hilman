@@ -1046,7 +1046,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
               "pt-[env(safe-area-inset-top)]",
               "pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]",
               "pb-2",
-              "lg:sticky lg:top-0 lg:z-20 lg:px-0"
+              "lg:sticky lg:top-0 lg:z-20 lg:-mt-8 lg:px-0"
             )}
           >
             <div className="flex items-center gap-1 pt-2">

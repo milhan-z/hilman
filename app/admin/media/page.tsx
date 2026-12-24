@@ -13,23 +13,16 @@ export default async function AdminMediaPage() {
 
   return (
     <div className="max-w-5xl">
-      <h1 className="font-display text-2xl font-bold">Media library</h1>
-      <p className="mt-1 text-sm text-soft">
-        Every photo and file on the site. Open one to describe it, see where it is used, or delete it.
-      </p>
-      {!cloudinaryConfigured() && (
-        <p className="mt-4 rounded border border-hl bg-hl-soft px-4 py-3 text-sm">
-          Cloudinary env vars are missing — uploads are disabled until{" "}
-          <code>NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME</code>, <code>CLOUDINARY_API_KEY</code> and{" "}
-          <code>CLOUDINARY_API_SECRET</code> are set.
-        </p>
-      )}
-      <div className="mt-5">
-        <QueryError what="the media library" error={error?.message} />
-      </div>
-      <div className="mt-6">
-        <MediaLibrary media={(media as MediaRow[]) ?? []} />
-      </div>
+      <MediaLibrary media={(media as MediaRow[]) ?? []}>
+        {!cloudinaryConfigured() && (
+          <p className="mt-4 rounded-md border border-hl bg-hl-soft px-4 py-3 text-sm">
+            Uploads are off here: this copy of the site has no keys for Cloudinary.
+          </p>
+        )}
+        <div className="mt-4 empty:hidden">
+          <QueryError what="the media library" error={error?.message} />
+        </div>
+      </MediaLibrary>
     </div>
   );
 }
