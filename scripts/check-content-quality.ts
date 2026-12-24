@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { getJournalQualityIssues, getProjectQualityIssues, isPublicJournalPost, isPublicProject, sanitizePublicSettings } from "../lib/content-quality";
 import { mockJournal, mockProjects, mockSettings } from "../lib/mock";
 import { resolveProfileData } from "../lib/profile";
-import type { Block, JournalPost, Project } from "../lib/types";
+import { DEFAULT_SETTINGS, type Block, type JournalPost, type Project } from "../lib/types";
 
 const paragraph = (text: string): Block => ({ id: "actual-block", position: 0, type: "paragraph", data: { text } });
 
@@ -38,6 +38,8 @@ assert.ok(isPublicProject({ ...realProject, blocks: [paragraph("I used example.c
 
 const personalLink = { label: "My portfolio", url: "https://my-own-portfolio.test" };
 assert.deepEqual(sanitizePublicSettings({ ...mockSettings, socials: [...mockSettings.socials, personalLink] }).socials, [personalLink]);
+assert.deepEqual(sanitizePublicSettings(mockSettings).socials, DEFAULT_SETTINGS.socials, "A list of nothing but demo links was never filled in");
+assert.deepEqual(sanitizePublicSettings({ ...mockSettings, socials: [] }).socials, [], "A list emptied on purpose stays empty");
 const customIntro = "A personal introduction I wrote myself.";
 assert.equal(resolveProfileData("home", { intro: customIntro }).intro, customIntro, "Custom CMS profile content survives normalization");
 console.log("Content quality checks passed: demos, rewritten slugs, short notes, templates, confirmed test text, links, settings, and custom profile content.");
