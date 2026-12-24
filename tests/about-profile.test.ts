@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { PAGE_SCHEMAS } from "../components/admin/page-schemas";
 import { AboutSheet, aboutPhoto, afterGreeting } from "../components/about-sheet";
 import { rolesWithOpenLinks } from "../lib/about-roles";
-import { DRAFT_WORKS } from "../lib/draft-works";
+import { SHIPPED_WORKS } from "../lib/shipped-works";
 import { mockPages } from "../lib/mock";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 
@@ -138,7 +138,7 @@ test("his two roles at ITS Global Engagement say what he did there", () => {
     assert.ok(lines.length >= 2 && lines.length <= 4, role.text);
     for (const line of lines) assert.ok(line.length <= 110, line);
     const work = role.link.match(/^\/works\/([a-z0-9-]+)$/)?.[1];
-    if (work) assert.ok(DRAFT_WORKS.some((draft) => draft.slug === work), work);
+    if (work) assert.ok(SHIPPED_WORKS.some((shipped) => shipped.slug === work), work);
   }
 });
 

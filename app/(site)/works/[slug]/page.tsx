@@ -12,6 +12,7 @@ import { ContentUnavailablePage } from "@/components/content-unavailable";
 import { mediaSrc } from "@/lib/cloudinary";
 import { sayOnce } from "@/lib/say-once";
 import { DEFAULT_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
+import { isUuid } from "@/lib/studio-sync-contract";
 import { STREAMS } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -109,7 +110,7 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
             <EditorialReveal className="flex flex-wrap items-center gap-3">
               <EntryMeta
                 items={[STREAMS[project.stream].name, project.year ? String(project.year) : null]}
-                trailing={<ReaderCount kind="project" id={project.id} initial={project.reads} separator />}
+                trailing={isUuid(project.id) && <ReaderCount kind="project" id={project.id} initial={project.reads} separator />}
               />
             </EditorialReveal>
             <h1 className={cn("mt-4 max-w-4xl font-display text-[clamp(2.4rem,8.5vw,4.77rem)] font-bold leading-[1.05] tracking-tight text-balance", project.cover_public_id && "lg:text-[clamp(2.4rem,min(3.9vw,8.4svh),3.9rem)]")}>

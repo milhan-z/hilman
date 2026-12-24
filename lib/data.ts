@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { mockJournal, mockPages, mockProjects, mockSettings, mockTags } from "./mock";
 import { isPublicJournalPost, isPublicProject, sanitizePublicSettings } from "./content-quality";
-import { showsDraftWorks, withDraftWorks } from "./draft-works";
+import { shipsWorks, withShippedWorks } from "./shipped-works";
 import { curatedOrder } from "./works-order";
 import { resolveProfileData } from "./profile";
 import { createPublicClient } from "./supabase/public";
@@ -171,8 +171,8 @@ const getPublicProjects = cache(async (): Promise<Project[]> => {
     const rows = (unwrap("works", res) ?? []).map((row: any) => ({ ...row, tags: mapTags(row) }));
     projects = withReads("project", await withBlocks("project", rows), reads);
   }
-  // On a preview, also the ones still waiting for a yes — see lib/draft-works.ts.
-  const shown = showsDraftWorks() ? withDraftWorks(projects) : projects;
+  // And the ones that ship with the code: see lib/shipped-works.ts.
+  const shown = shipsWorks() ? withShippedWorks(projects) : projects;
   return shown.filter(isPublicProject).sort(curatedOrder);
 });
 
