@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { MobileSheet } from "../mobile-sheet";
+import { StudioIcon, type StudioIconName } from "../studio-icon";
 import { cn } from "@/lib/utils";
 
 /**
@@ -31,10 +32,13 @@ export interface ActionItem {
   disabled?: boolean;
   /** Arms in place and asks once. Only meaningful with onSelect. */
   confirm?: string;
+  icon?: StudioIconName;
 }
 
+/* One list with hairlines. Each row used to be a framed box of its own, and
+   seven boxes are seven things to look at before the first word is read. */
 const ROW =
-  "flex min-h-[52px] w-full items-center justify-between gap-3 rounded-md border px-3.5 text-left text-sm font-medium transition-[background-color,transform] duration-[120ms] active:scale-[0.99] active:bg-card-hover";
+  "flex min-h-[52px] w-full items-center gap-3 py-2 text-left text-base transition-colors duration-[120ms] hover:text-pen active:bg-card-hover";
 
 export function ActionSheet({
   open,
@@ -58,13 +62,13 @@ export function ActionSheet({
 
   return (
     <MobileSheet open={open} onClose={close} title={title} subtitle={subtitle}>
-      <ul className="space-y-1.5">
+      <ul className="divide-y divide-line">
         {items.map((item) => {
           const danger = item.tone === "danger";
           const armed = arming === item.id;
 
           if (item.href) {
-            const className = cn(ROW, "border-line bg-raise text-ink hover:border-pen");
+            const className = cn(ROW, "text-ink");
             return (
               <li key={item.id}>
                 {item.external ? (
@@ -76,12 +80,11 @@ export function ActionSheet({
                     className={className}
                   >
                     <Label item={item} />
-                    <span aria-hidden className="shrink-0 text-faint">↗</span>
+                    <span aria-hidden className="shrink-0 text-soft">↗</span>
                   </a>
                 ) : (
                   <Link href={item.href} onClick={close} className={className}>
                     <Label item={item} />
-                    <span aria-hidden className="shrink-0 text-faint">›</span>
                   </Link>
                 )}
               </li>
@@ -90,13 +93,13 @@ export function ActionSheet({
 
           if (armed) {
             return (
-              <li key={item.id} className="rounded-md border border-red bg-red-soft p-3">
+              <li key={item.id} className="py-3">
                 <p className="text-sm font-semibold text-red">{item.confirm}</p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setArming(null)}
-                    className="min-h-12 rounded-md border border-line bg-surface text-sm font-semibold text-soft"
+                    className="min-h-12 rounded-md border border-line-strong text-sm font-semibold text-ink"
                   >
                     Keep it
                   </button>
@@ -130,10 +133,8 @@ export function ActionSheet({
                 }}
                 className={cn(
                   ROW,
-                  "disabled:opacity-40",
-                  danger
-                    ? "border-red bg-red-soft text-red"
-                    : "border-line bg-raise text-ink hover:border-pen"
+                  "disabled:pointer-events-none disabled:opacity-40",
+                  danger ? "text-red hover:text-red" : "text-ink"
                 )}
               >
                 <Label item={item} />
@@ -148,12 +149,13 @@ export function ActionSheet({
 
 function Label({ item }: { item: ActionItem }) {
   return (
-    <span className="min-w-0">
-      <span className="block truncate">{item.label}</span>
-      {item.detail && (
-        <span className="mt-0.5 block truncate text-xs font-normal text-faint">{item.detail}</span>
-      )}
-    </span>
+    <>
+      {item.icon && <StudioIcon name={item.icon} className="shrink-0 text-soft" />}
+      <span className="min-w-0 flex-1">
+        <span className="block">{item.label}</span>
+        {item.detail && <span className="block text-sm text-soft">{item.detail}</span>}
+      </span>
+    </>
   );
 }
 

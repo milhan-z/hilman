@@ -52,7 +52,7 @@ export const PRIMARY_DESTINATIONS: StudioDestination[] = [
 
 /** Everything else. Behind "More" on a phone, under a rule on a desktop. */
 export const SECONDARY_DESTINATIONS: StudioDestination[] = [
-  { id: "pages", label: "Pages", href: "/admin/pages", icon: "pages", detail: "Home, About and Connect" },
+  { id: "pages", label: "Pages", href: "/admin/pages", icon: "pages", detail: "Home, About, Connect and the Lab" },
   { id: "media", label: "Media library", href: "/admin/media", icon: "media" },
   { id: "taxonomy", label: "Tags", href: "/admin/taxonomy", icon: "taxonomy" },
   { id: "messages", label: "Messages", href: "/admin/messages", icon: "messages" },

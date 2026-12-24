@@ -85,7 +85,7 @@ export function MobileSheet({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] bg-black/60"
       // Pointer, not mouse: a tap on the backdrop of a touch device never
       // produced a mousedown here, so dismissing by tapping outside the sheet
       // silently did not work on the one device this studio is used on.
@@ -104,7 +104,7 @@ export function MobileSheet({
         data-mobile-sheet
         className={cn(
           "absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col outline-none",
-          "rounded-t-xl border-t border-line-strong bg-surface shadow-sticky",
+          "rounded-t-xl border-t border-line-strong bg-surface",
           "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full",
           "sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:border",
           size === "wide" ? "sm:max-w-2xl" : "sm:max-w-md"
@@ -120,10 +120,13 @@ export function MobileSheet({
             : "transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
-        <div className="shrink-0 px-4 pt-1 sm:px-6 sm:pt-5">
+        <div className="relative shrink-0 px-4 pt-5 sm:px-6 sm:pt-4">
           {/* Grab handle and close button in one. Dragging is a gesture, and a
               gesture is never the only way to do something here — this is a
-              real button, so a tap and the Enter key both close the sheet. */}
+              real button, so a tap and the Enter key both close the sheet.
+              It lies over the top of the heading and as far as the cross, so
+              it can be large to a thumb without pushing the sheet's own
+              content down the screen. */}
           <button
             type="button"
             data-sheet-handle
@@ -139,41 +142,38 @@ export function MobileSheet({
             }}
             {...swipe.handleProps}
             aria-label={`Close ${title.toLowerCase()}`}
-            className="mx-auto mb-1 flex min-h-12 w-24 cursor-grab touch-none select-none items-center justify-center active:cursor-grabbing sm:hidden"
+            className="absolute inset-x-16 top-0 z-[1] flex min-h-12 cursor-grab touch-none select-none justify-center pt-2 active:cursor-grabbing sm:hidden"
           >
-            <span aria-hidden className="h-1 w-12 rounded-full bg-line-strong" />
+            <span aria-hidden className="h-1 w-10 rounded-full bg-line-strong" />
           </button>
 
-          <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
-            <div className="min-w-0 pt-1.5">
-              <h2 className="font-display text-base font-bold text-ink">{title}</h2>
-              {subtitle && (
-                <p className="truncate font-hand text-base text-faint">{subtitle}</p>
-              )}
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 py-1">
+              <h2 className="font-display text-xl font-semibold leading-tight text-ink">{title}</h2>
+              {subtitle && <p className="mt-0.5 truncate text-sm text-soft">{subtitle}</p>}
             </div>
-            {/* Shown at every width now. The handle is reachable and closes on
+            {/* Shown at every width. The handle is reachable and closes on
                 tap, but a cross is the control people look for. */}
             <button
               type="button"
               onClick={onClose}
               aria-label={`Close ${title.toLowerCase()}`}
-              className="-mr-2 flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded text-faint transition-colors hover:text-ink"
+              className="-mr-3 flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded text-soft transition-colors hover:text-ink"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
           {children}
         </div>
 
         {actions && (
           <div
-            className="shrink-0 border-t border-line bg-surface px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:px-6"
+            className="shrink-0 border-t border-line bg-surface px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6"
             // The sheet's own actions have to clear the keyboard too: a Quick
             // note's Save button is directly under the field you are typing in.
             style={{ marginBottom: "var(--keyboard-inset, 0px)" }}
@@ -218,7 +218,7 @@ export function SheetActions({
         form={form}
         onClick={onConfirm}
         disabled={confirmDisabled}
-        className="min-h-12 rounded-md bg-hl px-4 text-sm font-semibold text-hl-ink shadow-card transition-opacity hover:opacity-90 disabled:opacity-50"
+        className="min-h-12 rounded-md bg-hl px-4 text-sm font-semibold text-hl-ink transition-opacity hover:opacity-90 disabled:opacity-50"
       >
         {confirmLabel}
       </button>

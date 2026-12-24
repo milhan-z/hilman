@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MobileSheet } from "../mobile-sheet";
+import { StudioIcon, type StudioIconName } from "../studio-icon";
 import { StatusLine, useDeviceName } from "./status-line";
 import { useSyncState } from "../studio-runtime";
 import { handOffSave } from "@/lib/studio-local/save";
@@ -56,51 +57,29 @@ export function QuickCreateSheet({
 
   return (
     <MobileSheet open={open} onClose={onClose} title="Add something">
-      <ul className="space-y-1.5">
-        <Choice
-          label="Quick note"
-          detail="Catch a thought, title optional"
-          glyph="✎"
-          onSelect={() => setMode("note")}
-        />
-        <Choice label="Project" detail="A new case study" glyph="▣" href="/admin/projects/new" />
-        <Choice label="Journal entry" detail="A full post" glyph="✑" href="/admin/journal/new" />
-        <Choice label="Photo or file" detail="Straight to the library" glyph="◉" href="/admin/media" />
+      <ul className="divide-y divide-line">
+        <Choice label="Quick note" detail="A thought, before it is gone" icon="note" onSelect={() => setMode("note")} />
+        <Choice label="Project" detail="A work with its own page" icon="projects" href="/admin/projects/new" />
+        <Choice label="Journal entry" detail="A story, long or short" icon="journal" href="/admin/journal/new" />
+        <Choice label="Photo or file" detail="Straight to the library" icon="media" href="/admin/media" />
       </ul>
     </MobileSheet>
   );
 }
 
-function Choice({
-  label,
-  detail,
-  glyph,
-  href,
-  onSelect,
-}: {
-  label: string;
-  detail: string;
-  glyph: string;
-  href?: string;
-  onSelect?: () => void;
-}) {
+function Choice({ label, detail, icon, href, onSelect }: { label: string; detail: string; icon: StudioIconName; href?: string; onSelect?: () => void }) {
   const router = useRouter();
   return (
     <li>
       <button
         type="button"
         onClick={() => (href ? router.push(href) : onSelect?.())}
-        className="flex min-h-[60px] w-full items-center gap-3.5 rounded-md border border-line bg-raise px-3.5 text-left transition-colors hover:border-pen"
+        className="flex min-h-[60px] w-full items-center gap-4 py-2 text-left transition-colors hover:text-pen active:bg-card-hover"
       >
-        <span
-          aria-hidden
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-hl-soft text-lg text-ink"
-        >
-          {glyph}
-        </span>
+        <StudioIcon name={icon} size={22} className="shrink-0 text-soft" />
         <span className="min-w-0">
-          <span className="block text-sm font-semibold text-ink">{label}</span>
-          <span className="mt-0.5 block truncate text-xs text-faint">{detail}</span>
+          <span className="block text-base">{label}</span>
+          <span className="block text-sm text-soft">{detail}</span>
         </span>
       </button>
     </li>
@@ -295,9 +274,7 @@ function QuickNote({
         />
 
         <label className="block">
-          <span className="mb-1.5 block font-mono text-2xs uppercase tracking-widest text-faint">
-            Title (optional)
-          </span>
+          <span className="mb-1.5 block text-sm text-soft">Title, if it needs one</span>
           <input
             type="text"
             value={title}

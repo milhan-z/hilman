@@ -5,7 +5,7 @@ import { getLinkTargets, type LinkTargetRow } from "@/app/admin/actions";
 import { classifyLink, relatedCta } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { Field, Select, TextInput } from "./fields";
-import { MediaField } from "./block-editors";
+import { MediaField } from "./media-field";
 import { DraftTargetWarning, LinkTargetPicker } from "./link-target-picker";
 
 /**
@@ -179,10 +179,10 @@ export function LinkBlockEditor({
           </Field>
 
           <MediaField
-            label="Thumbnail (optional)"
+            label="Picture"
+            hint="Optional."
             value={data.thumbnail ?? ""}
-            onChange={(v) => onChange({ ...data, thumbnail: v })}
-            onSelectAsset={(id) => onChange({ ...data, thumbnail: id })}
+            onChange={(ref) => onChange({ ...data, thumbnail: ref })}
           />
         </div>
       </details>

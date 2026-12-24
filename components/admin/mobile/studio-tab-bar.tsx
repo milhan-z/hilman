@@ -8,11 +8,12 @@ import { QuickCreateSheet } from "./quick-create-sheet";
 import { useKeyboardOpen } from "./keyboard-inset";
 import { EDITOR_ROUTE } from "./routes";
 import {
-  type StudioIcon,
+  type StudioIcon as DestinationIcon,
   PRIMARY_DESTINATIONS,
   SECONDARY_DESTINATIONS,
   isDestinationActive,
 } from "@/lib/studio-nav";
+import { StudioIcon } from "../studio-icon";
 import { cn } from "@/lib/utils";
 import { useUnreadMessages } from "../use-unread-messages";
 
@@ -40,46 +41,6 @@ import { useUnreadMessages } from "../use-unread-messages";
  * Rendered from the admin layout, so it is never unmounted by a navigation.
  */
 
-const icons = {
-  home: (
-    <path d="M3 9.5L12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z" />
-  ),
-  projects: (
-    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-  ),
-  journal: (
-    <>
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-    </>
-  ),
-  more: (
-    <>
-      <circle cx="5" cy="12" r="1.6" />
-      <circle cx="12" cy="12" r="1.6" />
-      <circle cx="19" cy="12" r="1.6" />
-    </>
-  ),
-} as const;
-
-function Icon({ name }: { name: StudioIcon | "more" }) {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      {icons[name as keyof typeof icons] ?? null}
-    </svg>
-  );
-}
-
 // Both lists come from lib/studio-nav.ts, which the desktop rail reads too.
 // They used to be written out here and again in components/admin/nav.tsx, and
 // the two copies disagreed about what half the screens were called.
@@ -90,16 +51,17 @@ const MORE_ITEMS: ActionItem[] = SECONDARY_DESTINATIONS.map((destination) => ({
   label: destination.label,
   href: destination.href,
   detail: destination.detail,
+  icon: destination.icon,
 }));
 
 const tabClass = (active: boolean, pressed: boolean) =>
   cn(
     "relative flex min-h-14 flex-1 select-none flex-col items-center justify-center gap-0.5",
-    "rounded-md font-mono text-2xs uppercase tracking-wide",
+    "rounded-md text-xs",
     // 120ms, and only on colour: a tab bar that animates its layout feels
     // slower than one that does not animate at all.
     "transition-colors duration-[120ms]",
-    active ? "text-pen" : "text-faint",
+    active ? "font-medium text-ink" : "text-soft",
     pressed && "bg-card-hover"
   );
 
@@ -136,7 +98,7 @@ export function StudioTabBar() {
         aria-label="Studio"
         hidden={keyboardOpen}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-[80] border-t border-line-strong bg-paper backdrop-blur lg:hidden",
+          "fixed inset-x-0 bottom-0 z-[80] border-t border-line bg-paper lg:hidden",
           "px-2 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))]",
           "pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]"
         )}
@@ -164,12 +126,9 @@ export function StudioTabBar() {
           >
             <span
               aria-hidden
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-hl text-hl-ink shadow-card transition-transform duration-[120ms] active:scale-95"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-hl text-hl-ink transition-transform duration-[120ms] active:scale-95"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
+              <StudioIcon name="plus" size={26} />
             </span>
           </button>
 
@@ -191,7 +150,7 @@ export function StudioTabBar() {
             )}
           >
             <span className="relative">
-              <Icon name="more" />
+              <StudioIcon name="more" size={22} />
               {/* A note waiting behind this button, said on the button. */}
               {unread > 0 && (
                 <span className="absolute -right-3.5 -top-1.5 min-w-[1.1rem] rounded-full bg-hl px-1 text-center font-body text-[0.7rem] font-semibold leading-[1.1rem] text-hl-ink">
@@ -213,7 +172,8 @@ export function StudioTabBar() {
           {
             id: "search",
             label: "Search",
-            detail: "Everything in the studio",
+            detail: "Everything in Studio",
+            icon: "search",
             onSelect: () => window.dispatchEvent(new Event("hilman:cmdk")),
           },
           ...MORE_ITEMS.map((item) => (item.id === "messages" && unread > 0 ? { ...item, detail: `${unread} new` } : item)),
@@ -236,7 +196,7 @@ function Tab({
 }: {
   label: string;
   href: string;
-  icon: StudioIcon | "more";
+  icon: DestinationIcon;
   active: boolean;
   pressed: boolean;
   onPress: (href: string | null) => void;
@@ -257,7 +217,7 @@ function Tab({
       onPointerLeave={() => onPress(null)}
       className={tabClass(active, pressed)}
     >
-      <Icon name={icon} />
+      <StudioIcon name={icon} size={22} className={active ? "text-pen" : undefined} />
       {label}
       <PendingHint />
     </Link>

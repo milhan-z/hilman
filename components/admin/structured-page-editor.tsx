@@ -5,12 +5,10 @@ import Link from "next/link";
 import { Field, Select, TextArea, TextInput } from "./fields";
 import { SaveStatus, DraftRecoveryNotice } from "./save-status";
 import { useEditorDraft } from "./use-editor-draft";
-import { MediaSelectorButton } from "./media-library-context";
-import { PendingPhoto } from "./pending-media";
+import { MediaField } from "./media-field";
 import { PicturesField } from "./pictures-field";
 import { savePageData } from "@/app/admin/actions";
-import { mediaSrc } from "@/lib/cloudinary";
-import { hasPendingRefs, isPendingRef, replacePendingRefs } from "@/lib/studio-media-refs";
+import { hasPendingRefs, replacePendingRefs } from "@/lib/studio-media-refs";
 import { flushPendingMedia } from "@/lib/studio-local/media";
 import {
   cleanPageData,
@@ -180,7 +178,7 @@ function FieldRenderer({
       );
 
     case "media":
-      return <MediaValue label={field.label} hint={field.hint} value={value ?? ""} onChange={onChange} />;
+      return <MediaField label={field.label} hint={field.hint} value={value ?? ""} onChange={(next) => onChange(next)} />;
 
     case "stringList":
       return <StringListField field={field} value={value ?? []} onChange={onChange} />;
@@ -188,45 +186,6 @@ function FieldRenderer({
     case "objectList":
       return <ObjectListField field={field} value={value ?? []} onChange={onChange} />;
   }
-}
-
-/**
- * One photo: what it looks like, and the ways to change it. The address it is
- * stored under is still reachable, for a picture that lives somewhere else.
- */
-function MediaValue({ label, hint, value, onChange }: { label: string; hint?: string; value: string; onChange: (value: string) => void }) {
-  const [typing, setTyping] = useState(false);
-  const preview = mediaSrc(value, { width: 320 });
-  return (
-    <fieldset>
-      <legend className="mb-1.5 text-sm font-medium text-ink">{label}</legend>
-      <div className="flex flex-wrap items-center gap-3">
-        {isPendingRef(value) ? (
-          <PendingPhoto photoRef={value} className="w-40" />
-        ) : preview ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="" className="h-24 w-24 rounded border border-line bg-raise object-contain" />
-        ) : null}
-        <div className="flex flex-wrap items-center gap-2">
-          <MediaSelectorButton label={value ? "Change photo" : "Choose a photo"} onSelect={(ref) => onChange(ref)} />
-          {value && <button type="button" onClick={() => onChange("")} className="min-h-12 px-2 text-sm text-red">Remove</button>}
-          {!typing && (
-            <button type="button" onClick={() => setTyping(true)} className="min-h-12 px-2 text-sm text-soft underline underline-offset-4 hover:text-pen">Use a link instead</button>
-          )}
-        </div>
-      </div>
-      {typing && (
-        <TextInput
-          aria-label={`${label}: address`}
-          value={value}
-          placeholder="https://… or a Cloudinary id"
-          onChange={(event) => onChange(event.target.value)}
-          className="mt-2"
-        />
-      )}
-      {hint && <p className="mt-1.5 text-xs text-soft">{hint}</p>}
-    </fieldset>
-  );
 }
 
 /* ── repeatable lists ──────────────────────────────────── */
@@ -495,7 +454,7 @@ function FoldedRow({
 
 function ColumnInput({ column, row, onChange }: { column: ListColumn; row: Row; onChange: (value: string) => void }) {
   const value = row[column.key] ?? "";
-  if (column.media) return <MediaValue label={column.label} hint={column.hint} value={value} onChange={onChange} />;
+  if (column.media) return <MediaField label={column.label} hint={column.hint} value={value} onChange={(next) => onChange(next)} />;
   // Which look a sheet has decides whether a video belongs on it, and whether pictures do.
   if (column.pictures) {
     return row.look === "note" ? null : <PicturesField label={column.label} value={value} onChange={onChange} clips={column.clips || row.look === "film"} />;
