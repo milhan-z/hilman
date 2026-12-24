@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
@@ -62,6 +62,13 @@ test("the order is saved by the owner, and the site shows it at once", () => {
   assert.match(arrange, /^export async function arrangeProjects\([^)]*\): Promise<ActionState> \{\s*const denied = await guard\(\);\s*if \(denied\) return denied;/);
   assert.match(arrange.slice(0, 1600), /orderChanges\(/);
   assert.match(arrange.slice(0, 1600), /revalidateSite\(\)/);
+});
+
+test("what is deleted in Studio is gone from the site", () => {
+  // Five works shipped with the code until they had a row. A copy left behind
+  // would have put a work back the moment its row was deleted or taken down.
+  assert.ok(!existsSync(new URL("../content/works", import.meta.url)));
+  assert.match(read("lib/data.ts"), /return projects\.filter\(isPublicProject\)\.sort\(curatedOrder\);/);
 });
 
 /* ── the list ──────────────────────────────────────────── */
