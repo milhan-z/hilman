@@ -21,19 +21,17 @@ export default async function AdminPagesPage() {
   const present = new Set(saved.map((p) => p.slug));
   const missing = CORE_PAGES.filter((slug) => !present.has(slug));
   // The others open with what the site shows now, and get their row when saved.
+  // In the order the site has them, which is the order the forms are written in.
+  const known = Object.keys(PAGE_SCHEMAS);
+  const place = (slug: string) => (known.includes(slug) ? known.indexOf(slug) : known.length);
   const rows = [
     ...saved,
     ...Object.values(PAGE_SCHEMAS).filter(({ slug }) => !present.has(slug) && !CORE_PAGES.includes(slug)),
-  ];
+  ].sort((a, b) => place(a.slug) - place(b.slug));
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold">Pages</h1>
-        <p className="mt-1 text-sm text-soft">
-          The written parts of Home, About, Connect and the Lab, as forms.
-        </p>
-      </div>
+    <div className="max-w-3xl space-y-5">
+      <h1 className="flex min-h-12 items-center font-display text-2xl font-bold sm:text-3xl">Pages</h1>
 
       {error && (
         <p role="alert" className="rounded border border-red bg-red-soft p-4 text-sm text-red">
@@ -43,23 +41,23 @@ export default async function AdminPagesPage() {
 
       {!error && <InitPagesButton missing={missing} />}
 
-      <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+      <ul className="divide-y divide-line border-y border-line">
         {rows.map((p) => (
           <li key={p.slug}>
-            <Link
-              href={`/admin/pages/${p.slug}`}
-              className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm hover:bg-n-100"
-            >
-              <span className="font-medium">{p.title}</span>
-              <span className="font-mono text-xs text-soft">
-                {PUBLIC_PATH[p.slug] ?? `/${p.slug}`}
+            <Link href={`/admin/pages/${p.slug}`} className="flex min-h-[4.5rem] items-center gap-4 py-3 transition-colors hover:bg-raise active:bg-card-hover">
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-medium">{PAGE_SCHEMAS[p.slug]?.title ?? p.title}</span>
+                <span className="block text-sm text-soft">{PAGE_SCHEMAS[p.slug]?.line ?? PUBLIC_PATH[p.slug] ?? `/${p.slug}`}</span>
+              </span>
+              <span aria-hidden className="shrink-0 text-faint">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
               </span>
             </Link>
           </li>
         ))}
         {rows.length === 0 && !error && (
           <li className="px-4 py-8 text-center text-sm text-soft">
-            No pages yet — use the button above to create the empty rows.
+            No pages yet. The button above makes them.
           </li>
         )}
       </ul>

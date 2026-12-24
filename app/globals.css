@@ -407,6 +407,18 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   }
 }
 
+/* Studio on a phone: how tall its tab bar is, for whatever has to stop on top
+   of it. A row of 56px, its 4px above, its line, and what the phone keeps at
+   the bottom for itself. There is no tab bar from lg up. */
+:root {
+  --studio-tabs: calc(61px + max(0.35rem, env(safe-area-inset-bottom)));
+}
+@media (min-width: 1024px) {
+  :root {
+    --studio-tabs: 0px;
+  }
+}
+
 @layer base {
   /* The site's header stays on top of whatever is scrolled under it. Without
      this, a link reached backwards with the keyboard, or an address with a #,

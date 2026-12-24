@@ -62,7 +62,8 @@ export function MediaField({
           aria-label={value ? `Change: ${label}` : `Choose a ${noun}: ${label}`}
           className={cn(
             "flex w-full max-w-60 items-center justify-center overflow-hidden rounded-md border text-sm transition-colors hover:border-pen",
-            file ? "min-h-12 px-3" : "aspect-[4/3]",
+            // An empty place for a picture needs to be seen, not to be the size of one.
+            file ? "min-h-12 px-3" : value ? "aspect-[4/3]" : "min-h-20",
             value ? "border-line bg-raise text-ink" : "border-dashed border-line-strong text-soft"
           )}
         >
@@ -97,7 +98,7 @@ export function MediaField({
           className="mt-1"
         />
       )}
-      {hint && <p className="mt-1 text-xs text-soft">{hint}</p>}
+      {hint && <p className="mt-1 text-sm text-soft">{hint}</p>}
     </fieldset>
   );
 }

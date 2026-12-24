@@ -302,7 +302,7 @@ export function ContentDirectory({ kind, title, items, newHref, publicBase, grou
       />
 
       {mode === "select" && (
-        <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 border-t border-line bg-paper px-4 py-3 sm:mx-0 sm:px-0 lg:bottom-0">
+        <div className="sticky bottom-[var(--studio-tabs)] z-10 -mx-4 mt-6 border-t border-line bg-paper px-4 py-3 sm:mx-0 sm:px-0">
           {deleting ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <p className="grow text-sm font-semibold text-red">Delete {selected.length === 1 ? `this ${name}` : `these ${selected.length} ${name}s`} for good? This can&apos;t be undone.</p>

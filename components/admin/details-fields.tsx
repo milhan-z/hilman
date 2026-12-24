@@ -91,7 +91,7 @@ export function DetailsFields({ kind, doc, patch, allTags, published, readingMin
         <input type="checkbox" checked={doc.featured} onChange={(event) => patch({ featured: event.target.checked })} className="h-5 w-5 accent-[var(--pen)]" />
         <span>
           Pin it
-          <span className="block text-xs text-soft">It stays in front of the others.</span>
+          <span className="block text-sm text-soft">It stays in front of the others.</span>
         </span>
       </label>
 

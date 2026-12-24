@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  PageBar,
   RawPageDataEditor,
   StructuredPageEditor,
 } from "@/components/admin/structured-page-editor";
@@ -29,8 +29,8 @@ export default async function PageEditorPage(props: { params: Promise<{ slug: st
   if (error) {
     return (
       <div className="max-w-3xl">
-        <h1 className="font-display text-2xl font-bold">Edit page</h1>
-        <p role="alert" className="mt-4 rounded border border-red bg-red-soft p-4 text-sm text-red">
+        <PageBar title={schema?.title ?? params.slug} />
+        <p role="alert" className="mt-6 rounded border border-red bg-red-soft p-4 text-sm text-red">
           Could not read this page: {error.message}
         </p>
       </div>
@@ -47,40 +47,31 @@ export default async function PageEditorPage(props: { params: Promise<{ slug: st
     if (!schema) notFound();
     return (
       <div className="max-w-3xl space-y-5">
-        <h1 className="font-display text-2xl font-bold">{schema.title}</h1>
+        <PageBar title={schema.title} />
         <p className="text-sm text-soft">
           This page doesn&apos;t exist in the database yet.
         </p>
         <InitPagesButton missing={[params.slug]} />
-        <Link href="/admin/pages" className="inline-flex min-h-11 items-center text-sm text-pen hover:underline">
-          ← All pages
-        </Link>
       </div>
     );
   }
 
-  return (
+  return schema ? (
+    <StructuredPageEditor
+      key={page.slug}
+      schema={schema}
+      title={page.title}
+      data={page.data ?? {}}
+      initialData={resolveProfileData(page.slug, page.data ?? {})}
+      preserveEmptyFields={Object.keys(PROFILE_DEFAULTS[page.slug] ?? {})}
+      previewHref={PUBLIC_PATH[page.slug]}
+    />
+  ) : (
     <div className="max-w-3xl">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold">Edit page: {page.title}</h1>
-        <Link href="/admin/pages" className="inline-flex min-h-11 items-center text-sm text-pen hover:underline">
-          ← All pages
-        </Link>
-      </div>
-
-      {schema ? (
-        <StructuredPageEditor
-          key={page.slug}
-          schema={schema}
-          title={page.title}
-          data={page.data ?? {}}
-          initialData={resolveProfileData(page.slug, page.data ?? {})}
-          preserveEmptyFields={Object.keys(PROFILE_DEFAULTS[page.slug] ?? {})}
-          previewHref={PUBLIC_PATH[page.slug]}
-        />
-      ) : (
+      <PageBar title={page.title} />
+      <div className="mt-6">
         <RawPageDataEditor slug={page.slug} title={page.title} data={page.data ?? {}} />
-      )}
+      </div>
     </div>
   );
 }

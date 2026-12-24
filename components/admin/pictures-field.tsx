@@ -6,7 +6,7 @@ import { formatStoryPhotos, isClip, parseStoryPhotos } from "@/lib/home-story";
 import { resolveLoopClipSrc } from "@/lib/loop-clip";
 import { releaseIfUnreferenced } from "@/lib/studio-local/media-release";
 import { isPendingRef } from "@/lib/studio-media-refs";
-import { TextArea, TextInput } from "./fields";
+import { LongText, TextInput } from "./fields";
 import { MediaCapture } from "./media-capture";
 import { MediaSelectorButton } from "./media-library-context";
 import { PendingClip, PendingPhoto, usePendingPhoto } from "./pending-media";
@@ -38,20 +38,19 @@ export function PicturesField({
   const add = (src: string, alt = "") => save([...pictures, { src, alt }]);
 
   return (
-    <fieldset className="space-y-3">
-      <legend className="mb-1 text-xs font-medium text-soft">{label}</legend>
+    <fieldset className="space-y-4">
+      <legend className="mb-1.5 text-sm font-medium text-ink">{label}</legend>
       {pictures.map((picture, index) => (
-        <div key={`${index}-${picture.src}`} className="flex gap-3 rounded border border-line bg-surface p-2.5">
+        <div key={`${index}-${picture.src}`} className="flex gap-3">
           <Preview src={picture.src} />
           <div className="min-w-0 flex-1">
-            <label className="block">
-              <span className="mb-1 block text-xs text-soft">What is in it</span>
-              <TextArea
-                rows={2}
-                value={picture.alt}
-                onChange={(event) => save(pictures.map((item, at) => (at === index ? { ...item, alt: event.target.value } : item)))}
-              />
-            </label>
+            <LongText
+              aria-label={`What is in picture ${index + 1}`}
+              placeholder="What is in it, for people who cannot see it"
+              rows={2}
+              value={picture.alt}
+              onChange={(alt) => save(pictures.map((item, at) => (at === index ? { ...item, alt } : item)))}
+            />
             <div className="-ml-2 mt-1 flex flex-wrap">
               <RowButton disabled={index === 0} label={`Move picture ${index + 1} earlier`} onClick={() => save(swap(pictures, index, index - 1))}>Earlier</RowButton>
               <RowButton disabled={index === pictures.length - 1} label={`Move picture ${index + 1} later`} onClick={() => save(swap(pictures, index, index + 1))}>Later</RowButton>
@@ -113,7 +112,7 @@ function RowButton({ label, tone, children, ...rest }: { label: string; tone?: "
     <button
       type="button"
       aria-label={label}
-      className={`min-h-11 rounded px-2 text-sm transition-colors disabled:opacity-40 ${tone === "red" ? "text-red" : "text-soft hover:text-ink"}`}
+      className={`min-h-11 rounded px-2 text-sm transition-colors disabled:opacity-40 text-soft ${tone === "red" ? "hover:text-red" : "hover:text-ink"}`}
       {...rest}
     >
       {children}
@@ -124,14 +123,14 @@ function RowButton({ label, tone, children, ...rest }: { label: string; tone?: "
 function Preview({ src }: { src: string }) {
   if (isPendingRef(src)) return <Waiting src={src} />;
   if (isClip(src)) {
-    return <video src={resolveLoopClipSrc(src)} muted playsInline preload="metadata" className="h-24 w-24 shrink-0 rounded bg-n-900 object-cover" />;
+    return <video src={resolveLoopClipSrc(src)} muted playsInline preload="metadata" className="h-20 w-24 shrink-0 rounded bg-n-900 object-cover" />;
   }
   const url = mediaSrc(src, { width: 240 });
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt="" className="h-24 w-24 shrink-0 rounded bg-raise object-cover" />
+    <img src={url} alt="" className="h-20 w-24 shrink-0 rounded bg-raise object-cover" />
   ) : (
-    <span className="flex h-24 w-24 shrink-0 items-center rounded border border-dashed border-line-strong p-2 text-xs text-soft">No preview</span>
+    <span className="flex h-20 w-24 shrink-0 items-center rounded border border-dashed border-line-strong p-2 text-xs text-soft">No preview</span>
   );
 }
 

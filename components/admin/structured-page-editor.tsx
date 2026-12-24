@@ -1,12 +1,15 @@
 "use client";
 
-import { Fragment, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import Link from "next/link";
-import { Field, Select, TextArea, TextInput } from "./fields";
-import { SaveStatus, DraftRecoveryNotice } from "./save-status";
+import { Field, LongText, Select, TextArea, TextInput } from "./fields";
+import { DraftRecoveryNotice } from "./save-status";
 import { useEditorDraft } from "./use-editor-draft";
+import { Chevron, FoldingList } from "./folding-list";
 import { MediaField } from "./media-field";
+import { linesToList, listToLines, nameOf, partSummary, partsOf } from "./page-parts";
 import { PicturesField } from "./pictures-field";
+import { SaveBar } from "./save-bar";
 import { savePageData } from "@/app/admin/actions";
 import { hasPendingRefs, replacePendingRefs } from "@/lib/studio-media-refs";
 import { flushPendingMedia } from "@/lib/studio-local/media";
@@ -19,10 +22,14 @@ import {
 } from "./page-schemas";
 
 /**
- * Form-based editor for the pages that describe you: Home, About, Connect.
+ * Form-based editor for the pages that describe you: Home, About, Connect
+ * and the Lab.
  *
  * These used to be edited as raw JSON, which made "update my bio" a coding
- * task and made a stray comma capable of blanking the page.
+ * task and made a stray comma capable of blanking the page. Then they were
+ * forms, with every field standing open under the last one. Now a page opens
+ * as its parts, named the way you would point at them, each with a line of
+ * what it says; you open the one you came for.
  */
 export function StructuredPageEditor({
   schema,
@@ -46,6 +53,8 @@ export function StructuredPageEditor({
 
   const draft = useEditorDraft(`page:${schema.slug}`, initial);
   const [pending, startTransition] = useTransition();
+  // Older recovered drafts can lack newly added fields.
+  const values: Record<string, any> = { ...initial.fields, ...draft.value.fields };
 
   function setField(key: string, value: any) {
     draft.setValue((prev) => ({ ...prev, fields: { ...prev.fields, [key]: value } }));
@@ -54,13 +63,12 @@ export function StructuredPageEditor({
   function onSave() {
     const snapshot = draft.value;
     if (!snapshot.title.trim()) {
-      draft.markError("the page needs a title");
+      draft.markError("the page needs a name");
       return;
     }
     draft.markSaving();
     startTransition(async () => {
-      // Older recovered drafts can lack newly added fields. Keep their initial
-      // values, while explicitly cleared fields still override the defaults.
+      // Explicitly cleared fields still override the defaults.
       const fields = { ...initial.fields, ...snapshot.fields };
       let payload = cleanPageData(schema, fields, data, preserveEmptyFields);
 
@@ -85,95 +93,96 @@ export function StructuredPageEditor({
     });
   }
 
+  const renderFields = (fields: FieldSpec[]) => (
+    <div className="space-y-6">
+      {fields.map((field) => (
+        <FieldRenderer key={field.key} field={field} alone={fields.length === 1} value={values[field.key]} onChange={(value) => setField(field.key, value)} />
+      ))}
+    </div>
+  );
+
   return (
-    <div className="max-w-3xl space-y-6">
-      <DraftRecoveryNotice
-        recovery={draft.recovery}
-        onAccept={draft.acceptRecovery}
-        onDiscard={draft.discardRecovery}
-      />
-
-      <p className="text-sm leading-relaxed text-soft">{schema.blurb}</p>
-
-      <Field label="Page title" hint="Shown in Studio and in the browser tab, not on the page.">
-        <TextInput
-          value={draft.value.title}
-          onChange={(e) => draft.setValue((p) => ({ ...p, title: e.target.value }))}
-        />
-      </Field>
-
-      <div className="space-y-6">
-        {schema.fields.map((field) => (
-          <Fragment key={field.key}>
-            {field.group && <h2 className="border-t border-line pt-7 font-display text-xl font-semibold tracking-tight">{field.group}</h2>}
-            <FieldRenderer
-              field={field}
-              value={draft.value.fields[field.key] ?? initial.fields[field.key]}
-              onChange={(v) => setField(field.key, v)}
-            />
-          </Fragment>
-        ))}
+    <div className="max-w-3xl">
+      <PageBar title={schema.title} href={previewHref} />
+      <p className="mt-5 max-w-prose text-base leading-relaxed text-soft">{schema.blurb}</p>
+      <div className="mt-5 empty:hidden">
+        <DraftRecoveryNotice recovery={draft.recovery} onAccept={draft.acceptRecovery} onDiscard={draft.discardRecovery} />
       </div>
 
-      <div
-        className="sticky -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-paper px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-1 sm:px-1"
-        // Rides above the keyboard — see <KeyboardInset />.
-        style={{ bottom: "var(--keyboard-inset, 0px)" }}
-      >
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={pending || draft.save.kind === "saving"}
-          className="min-h-12 rounded-md bg-hl px-5 text-sm font-semibold text-hl-ink transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          {pending ? "Saving…" : "Save page"}
-        </button>
-        <SaveStatus state={draft.save} />
-        {previewHref && (
-          <Link
-            href={previewHref}
-            target="_blank"
-            className="ml-auto inline-flex min-h-11 items-center text-sm text-pen underline-offset-4 hover:underline"
-          >
-            View page ↗
-          </Link>
+      <div className="mt-6">
+        {partsOf(schema).map((part) =>
+          part.name ? (
+            <Part key={part.name} name={part.name} summary={partSummary(part.fields, values)}>{renderFields(part.fields)}</Part>
+          ) : (
+            <div key="whole" className="mb-8">{renderFields(part.fields)}</div>
+          )
         )}
+        <Part name="Name of the page" summary={draft.value.title}>
+          <Field label="Name" hint="In Studio and in the browser's tab, not on the page itself.">
+            <TextInput value={draft.value.title} onChange={(e) => draft.setValue((p) => ({ ...p, title: e.target.value }))} />
+          </Field>
+        </Part>
       </div>
+
+      <SaveBar state={draft.save} busy={pending} onSave={onSave} label="Save page" />
     </div>
   );
 }
 
-function FieldRenderer({
-  field,
-  value,
-  onChange,
-}: {
-  field: FieldSpec;
-  value: any;
-  onChange: (v: any) => void;
-}) {
+/** Back, what you are editing, and where to see it: the same three as over a work. */
+export function PageBar({ title, href }: { title: string; href?: string }) {
+  return (
+    <header className="sticky top-0 z-20 -mx-4 -mt-6 border-b border-line bg-paper px-4 pt-[env(safe-area-inset-top)] sm:-mx-8 sm:px-8 lg:mx-0 lg:-mt-8 lg:px-0">
+      <div className="flex min-h-16 items-center gap-1">
+        <Link href="/admin/pages" aria-label="All pages" className="-ml-3 flex min-h-12 min-w-12 items-center justify-center rounded-md text-soft transition-colors hover:text-ink">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate font-display text-xl font-bold sm:text-2xl">{title}</h1>
+        {href && (
+          <a href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-12 shrink-0 items-center rounded-md px-2 text-sm text-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
+            View live<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
+      </div>
+    </header>
+  );
+}
+
+function Part({ name, summary, children }: { name: string; summary: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <section className="border-b border-line first:border-t">
+      <h2>
+        <button type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)} className="flex min-h-[4.5rem] w-full items-center gap-4 py-3.5 text-left">
+          <span className="min-w-0 flex-1 sm:grid sm:grid-cols-[17rem_minmax(0,1fr)] sm:items-baseline sm:gap-5">
+            <span className="block font-display text-lg font-semibold leading-snug">{name}</span>
+            {!open && <span className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-soft sm:mt-0 sm:line-clamp-1">{summary}</span>}
+          </span>
+          <Chevron open={open} />
+        </button>
+      </h2>
+      {open && <div id={id} className="pb-8 pt-1">{children}</div>}
+    </section>
+  );
+}
+
+function FieldRenderer({ field, alone, value, onChange }: { field: FieldSpec; /** The only field of its part, whose heading has said its name. */ alone: boolean; value: any; onChange: (v: any) => void }) {
   switch (field.kind) {
     case "text":
     case "url":
       return (
         <Field label={field.label} hint={field.hint}>
-          <TextInput
-            type={field.kind === "url" ? "url" : "text"}
-            value={value ?? ""}
-            placeholder={"placeholder" in field ? field.placeholder : undefined}
-            onChange={(e) => onChange(e.target.value)}
-          />
+          <TextInput type={field.kind === "url" ? "url" : "text"} value={value ?? ""} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} />
         </Field>
       );
 
     case "longtext":
       return (
         <Field label={field.label} hint={field.hint}>
-          <TextArea
-            rows={field.rows ?? 4}
-            value={value ?? ""}
-            onChange={(e) => onChange(e.target.value)}
-          />
+          <LongText rows={field.rows ?? 3} value={value ?? ""} onChange={onChange} />
         </Field>
       );
 
@@ -181,276 +190,36 @@ function FieldRenderer({
       return <MediaField label={field.label} hint={field.hint} value={value ?? ""} onChange={(next) => onChange(next)} />;
 
     case "stringList":
-      return <StringListField field={field} value={value ?? []} onChange={onChange} />;
+      return (
+        <Field label={field.label} hint={field.hint}>
+          <LongText rows={field.multiline ? 6 : 3} value={listToLines(value ?? [], field.multiline)} onChange={(text) => onChange(linesToList(text, field.multiline))} />
+        </Field>
+      );
 
-    case "objectList":
-      return <ObjectListField field={field} value={value ?? []} onChange={onChange} />;
+    case "objectList": {
+      const rows: Row[] = value ?? [];
+      const detailKeys = field.foldDetail ?? [];
+      return (
+        <FoldingList
+          label={field.label}
+          labelHidden={alone}
+          hint={field.hint}
+          itemLabel={field.itemLabel}
+          rows={rows}
+          onChange={onChange}
+          blank={() => Object.fromEntries(field.columns.map((column) => [column.key, column.options?.[0].value ?? ""]))}
+          name={(row) => nameOf(row, field.foldUnder)}
+          detail={(row) => detailKeys.map((key) => nameOf(row, [key])).filter((said) => said && said !== nameOf(row, field.foldUnder)).join(" · ")}
+          empty="Nothing here yet, so the page leaves it out."
+        >
+          {(row, change) => field.columns.map((column) => <ColumnInput key={column.key} column={column} row={row} onChange={(cell) => change({ ...row, [column.key]: cell })} />)}
+        </FoldingList>
+      );
+    }
   }
 }
 
-/* ── repeatable lists ──────────────────────────────────── */
-
-function ListShell({
-  label,
-  hint,
-  children,
-  onAdd,
-  addLabel,
-}: {
-  label: string;
-  hint?: string;
-  children: React.ReactNode;
-  onAdd: () => void;
-  addLabel: string;
-}) {
-  return (
-    <fieldset className="rounded-md border border-line bg-surface p-4">
-      <legend className="px-1 text-sm font-medium text-ink">{label}</legend>
-      {hint && <p className="mb-3 text-xs text-soft">{hint}</p>}
-      <div className="space-y-3">{children}</div>
-      <button
-        type="button"
-        onClick={onAdd}
-        className="mt-3 rounded border border-line-strong px-3 py-2 text-sm text-soft transition-colors hover:border-pen hover:text-pen"
-      >
-        + {addLabel}
-      </button>
-    </fieldset>
-  );
-}
-
-function RowControls({
-  index,
-  total,
-  onMove,
-  onRemove,
-  itemLabel,
-}: {
-  index: number;
-  total: number;
-  onMove: (from: number, to: number) => void;
-  onRemove: (index: number) => void;
-  itemLabel: string;
-}) {
-  const btn =
-    "min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded border border-line px-2 py-1 text-xs text-soft transition-colors hover:border-pen hover:text-pen disabled:opacity-40";
-  return (
-    <div className="flex shrink-0 flex-col gap-1">
-      <button
-        type="button"
-        className={btn}
-        disabled={index === 0}
-        aria-label={`Move ${itemLabel} ${index + 1} up`}
-        onClick={() => onMove(index, index - 1)}
-      >
-        ↑
-      </button>
-      <button
-        type="button"
-        className={btn}
-        disabled={index === total - 1}
-        aria-label={`Move ${itemLabel} ${index + 1} down`}
-        onClick={() => onMove(index, index + 1)}
-      >
-        ↓
-      </button>
-      <button
-        type="button"
-        className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded border border-line px-2 py-1 text-xs text-red transition-colors hover:border-red"
-        aria-label={`Remove ${itemLabel} ${index + 1}`}
-        onClick={() => onRemove(index)}
-      >
-        ✕
-      </button>
-    </div>
-  );
-}
-
-function move<T>(list: T[], from: number, to: number): T[] {
-  if (to < 0 || to >= list.length) return list;
-  const next = [...list];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
-
-function StringListField({
-  field,
-  value,
-  onChange,
-}: {
-  field: Extract<FieldSpec, { kind: "stringList" }>;
-  value: string[];
-  onChange: (v: string[]) => void;
-}) {
-  return (
-    <ListShell
-      label={field.label}
-      hint={field.hint}
-      addLabel={`Add ${field.itemLabel.toLowerCase()}`}
-      onAdd={() => onChange([...value, ""])}
-    >
-      {value.length === 0 && (
-        <p className="text-sm text-soft">Nothing here yet, so this section won't be shown.</p>
-      )}
-      {value.map((item, i) => (
-        <div key={i} className="flex gap-2">
-          <label className="min-w-0 flex-1">
-            <span className="sr-only">{`${field.itemLabel} ${i + 1}`}</span>
-            {field.multiline ? (
-              <TextArea
-                rows={3}
-                value={item}
-                onChange={(e) => {
-                  const next = [...value];
-                  next[i] = e.target.value;
-                  onChange(next);
-                }}
-              />
-            ) : (
-              <TextInput
-                value={item}
-                onChange={(e) => {
-                  const next = [...value];
-                  next[i] = e.target.value;
-                  onChange(next);
-                }}
-              />
-            )}
-          </label>
-          <RowControls
-            index={i}
-            total={value.length}
-            itemLabel={field.itemLabel}
-            onMove={(from, to) => onChange(move(value, from, to))}
-            onRemove={(index) => onChange(value.filter((_, j) => j !== index))}
-          />
-        </div>
-      ))}
-    </ListShell>
-  );
-}
-
 type Row = Record<string, string>;
-type ObjectListSpec = Extract<FieldSpec, { kind: "objectList" }>;
-
-function ObjectListField({ field, value, onChange }: { field: ObjectListSpec; value: Row[]; onChange: (v: Row[]) => void }) {
-  // Which row is unfolded. One at a time, so a long list stays a list.
-  const [open, setOpen] = useState<number | null>(null);
-  const blank = (): Row => Object.fromEntries(field.columns.map((c) => [c.key, c.options?.[0].value ?? ""]));
-  const setCell = (index: number, key: string, cell: string) =>
-    onChange(value.map((row, at) => (at === index ? { ...row, [key]: cell } : row)));
-
-  const columns = (row: Row, index: number) =>
-    field.columns.map((column) => (
-      <ColumnInput key={column.key} column={column} row={row} onChange={(cell) => setCell(index, column.key, cell)} />
-    ));
-
-  return (
-    <ListShell
-      label={field.label}
-      hint={field.hint}
-      addLabel={`Add ${field.itemLabel.toLowerCase()}`}
-      onAdd={() => {
-        onChange([...value, blank()]);
-        setOpen(value.length);
-      }}
-    >
-      {value.length === 0 && (
-        <p className="text-sm text-soft">Nothing here yet, so this section won't be shown.</p>
-      )}
-      {value.map((row, i) =>
-        field.foldUnder ? (
-          <FoldedRow
-            key={i}
-            name={field.foldUnder.map((key) => row[key]).find(Boolean) || `${field.itemLabel} ${i + 1}`}
-            itemLabel={field.itemLabel}
-            index={i}
-            total={value.length}
-            open={open === i}
-            onToggle={() => setOpen(open === i ? null : i)}
-            onMove={(to) => {
-              onChange(move(value, i, to));
-              setOpen(to);
-            }}
-            onRemove={() => {
-              onChange(value.filter((_, j) => j !== i));
-              setOpen(null);
-            }}
-          >
-            {columns(row, i)}
-          </FoldedRow>
-        ) : (
-          <div key={i} className="flex gap-2 rounded border border-line bg-raise p-3">
-            <div className="min-w-0 flex-1 space-y-2">{columns(row, i)}</div>
-            <RowControls
-              index={i}
-              total={value.length}
-              itemLabel={field.itemLabel}
-              onMove={(from, to) => onChange(move(value, from, to))}
-              onRemove={(index) => onChange(value.filter((_, j) => j !== index))}
-            />
-          </div>
-        )
-      )}
-    </ListShell>
-  );
-}
-
-/** A row that shows its name until it is wanted. */
-function FoldedRow({
-  name,
-  itemLabel,
-  index,
-  total,
-  open,
-  onToggle,
-  onMove,
-  onRemove,
-  children,
-}: {
-  name: string;
-  itemLabel: string;
-  index: number;
-  total: number;
-  open: boolean;
-  onToggle: () => void;
-  onMove: (to: number) => void;
-  onRemove: () => void;
-  children: React.ReactNode;
-}) {
-  const [asking, setAsking] = useState(false);
-  const quiet = "min-h-12 rounded px-3 text-sm text-soft transition-colors hover:text-ink disabled:opacity-40";
-  return (
-    <div className="rounded border border-line bg-raise">
-      <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-12 w-full items-center gap-3 px-3.5 text-left">
-        <span className="tnum text-sm text-soft">{index + 1}</span>
-        <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
-        <span className="text-sm text-soft">{open ? "Close" : "Edit"}</span>
-      </button>
-      {open && (
-        <div className="space-y-4 border-t border-line p-3.5">
-          {children}
-          <div className="flex flex-wrap items-center gap-1 border-t border-line pt-2">
-            {asking ? (
-              <>
-                <span className="px-1 text-sm">Remove “{name}”?</span>
-                <button type="button" onClick={onRemove} className="min-h-12 rounded px-3 text-sm font-semibold text-red">Remove</button>
-                <button type="button" onClick={() => setAsking(false)} className={quiet}>Keep it</button>
-              </>
-            ) : (
-              <>
-                <button type="button" className={quiet} disabled={index === 0} onClick={() => onMove(index - 1)}>Move up</button>
-                <button type="button" className={quiet} disabled={index === total - 1} onClick={() => onMove(index + 1)}>Move down</button>
-                <button type="button" onClick={() => setAsking(true)} className="ml-auto min-h-12 rounded px-3 text-sm text-red">Remove {itemLabel.toLowerCase()}</button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function ColumnInput({ column, row, onChange }: { column: ListColumn; row: Row; onChange: (value: string) => void }) {
   const value = row[column.key] ?? "";
@@ -463,17 +232,17 @@ function ColumnInput({ column, row, onChange }: { column: ListColumn; row: Row; 
   const hint = column.options?.find((option) => option.value === value)?.hint ?? column.hint;
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-medium text-soft">{column.label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-ink">{column.label}</span>
       {column.options ? (
         <Select value={value || column.options[0].value} onChange={(event) => onChange(event.target.value)}>
           {column.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </Select>
       ) : column.multiline ? (
-        <TextArea rows={column.hint ? 4 : 2} value={value} placeholder={column.placeholder} onChange={(event) => onChange(event.target.value)} />
+        <LongText rows={column.hint ? 3 : 2} value={value} placeholder={column.placeholder} onChange={onChange} />
       ) : (
         <TextInput value={value} placeholder={column.placeholder} onChange={(event) => onChange(event.target.value)} />
       )}
-      {hint && <span className="mt-1 block text-xs text-soft">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-sm text-soft">{hint}</span>}
     </label>
   );
 }

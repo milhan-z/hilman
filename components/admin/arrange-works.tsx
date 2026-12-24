@@ -58,7 +58,7 @@ export function ArrangeWorks({ items, saving, onSave, onCancel }: { items: Direc
 
       <p aria-live="polite" className="sr-only">{announcement}</p>
 
-      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 grid grid-cols-2 gap-2 border-t border-line bg-paper px-4 py-3 sm:mx-0 sm:flex sm:justify-end sm:px-0 lg:bottom-0">
+      <div className="sticky bottom-[var(--studio-tabs)] z-10 -mx-4 mt-6 grid grid-cols-2 gap-2 border-t border-line bg-paper px-4 py-3 sm:mx-0 sm:flex sm:justify-end sm:px-0">
         <button type="button" onClick={onCancel} disabled={saving} className="min-h-12 rounded-md border border-line-strong px-5 text-sm font-semibold text-ink disabled:opacity-50">
           Cancel
         </button>

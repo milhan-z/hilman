@@ -12,15 +12,10 @@ export default async function AdminSettingsPage() {
   const settings = sanitizePublicSettings({ ...DEFAULT_SETTINGS, ...map } as Settings);
 
   return (
-    <div>
-      <h1 className="font-display text-2xl font-bold">Settings</h1>
-      <p className="mt-1 text-sm text-soft">Where to find you, and the site’s menu.</p>
-      <div className="mt-5">
-        <QueryError what="the current settings" error={error?.message} />
-      </div>
-      <div className="mt-6">
-        <SettingsForm settings={settings} />
-      </div>
+    <div className="space-y-5">
+      <h1 className="flex min-h-12 items-center font-display text-2xl font-bold sm:text-3xl">Settings</h1>
+      <QueryError what="the current settings" error={error?.message} />
+      <SettingsForm settings={settings} />
     </div>
   );
 }

@@ -20,11 +20,16 @@ export interface GrowingTextProps extends Omit<ComponentProps<"textarea">, "valu
   oneLine?: boolean;
   /** Puts the cursor behind the last word as soon as this turns true. */
   focusAtEnd?: boolean;
+  /** In a form it looks like the other fields there, instead of like the text it edits. */
+  boxed?: boolean;
 }
+
+const BARE = "border-0 border-b border-dashed bg-transparent p-0";
+const BOXED = "min-h-12 rounded border border-line bg-raise px-3.5 py-2.5 text-base leading-relaxed text-ink placeholder:text-faint";
 
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-export function GrowingText({ value, onChange, large, oneLine, focusAtEnd, className = "", onKeyDown, style, ...rest }: GrowingTextProps) {
+export function GrowingText({ value, onChange, large, oneLine, focusAtEnd, boxed, className = "", onKeyDown, style, ...rest }: GrowingTextProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
   useBrowserLayoutEffect(() => {
@@ -69,7 +74,7 @@ export function GrowingText({ value, onChange, large, oneLine, focusAtEnd, class
         event.currentTarget.blur();
       }}
       style={{ overflow: "hidden", ...style }}
-      className={`w-full resize-none border-0 border-b border-dashed bg-transparent p-0 outline-none transition-colors [field-sizing:content] focus:border-pen ${className}`}
+      className={`w-full resize-none outline-none transition-colors [field-sizing:content] focus:border-pen ${boxed ? BOXED : BARE} ${className}`}
       {...rest}
     />
   );
