@@ -35,18 +35,20 @@ export default async function WorksPage() {
   const tags = tagsRes.ok ? tagsRes.value.filter((tag) => used.has(tag.id)) : [];
 
   return (
-    <div className="mx-auto max-w-wide px-5 py-14 sm:px-8 lg:px-12">
-      <header className="max-w-2xl">
-        <Kicker>ideas, made into something</Kicker>
-        <div className="relative mt-3 inline-block">
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Works</h1>
-          <div className="absolute -bottom-1 left-0">
-            <HandDrawnReveal variant="underline" width={150} strokeWidth={4} />
+    <div className="mx-auto max-w-wide px-5 pb-14 pt-9 sm:px-8 sm:pt-10 lg:px-12">
+      <header className="grid gap-x-16 gap-y-4 lg:grid-cols-[auto_minmax(0,34rem)] lg:items-end lg:justify-between">
+        <div>
+          <Kicker>ideas, made into something</Kicker>
+          <div className="relative mt-3 inline-block">
+            <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Works</h1>
+            <div className="absolute -bottom-1 left-0">
+              <HandDrawnReveal variant="underline" width={150} strokeWidth={4} />
+            </div>
           </div>
         </div>
-        <p className="mt-5 text-lg text-pretty leading-relaxed text-soft">
-          Design, film, photography, and code. A place for the things I make,
-          the decisions along the way, and the people I make them with.
+        <p className="text-lg text-pretty leading-relaxed text-soft">
+          Looking for one thing? Pick code, film or design below. Each page tells
+          what my part was and how it was made.
         </p>
       </header>
 

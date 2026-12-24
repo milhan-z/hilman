@@ -61,7 +61,7 @@ export function YouTubeFacade({ youtubeId, caption }: { youtubeId: string; capti
         )}
       </div>
       {caption && (
-        <figcaption className="mt-2 font-hand text-lg text-faint">{caption}</figcaption>
+        <figcaption className="mt-2.5 font-hand text-xl leading-snug text-soft">{caption}</figcaption>
       )}
     </figure>
   );

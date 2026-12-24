@@ -4,12 +4,14 @@ import { PROFILE_VERSION } from "./profile-version";
 /** Personal copy is based on Hilman's own brief. No invented clients, dates or outcomes. */
 export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
   home: {
-    headline: "I design interfaces, build them, and edit videos.",
-    intro: "Informatics student at ITS in Surabaya.",
+    // Words between asterisks lead to that kind of work (lib/works-fields.ts).
+    headline: "I *design interfaces*, *build them*, and *edit videos*.",
+    intro: "I study Informatics at ITS in Surabaya, and I’m on the media team of ITS Global Engagement.",
     note: "Made of ideas, experiments & people.",
     // The sentence on the yellow page. Words between asterisks get the pen.
-    statement: "My days move between *design*, *code* and *video*.",
-    statement_note: "Here is one page of each, then the people and the notes in between.",
+    // The three words are the three sheets that follow it.
+    statement: "An idea might become an *invitation*, an *app* or a *film*.",
+    statement_note: "Here is one of each, then the people and the notes in between.",
     // The pages laid on top of each other as you scroll (lib/home-story.ts).
     // Every fact here is Hilman's own: his projects, his case study, his roles.
     story: [
@@ -128,8 +130,10 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
  */
 const RETIRED_DEFAULTS: Record<string, Record<string, unknown[]>> = {
   home: {
-    headline: ["A curious mind.\nA little bit of everything."],
-    intro: ["Hi, I’m Hilman. I study Informatics at ITS and explore ideas through design, film, photography, motion, and code. This is my little corner of the internet — come have a look around."],
+    headline: ["A curious mind.\nA little bit of everything.", "I design interfaces, build them, and edit videos."],
+    statement: ["My days move between *design*, *code* and *video*."],
+    statement_note: ["Here is one page of each, then the people and the notes in between."],
+    intro: ["Informatics student at ITS in Surabaya.", "Hi, I’m Hilman. I study Informatics at ITS and explore ideas through design, film, photography, motion, and code. This is my little corner of the internet — come have a look around."],
   },
   about: {
     timeline: [[

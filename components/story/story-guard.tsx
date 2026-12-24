@@ -46,11 +46,14 @@ export function StoryGuard() {
       if (story.dataset.story === "plain" || !(link instanceof HTMLElement) || !link.matches(":focus-visible")) return;
       const pages = [...story.querySelectorAll<HTMLElement>("[data-story-page]")];
       const own = pages.findIndex((page) => page.contains(link));
+      if (own < 0) {
+        // On the first screen, which the yellow covers as soon as it grows.
+        if (window.scrollY > 8) window.scrollTo({ top: 0 });
+        return;
+      }
       const next = pages[own + 1]?.querySelector(".story-sheet");
       if (!next || next.getBoundingClientRect().top >= link.getBoundingClientRect().bottom - 2) return;
-      // Not a link in a sheet: one of those on the first screen.
-      if (own < 0) window.scrollTo({ top: 0 });
-      else document.getElementById(pages[own].dataset.storyPage ?? "")?.scrollIntoView();
+      document.getElementById(pages[own].dataset.storyPage ?? "")?.scrollIntoView();
     };
 
     measure();

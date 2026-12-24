@@ -516,14 +516,19 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
      16px across a 632px column is about 79 characters a line, which is past
      the point where the eye starts losing its place on the return sweep. The
      column is the right width for an article; the type was simply too small
-     for it. 17px on a phone and 18px from a laptop up brings the measure to
-     roughly 70 characters without moving the column at all. */
-  /* How far media is allowed to step outside the reading column.
+     for it. 17px on a phone and 20px from a laptop up brings the measure to
+     about 65 characters without moving the column at all. */
+  /* How far media is allowed to step outside the reading column: no further
+     than leaves room for the words above or below it. A 16:9 picture is
+     56% as tall as it is wide, so 112svh of width is 63% of the window's
+     height. On a 700px laptop window 60rem was 540px tall, and nobody could
+     see a clip and the sentence about it at the same time.
      Works is the default: a case study is looked at, and its photographs
      earn the room. See MEDIA_SPAN_CLASS in lib/block-layout.ts. */
   :root {
-    --media-lg: 54rem;
-    --media-xl: 60rem;
+    --media-lg: clamp(42rem, 112svh, 54rem);
+    --media-xl: clamp(42rem, 112svh, 60rem);
+    --media-wide: clamp(42rem, 128svh, 72rem);
   }
 
   /* A journal entry is writing that sometimes has a picture in it. At the
@@ -532,8 +537,43 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
      Closer to the prose, the reading holds together. Same blocks, same
      engine; the page simply asks for less. */
   [data-reading="intimate"] {
-    --media-lg: 46rem;
-    --media-xl: 48rem;
+    --media-lg: clamp(42rem, 100svh, 46rem);
+    --media-xl: clamp(42rem, 100svh, 48rem);
+  }
+
+  /* A picture that is not a wide one: as wide as it can be while it is still
+     seen whole, under the header and with its caption. */
+  .fit-window {
+    max-width: min(100%, calc(76svh * var(--ratio))) !important;
+  }
+
+  /* A work's page has its own margins. The blocks' came on top of them and
+     took a fifth of a phone's width away from the words. */
+  .work-body > div > div {
+    padding-inline: 0;
+  }
+  /* From a wide laptop up its chapters stay at the left, and everything else
+     starts on one line beside them. */
+  @media (min-width: 1280px) {
+    .work-body[data-chapters] > div > div {
+      margin-inline: 0 auto;
+    }
+  }
+  .work-chapters a {
+    color: var(--soft);
+  }
+  .work-chapters a:hover {
+    color: var(--ink);
+  }
+  /* The chapter being read, where the browser keeps track of that itself. */
+  @supports (scroll-target-group: auto) {
+    .work-chapters ol {
+      scroll-target-group: auto;
+    }
+    .work-chapters a:target-current {
+      color: var(--ink);
+      box-shadow: inset 3px 0 0 var(--hl);
+    }
   }
 
   .prose-h {
@@ -544,7 +584,8 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   }
   @media (min-width: 1024px) {
     .prose-h {
-      font-size: 1.125rem;
+      font-size: 1.25rem;
+      line-height: 1.65;
     }
   }
   .prose-h > * + * {

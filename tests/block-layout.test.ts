@@ -199,7 +199,7 @@ test("an author who chose a span still gets exactly that span", () => {
   assert.match(blockLayoutClasses({ span: "prose" }, "image"), /max-w-prose mx-auto/);
   assert.ok(!blockLayoutClasses({ span: "prose" }, "image").includes("--media-lg"));
   assert.match(blockLayoutClasses({ span: "full" }, "image"), /max-w-none/);
-  assert.match(blockLayoutClasses({ span: "wide" }, "gallery"), /max-w-content/);
+  assert.match(blockLayoutClasses({ span: "wide" }, "gallery"), /--media-wide/);
 });
 
 test("a legacy string width still overrides the media default", () => {
@@ -260,10 +260,11 @@ test("an unknown block type falls back rather than losing its spacing", () => {
 test("the reading column is sized for the type, not the other way round", () => {
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   const prose = css.slice(css.indexOf(".prose-h {"), css.indexOf(".prose-h > * + *"));
-  // 17px on a phone, 18px from a laptop up: 632px of 18px type is about 70
-  // characters a line, where 16px was about 79.
+  // 17px on a phone, 20px from a laptop up: 632px of 20px type is about 65
+  // characters a line, where 16px was about 79. A laptop is read from further
+  // away than a phone, and at 18px Hilman found his own pages small.
   assert.match(prose, /font-size:\s*1\.0625rem/, "17px base");
-  assert.match(css, /@media \(min-width: 1024px\)[\s\S]{0,120}font-size:\s*1\.125rem/, "18px at lg");
+  assert.match(css, /@media \(min-width: 1024px\)[\s\S]{0,120}font-size:\s*1\.25rem/, "20px at lg");
   assert.match(prose, /max-width:\s*42rem/, "and the column itself is unchanged");
 });
 
@@ -293,13 +294,27 @@ test("a case study is expansive and a journal entry is calmer", () => {
   // --media-lg. (Not simply the first :root in the file — the motion tokens
   // have their own.)
   const at = css.lastIndexOf(":root {", css.indexOf("--media-lg"));
-  const root = css.slice(at, at + 220);
-  assert.match(root, /--media-lg:\s*54rem/, "Works keeps the wide default");
-  assert.match(root, /--media-xl:\s*60rem/);
+  const root = css.slice(at, at + 260);
+  assert.match(root, /--media-lg:[^;]*\b54rem\)/, "Works keeps the wide default");
+  assert.match(root, /--media-xl:[^;]*\b60rem\)/);
 
   const intimate = css.slice(css.indexOf('[data-reading="intimate"]'));
-  assert.match(intimate.slice(0, 200), /--media-lg:\s*46rem/, "Journal pulls media back in");
-  assert.match(intimate.slice(0, 200), /--media-xl:\s*48rem/);
+  assert.match(intimate.slice(0, 200), /--media-lg:[^;]*\b46rem\)/, "Journal pulls media back in");
+  assert.match(intimate.slice(0, 200), /--media-xl:[^;]*\b48rem\)/);
+});
+
+test("a clip never fills a laptop's window from top to bottom", () => {
+  // 1536 × 700 is a 15-inch laptop with the browser's bars on. At 60rem a
+  // 16:9 clip was 540px of the 635 left under the header, so no sentence was
+  // ever in view with the picture it was about.
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  const widths = [...css.matchAll(/--media-(?:lg|xl|wide): clamp\(42rem, (\d+)svh, (\d+)rem\);/g)];
+  assert.equal(widths.length, 5, "every media width has a floor, the window's height, and a ceiling");
+  for (const [, svh] of widths) {
+    const tall = (Number(svh) / 100) * 700 * (9 / 16);
+    assert.ok(tall <= 0.72 * 700, `${Math.round(tall)}px leaves room for the words`);
+  }
+  assert.match(SPAN_CLASSES.wide, /max-w-\[min\(72rem,var\(--media-wide\)\)\]/, "a block that asked for wide as well");
 });
 
 test("the journal entry page is the thing that asks for the quieter setting", () => {
@@ -352,7 +367,7 @@ test("project cards keep growing through the tablet range", () => {
   // column arrived at `lg`. After moving it to `xl`: 445px at 1024, 371px at
   // 1280 — every step now leaves more room than the old worst case.
   const explorer = code("components/works-explorer.tsx");
-  const grid = explorer.slice(explorer.indexOf("grid gap-6"), explorer.indexOf("grid gap-6") + 90);
+  const grid = explorer.match(/className="([^"]*\bgrid gap-3\b[^"]*)"/)?.[1] ?? "";
   assert.match(grid, /sm:grid-cols-2/, "two up once there is room for two");
   assert.match(grid, /xl:grid-cols-3/, "and three only once there is room for three");
   assert.ok(!grid.includes("lg:grid-cols-3"), "not at lg, where the cards shrank");

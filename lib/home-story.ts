@@ -165,5 +165,25 @@ export function withOpenLinks(pages: StoryPage[], works: string[]): StoryPage[] 
   });
 }
 
+export interface StoryPrint extends StoryPhoto {
+  label: string;
+  href: string;
+}
+
+/**
+ * What lies around his portrait on the first screen: the picture of each of
+ * the first three sheets that show work, leading down to that sheet. A film
+ * lends its still; nothing plays before anybody has scrolled.
+ */
+export function storyPrints(pages: StoryPage[]): StoryPrint[] {
+  return pages
+    .filter((page) => page.look === "fan" || page.look === "screen" || page.look === "film")
+    .flatMap((page) => {
+      const still = page.photos.find((photo) => !isClip(photo.src));
+      return still ? [{ ...still, label: page.tab, href: `#${page.id}` }] : [];
+    })
+    .slice(0, 3);
+}
+
 /** A short film, stored the way a Loop Clip is (lib/loop-clip.ts) or as a plain address. */
 export const isClip = (src: string) => /\.mp4($|\?)/i.test(src);

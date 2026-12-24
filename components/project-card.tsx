@@ -1,56 +1,33 @@
 import { PaperCard } from "./bits/paper-card";
 import { WorkTransition, workPhotoName } from "./bits/work-transition";
 import { Pic } from "./cld-image";
-import { Stamp, Tag } from "./ui";
+import { Stamp } from "./ui";
 import { ReaderTally } from "./reader-tally";
 import { STREAMS, type Project } from "@/lib/types";
-import { cn } from "@/lib/utils";
-
-const STREAM_SHORT: Record<string, string> = {
-  "visual-design": "DESIGN",
-  "visual-stories": "FILM & PHOTO",
-  "digital-lab": "CODE",
-};
-
-const STREAM_COLOR: Record<string, string> = {
-  "visual-design": "text-pen",
-  "visual-stories": "text-red",
-  "digital-lab": "text-cyan",
-};
 
 /**
- * `first`: this card's photograph is the largest thing on the first screen, so
- * the browser asks for it ahead of everything else. The others wait until they
- * are near, the second one too: on a phone it is a whole screen further down.
+ * One work on the shelf: enough of a picture to recognise it, and the words
+ * that decide whether to open it. On a phone the picture stands beside the
+ * words, so a screen shows five works instead of one.
+ *
+ * `first`: this card's photograph is on the first screen, so the browser asks
+ * for it ahead of everything else. The others wait until they are near.
  */
 export function ProjectCard({ project, first = false }: { project: Project; first?: boolean }) {
-  const tags = project.tags ?? [];
   // An interface is recognised by its top left corner: its name, its menu,
   // its first heading. Cropped from the middle it was a grid of grey boxes.
   // A poster or a photograph keeps its middle.
   const crop = project.stream === "digital-lab" ? "object-left-top" : undefined;
+  const line = project.subtitle || project.excerpt;
   return (
     <PaperCard
       href={`/works/${project.slug}`}
       seed={project.id}
       // No overflow-hidden here: it would clip the lifted shadow. The photo
-      // clips itself, and it never reaches the card's rounded corners.
-      className="group flex flex-col rounded-md border border-line bg-surface hover:border-line-strong"
+      // clips itself.
+      className="group grid h-full grid-cols-[7rem_minmax(0,1fr)] rounded-md border border-line bg-surface hover:border-line-strong sm:flex sm:flex-col"
     >
-      {/* filed-under header */}
-      <div className="flex items-center justify-between border-b border-line px-3 py-1.5">
-        <span
-          className={cn(
-            "font-mono text-2xs font-semibold uppercase tracking-widest",
-            STREAM_COLOR[project.stream] ?? "text-pen"
-          )}
-        >
-          {STREAM_SHORT[project.stream] ?? STREAMS[project.stream].name}
-        </span>
-        {project.year && <span className="font-mono text-2xs text-soft tnum">{project.year}</span>}
-      </div>
-
-      <div className="relative aspect-[4/3] overflow-hidden bg-n-100">
+      <div className="relative m-3 mr-0 aspect-[4/3] self-start overflow-hidden rounded-[3px] bg-n-100 sm:m-0 sm:aspect-video sm:self-stretch sm:rounded-b-none sm:rounded-t-[5px]">
         {/* The photograph that becomes the work's cover when the card is opened. */}
         <WorkTransition name={workPhotoName(project.id)}>
           <Pic
@@ -59,34 +36,28 @@ export function ProjectCard({ project, first = false }: { project: Project; firs
             fill
             loading={first ? "eager" : "lazy"}
             fetchPriority={first ? "high" : undefined}
-            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 620px"
+            sizes="(max-width: 639px) 112px, (max-width: 1279px) 46vw, 400px"
             className={crop}
           />
         </WorkTransition>
-        {project.featured && (
-          <span className="absolute right-2.5 top-2.5">
-            <Stamp tone="hl" className="shadow-sticky">pinned</Stamp>
-          </span>
-        )}
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <h2 className="font-display text-xl font-semibold leading-snug tracking-tight transition-colors duration-fast group-hover:text-pen sm:text-2xl">
+      <div className="flex min-w-0 flex-1 flex-col p-3 pl-4 sm:p-5">
+        <h3 className="font-display text-lg font-semibold leading-snug tracking-tight text-balance transition-colors duration-fast group-hover:text-pen sm:text-xl">
           {project.title}
-        </h2>
-        {(project.subtitle || project.excerpt) && <p className="mt-2 leading-relaxed text-soft">{project.subtitle || project.excerpt}</p>}
-        {project.meta?.role && <p className="mt-3 text-sm text-soft"><span className="text-ink">My part:</span> {project.meta.role}</p>}
+        </h3>
+        {line && <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-soft sm:mt-1.5 sm:text-base">{line}</p>}
+        {project.meta?.role && <p className="mt-2 line-clamp-2 text-sm text-soft max-sm:hidden"><span className="text-ink">My part:</span> {project.meta.role}</p>}
         {/* Always there, and gone while it holds nothing: the count may only be
             known once this browser has looked in its memory. */}
-        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-4 empty:hidden">
-          {tags.slice(0, 3).map((t) => (
-            <Tag key={t.id}>{t.name}</Tag>
-          ))}
+        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-sm text-soft empty:hidden sm:pt-4">
+          {project.year && <span className="tnum">{project.year}</span>}
+          {project.featured && <Stamp tone="hl">pinned</Stamp>}
           <ReaderTally
             kind="project"
             id={project.id}
             reads={project.reads}
-            className="ml-auto pl-2 font-mono text-2xs uppercase tracking-wider text-faint tnum"
+            className="ml-auto font-mono text-2xs uppercase tracking-wider text-faint tnum"
           />
         </div>
       </div>

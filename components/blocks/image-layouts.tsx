@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Pic } from "../cld-image";
 import { BrowserFrame, PhoneFrame } from "./media-frames";
 import { pixelDimension } from "@/lib/block-layout";
@@ -34,6 +35,9 @@ export function ImagePresentation({
   const width = pixelDimension(data.width, 1600);
   const height = pixelDimension(data.height, 1000);
 
+  // A picture taller than the window cannot be looked at, only scrolled past.
+  const whole = { "--ratio": Math.round((width / height) * 1e4) / 1e4 } as CSSProperties;
+
   // What the overlay shows. Every presentation frames the same photograph, so
   // they all hand over the same thing.
   const zoomItem = { src: String(src ?? ""), alt, caption };
@@ -41,7 +45,7 @@ export function ImagePresentation({
   switch (layout) {
     case "full":
       return (
-        <figure className="!max-w-none">
+        <figure className="fit-window" style={whole}>
           <ZoomableImage item={zoomItem}>
             <Pic
               src={src}
@@ -115,7 +119,7 @@ export function ImagePresentation({
               />
             </ZoomableImage>
             {caption && (
-              <figcaption className="px-1 pt-3 text-center font-hand text-lg text-faint">
+              <figcaption className="px-1 pt-3 text-center font-hand text-xl leading-snug text-soft">
                 {caption}
               </figcaption>
             )}
@@ -125,9 +129,8 @@ export function ImagePresentation({
 
     case "default":
     default:
-      // Byte for byte what every published image already renders as.
       return (
-        <figure className="!max-w-none">
+        <figure className="fit-window" style={whole}>
           <ZoomableImage
             item={zoomItem}
             className="overflow-hidden rounded-md border border-line shadow-card"
@@ -149,7 +152,7 @@ export function ImagePresentation({
 
 function Caption({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <figcaption className={cn("mt-2 font-hand text-lg text-faint", className)}>
+    <figcaption className={cn("mt-2.5 font-hand text-xl leading-snug text-soft", className)}>
       {children}
     </figcaption>
   );

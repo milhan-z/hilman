@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { WorksExplorer } from "../components/works-explorer";
+import type { Project } from "../lib/types";
+import { fieldAddress, fieldFrom, shelves, toolsIn } from "../lib/works-fields";
+
+/**
+ * Somebody opens Works looking for one thing: the code, the films, or the
+ * design. What is pinned here is that they can get to it in one press, by an
+ * address that can be sent to somebody else, and that the whole list is in the
+ * HTML before any script has run.
+ */
+
+const work = (slug: string, stream: Project["stream"], extra: Partial<Project> = {}): Project => ({
+  id: slug, slug, title: `The ${slug}`, subtitle: `About ${slug}`, excerpt: null, stream, status: "published", featured: false,
+  sort_order: 0, year: 2026, cover_public_id: null, thumbnail_public_id: null, meta: {}, published_at: null, tags: [], ...extra,
+}) as Project;
+
+const list = [
+  work("studio", "digital-lab", { featured: true, sort_order: 4, meta: { tools: ["Next.js 16", "Supabase"], role: "Everything" } }),
+  work("walk", "visual-stories", { sort_order: 1, meta: { tools: ["Blender"] } }),
+  work("app", "digital-lab", { sort_order: 2, meta: { tools: ["supabase", "Next.js", "PHP 8.3"] } }),
+];
+const out = renderToStaticMarkup(React.createElement(WorksExplorer, { projects: list, tags: [] }));
+
+test("works lie on one shelf per field, and the fields come in the order he chose", () => {
+  assert.deepEqual(shelves(list).map((shelf) => [shelf.stream, shelf.works.map((item) => item.slug)]), [
+    ["digital-lab", ["studio", "app"]],
+    ["visual-stories", ["walk"]],
+  ]);
+  assert.deepEqual(shelves([]), []);
+});
+
+test("every work is in the HTML, under the name of its field", () => {
+  const at = (text: string) => out.indexOf(text);
+  assert.ok(at(">Code</h2>") > 0 && at(">Film &amp; Photo</h2>") > at(">Code</h2>"));
+  assert.ok(at("The studio") > at(">Code</h2>") && at("The app") < at(">Film &amp; Photo</h2>"));
+  assert.ok(at("The walk") > at(">Film &amp; Photo</h2>"));
+  assert.equal(out.match(/href="\/works\/[a-z]+"/g)?.length, 3, "each of them once");
+  assert.doesNotMatch(out, /opacity:\s*0/, "none of them waiting for a script to fade in");
+});
+
+test("the fields can always be picked, with how many works each has", () => {
+  const picks = [...out.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([\s\S]*?)<\/button>/g)].map((match) => [match[1], match[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()]);
+  assert.deepEqual(picks, [["true", "All 3"], ["false", "Code 2"], ["false", "Film &amp; Photo 1"]], "and none for a field with nothing in it");
+  assert.doesNotMatch(out, /type="search"/, "searching three works is more work than reading them");
+});
+
+test("a picked field has an address a person can read, and the old ones still work", () => {
+  assert.equal(fieldAddress("digital-lab"), "/works?stream=code");
+  assert.equal(fieldAddress("visual-stories"), "/works?stream=film");
+  assert.equal(fieldAddress("visual-design"), "/works?stream=design");
+  assert.equal(fieldAddress(undefined), "/works");
+  for (const stream of ["digital-lab", "visual-stories", "visual-design"] as const) {
+    assert.equal(fieldFrom(new URL(fieldAddress(stream), "https://x.test").searchParams.get("stream")), stream, "there and back");
+    assert.equal(fieldFrom(stream), stream);
+  }
+  assert.equal(fieldFrom("cooking"), undefined);
+  assert.equal(fieldFrom(null), undefined);
+});
+
+test("the tools of a field are read off its works, most used first, each named once", () => {
+  assert.deepEqual(toolsIn(list.filter((item) => item.stream === "digital-lab")), ["Next.js", "Supabase", "PHP"]);
+  assert.deepEqual(toolsIn([work("x", "visual-design")]), []);
+  const many = (first: string) => ({ meta: { tools: [first, ...Array.from({ length: 20 }, (_, i) => `${first} part ${String.fromCharCode(65 + i)}`)] } });
+  const line = toolsIn([work("a", "digital-lab", many("Laravel")), work("b", "digital-lab", many("React"))]);
+  assert.equal(line.length, 10, "a line, not a list");
+  assert.deepEqual(line.slice(0, 2), ["Laravel", "React"], "and what a work names first is not lost behind what another names last");
+});
+
+test("a work's picture is small enough to see its neighbours", () => {
+  const card = readFileSync(new URL("../components/project-card.tsx", import.meta.url), "utf8");
+  assert.match(card, /grid-cols-\[7rem_minmax\(0,1fr\)\]/, "on a phone it stands beside the words");
+  assert.match(card, /sm:aspect-video/);
+  assert.match(card, /sizes="\(max-width: 639px\) 112px, \(max-width: 1279px\) 46vw, 400px"/, "and no more is fetched than is shown");
+});

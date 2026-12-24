@@ -8,12 +8,13 @@ import { cleanPageData, PAGE_SCHEMAS, readField } from "../components/admin/page
 import { HomeIndex } from "../components/story/home-index";
 import { HomeStory } from "../components/story/home-story";
 import { localTimeLine } from "../components/story/local-time";
-import { formatStoryPhotos, parseInk, parseStoryPhotos, storyPages, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
+import { formatStoryPhotos, parseInk, parseStoryPhotos, storyPages, storyPrints, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 import { PROFILE_VERSION } from "../lib/profile-version";
 import { publicReaders, READERS_SHOWN_FROM } from "../lib/readers";
 import { sayOnce } from "../lib/say-once";
 import type { JournalPost } from "../lib/types";
+import { fieldNamed } from "../lib/works-fields";
 import { curatedOrder } from "../lib/works-order";
 
 /**
@@ -45,9 +46,43 @@ test("the first screen says who he is, what he does, and where the work is", () 
   assert.equal(out.match(/<h1\b/g)?.length, 1);
   assert.match(out, /<h1[^>]*>Hello, I’m<br\/>.*?Hilman/);
   assert.ok(home.headline.split(/\s+/).length <= 12, "in about ten words");
-  assert.ok(out.indexOf(home.headline) < out.indexOf('href="/works"'), "then the way to the work…");
+  const words = out.replace(/<[^>]+>/g, "");
+  assert.ok(words.includes(home.headline.replaceAll("*", "")), "said in one plain sentence");
+  assert.ok(words.includes(home.intro), "with where he studies and who he works with");
+  assert.ok(out.indexOf('class="story-lead') < out.indexOf('href="/works"'), "then the way to the work…");
   assert.ok(out.indexOf('href="/works"') < out.indexOf('data-look='), "…before anything has to be scrolled");
   assert.match(out, /<img alt="Hilman" fetchPriority="high" loading="eager"/, "his photo is asked for first: it is the page's largest picture");
+});
+
+test("what he does leads to it: each thing in the sentence is a way into that work", () => {
+  const lead = out.match(/<p class="story-lead[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "";
+  assert.deepEqual([...lead.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((link) => [link[2], link[1]]), [
+    ["design interfaces", "/works?stream=design"],
+    ["build them", "/works?stream=code"],
+    ["edit videos", "/works?stream=film"],
+  ]);
+  assert.equal(fieldNamed("take photos"), "visual-stories");
+  assert.equal(fieldNamed("write code"), "digital-lab");
+  assert.equal(fieldNamed("cook"), undefined, "a word that is no field of his is only underlined");
+  const own = renderToStaticMarkup(h(HomeStory, { headline: "I *cook* and *draw posters*.", pages: [] }));
+  assert.doesNotMatch(own, /stream=code/);
+});
+
+test("his work lies around him: one print for each of the first sheets", () => {
+  const prints = storyPrints(pages);
+  assert.deepEqual(prints.map((print) => [print.label, print.href]), [["Design", "#design"], ["Build", "#build"], ["Film", "#film"]]);
+  for (const print of prints) {
+    assert.ok(!/\.mp4/.test(print.src), "a still, so nothing plays on the first screen");
+    assert.ok(out.includes(`<a href="${print.href}" class="story-pinned"`), `${print.label} is on the first screen`);
+  }
+  assert.ok(out.indexOf("story-pinned") < out.indexOf("data-look="));
+  assert.deepEqual(storyPrints(storyPages([{ look: "note", title: "Words", text: "x" }, { look: "fan", title: "No picture" }], note)), [], "and none where there is nothing to show");
+});
+
+test("the yellow page does not say the first screen again", () => {
+  const plain = (text: string) => text.toLowerCase().replace(/[^a-z ]/g, "").split(" ").filter((word) => word.length > 4);
+  const first = new Set(plain(home.headline));
+  assert.deepEqual(plain(home.statement).filter((word) => first.has(word)), []);
 });
 
 test("every sheet is in the HTML, finished, with one link further in", () => {
@@ -68,7 +103,11 @@ test("the starting pictures are files this site ships, each described", () => {
       assert.ok(existsSync(new URL(`../public${photo.src}`, import.meta.url)), `public${photo.src}`);
     }
   }
-  for (const img of out.match(/<img [^>]*>/g) ?? []) assert.match(img, /alt="[^"]+"/);
+  for (const img of out.match(/<img [^>]*>/g) ?? []) {
+    // The prints around his portrait stand beside their own word, in one link.
+    if (img.includes("story-pinned-photo")) assert.match(img, /alt=""/);
+    else assert.match(img, /alt="[^"]+"/);
+  }
   assert.match(out, /<source media="\(max-width: 1023px\)" srcSet="\/works\/farewell-season-16\/room-tall-poster\.webp"\/>/, "the upright cut on a phone");
   assert.ok(!out.includes("<video"), "no clip is fetched before it is near");
 });
@@ -150,6 +189,12 @@ test("the Home form saves exactly what it shows", () => {
   assert.equal(saved.field, "an old field, kept", "what this form no longer shows is not thrown away");
 });
 
+test("the first screen's old sentences give way when they were only ever defaults", () => {
+  const stored = { headline: "I design interfaces, build them, and edit videos.", intro: "Informatics student at ITS in Surabaya.", statement: "My days move between *design*, *code* and *video*." };
+  const shown = resolveProfileData("home", stored);
+  for (const key of Object.keys(stored)) assert.equal(shown[key], home[key], key);
+});
+
 test("a default that was stored by accident gives way; one that was chosen does not", () => {
   const old = "A curious mind.\nA little bit of everything.";
   assert.equal(resolveProfileData("home", { headline: old }).headline, home.headline, "saved by an earlier form, never typed");
@@ -214,6 +259,11 @@ test("the page scrolls itself: nobody listens to the wheel, snaps, or runs a fra
 });
 
 /* ── the end of the page ──────────────────────────────────── */
+
+test("going back with the keyboard to the first screen brings it back", () => {
+  const guard = read("components/story/story-guard.tsx");
+  assert.match(guard, /if \(own < 0\) \{\s*(?:\/\/[^\n]*\n\s*)*if \(window\.scrollY > 8\) window\.scrollTo\(\{ top: 0 \}\);\s*return;/, "the yellow lies over its links long before a sheet does");
+});
 
 test("nothing unseen lies over something that can be pressed", () => {
   // The sentence waits, invisible, on top of the greeting and its two buttons.

@@ -79,15 +79,26 @@
 }
 .story-lead {
   margin-top: 1.25rem;
-  max-width: 20rem;
-  font-size: 1.25rem;
+  max-width: 21rem;
+  font-size: 1.375rem;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.4;
   text-wrap: pretty;
 }
+/* Each thing he does, underlined with the highlighter: it opens that work. */
+.story-field {
+  text-decoration: underline;
+  text-decoration-color: var(--hl);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.24em;
+  text-decoration-skip-ink: none;
+  white-space: nowrap;
+}
 .story-intro {
-  margin-top: 0.4rem;
-  max-width: 28rem;
+  margin-top: 0.6rem;
+  max-width: 26rem;
+  color: var(--soft);
+  line-height: 1.5;
 }
 .story-actions {
   display: flex;
@@ -105,6 +116,7 @@
 }
 .story-figure {
   position: relative;
+  container-type: size;
   height: min(78vw, 26rem);
   margin: 1.25rem var(--story-pad) 0;
 }
@@ -131,6 +143,67 @@
   inset: 14% 0 0;
   height: 86%;
   object-fit: cover;
+}
+/* Prints around him, half behind his back: what he makes, before a word of it
+   has been read. Each leads down to its own sheet. */
+.story-desk {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.story-spot {
+  --away: -70%;
+  position: absolute;
+  /* By the height there is as well: two of them share the right side. */
+  width: min(33%, 9rem, 40cqh);
+}
+.story-spot[data-spot="0"] {
+  --away: 70%;
+  top: 34%;
+  left: 0;
+  rotate: -7deg;
+}
+.story-spot[data-spot="1"] {
+  top: 6%;
+  right: 0;
+  rotate: 5deg;
+}
+.story-spot[data-spot="2"] {
+  right: 1%;
+  bottom: 6%;
+  rotate: -4deg;
+}
+.story-pinned {
+  display: block;
+  padding: 0.3rem 0.3rem 0.1rem;
+  border-radius: 2px;
+  background: #fffdf7;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.55);
+  color: var(--story-ink);
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+/* The word stands on the side he is not in front of. */
+.story-pinned span {
+  display: block;
+  padding-inline: 0.35rem;
+  text-align: right;
+}
+.story-spot[data-spot="0"] .story-pinned span {
+  text-align: left;
+}
+.story-pinned:focus-visible {
+  outline-color: var(--story-ink);
+}
+.story-pinned-photo {
+  aspect-ratio: 4 / 3;
+  height: auto;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
 }
 .story-signature {
   position: absolute;
@@ -177,7 +250,7 @@
 }
 @media (min-width: 1024px) {
   .story-stage {
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: end;
   }
   .story-hello {
@@ -185,27 +258,51 @@
     padding: 3rem 0 3rem var(--story-pad);
   }
   .story-hello h1 {
-    font-size: clamp(4.4rem, 7.2vw, 7rem);
+    font-size: clamp(4rem, min(7vw, 13.5svh), 7rem);
   }
   .story-lead {
-    margin-top: 1.75rem;
-    max-width: 26rem;
-    font-size: 1.563rem;
+    margin-top: clamp(1.25rem, 3.4svh, 2rem);
+    max-width: 27rem;
+    font-size: 1.75rem;
+    line-height: 1.35;
   }
   .story-intro {
-    margin-top: 0.6rem;
-    font-size: 1.125rem;
+    margin-top: 0.8rem;
+    max-width: 27rem;
+    font-size: 1.1875rem;
   }
   .story-actions {
-    margin-top: 2rem;
+    margin-top: clamp(1.25rem, 3.6svh, 2rem);
   }
   .story-cue {
-    margin-top: 1.25rem;
+    margin-top: clamp(0.25rem, 1.4svh, 1.25rem);
     font-size: 1.5rem;
   }
+  /* As tall as his photo is at this width, and no taller than the window. */
   .story-figure {
-    height: min(46vw, 40rem);
-    margin: 3rem var(--story-pad) 0 2rem;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    max-height: min(46vw, 40rem);
+    margin: 3rem var(--story-pad) 0 3.5rem;
+  }
+  .story-spot {
+    width: min(36%, 14rem, 38cqh);
+  }
+  .story-spot[data-spot="0"] {
+    top: 40%;
+    left: -7%;
+  }
+  .story-spot[data-spot="1"] {
+    top: 4%;
+    right: -6%;
+  }
+  .story-spot[data-spot="2"] {
+    right: -8%;
+    bottom: 6%;
+  }
+  .story-pinned {
+    padding: 0.5rem 0.5rem 0.2rem;
+    font-size: 1.5rem;
   }
   .story-statement {
     grid-column: 1 / -1;
@@ -213,7 +310,7 @@
   }
   .story-sentence {
     max-width: 12ch;
-    font-size: clamp(3.8rem, 6.2vw, 6rem);
+    font-size: clamp(3.4rem, min(6.2vw, 11.5svh), 6rem);
   }
   .story-aside {
     margin-top: 2rem;
@@ -701,6 +798,11 @@
       animation-timeline: --story-open;
       animation-range: contain 0% contain 26%;
     }
+    .story[data-story="stacked"] .story-spot {
+      animation: story-put-away linear both;
+      animation-timeline: --story-open;
+      animation-range: contain 1% contain 13%;
+    }
     .story[data-story="stacked"] .story-statement {
       animation: story-arrive linear both;
       animation-timeline: --story-open;
@@ -737,6 +839,18 @@
     @keyframes story-grow {
       to {
         scale: 1.25 4;
+      }
+    }
+    /* Behind his back, all three, before the sentence comes. */
+    @keyframes story-put-away {
+      60% {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+        rotate: 0deg;
+        scale: 0.7;
+        translate: var(--away) 12%;
       }
     }
     @keyframes story-arrive {
@@ -786,7 +900,9 @@
   @media screen and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 1024px) {
     .story[data-story="stacked"] .story-stage {
       grid-template-rows: minmax(0, 1fr);
-      align-items: stretch;
+    }
+    .story[data-story="stacked"] .story-figure {
+      max-height: calc(100% - 2.5rem);
     }
     .story[data-story="stacked"] .story-hello {
       align-self: center;
@@ -811,6 +927,13 @@
 
 /* ── a pointer ─────────────────────────────────────────────────────── */
 @media (hover: hover) and (pointer: fine) {
+  .story-field:any-link:hover {
+    color: var(--pen);
+  }
+  .story-pinned:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   .story-link:hover {
     text-decoration-thickness: 3px;
   }

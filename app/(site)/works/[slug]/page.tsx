@@ -13,6 +13,7 @@ import { mediaSrc } from "@/lib/cloudinary";
 import { sayOnce } from "@/lib/say-once";
 import { DEFAULT_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 import { STREAMS } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -72,6 +73,8 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
   const meta = project.meta ?? {};
   const chapters = (project.blocks ?? []).filter((block) => block.type === "heading" && block.data?.text).sort((a, b) => a.position - b.position);
 
+  const chaptered = chapters.length > 1;
+
   const allRes = await load(() => getProjects());
   const all = allRes.ok ? allRes.value : [];
   const idx = all.findIndex((p) => p.slug === project.slug);
@@ -94,54 +97,58 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
   return (
     <article className="pb-20">
       <div className="mx-auto max-w-wide px-5 sm:px-8 lg:px-12">
-        {/* What it is, before what it looks like. The photograph that travels
-            from the card lands under this, so it is named (workHeaderStyle). */}
-        <header className="relative z-10 pt-10 sm:pt-16" style={workHeaderStyle}>
-          {/* The title is there from the first paint; what surrounds it
-              arrives. The title itself never moves: it is the page's largest
-              text, and often what the first paint is measured by. */}
-          <EditorialReveal className="flex flex-wrap items-center gap-3">
-            <EntryMeta
-              items={[STREAMS[project.stream].name, project.year ? String(project.year) : null]}
-              trailing={<ReaderCount kind="project" id={project.id} initial={project.reads} separator />}
-            />
-          </EditorialReveal>
-          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.4rem,8.5vw,4.77rem)] font-bold leading-[1.05] tracking-tight text-balance">
-            {project.title}
-          </h1>
-          <EditorialReveal stagger={60}>
-            {lead && <p className="mt-5 max-w-3xl text-xl leading-snug text-pretty sm:text-2xl">{lead}</p>}
-            {more && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-soft">{more}</p>}
-            {links.length > 0 && (
-              <div className="mt-7 flex flex-wrap gap-3">
-                {links.map((l) => (
-                  <Button key={l.url} arrow href={l.url} variant="ghost">
-                    {l.label}
-                  </Button>
-                ))}
-              </div>
-            )}
-          </EditorialReveal>
-        </header>
+        {/* What it is and what it looks like, in one look: side by side from a
+            laptop up, one under the other on a phone. The photograph that
+            travels from the card may land behind the words, so they are named
+            (workHeaderStyle). */}
+        <div className={cn("pt-9 sm:pt-12", project.cover_public_id && "grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-center xl:gap-x-16")}>
+          <header className="relative z-10" style={workHeaderStyle}>
+            {/* The title is there from the first paint; what surrounds it
+                arrives. The title itself never moves: it is the page's largest
+                text, and often what the first paint is measured by. */}
+            <EditorialReveal className="flex flex-wrap items-center gap-3">
+              <EntryMeta
+                items={[STREAMS[project.stream].name, project.year ? String(project.year) : null]}
+                trailing={<ReaderCount kind="project" id={project.id} initial={project.reads} separator />}
+              />
+            </EditorialReveal>
+            <h1 className={cn("mt-4 max-w-4xl font-display text-[clamp(2.4rem,8.5vw,4.77rem)] font-bold leading-[1.05] tracking-tight text-balance", project.cover_public_id && "lg:text-[clamp(2.4rem,min(3.9vw,8.4svh),3.9rem)]")}>
+              {project.title}
+            </h1>
+            <EditorialReveal stagger={60}>
+              {lead && <p className="mt-4 max-w-3xl text-xl leading-snug text-pretty">{lead}</p>}
+              {more && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-soft">{more}</p>}
+              {links.length > 0 && (
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {links.map((l) => (
+                    <Button key={l.url} arrow href={l.url} variant="ghost">
+                      {l.label}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </EditorialReveal>
+          </header>
 
-        {/* The whole cover, mounted on the notebook's cream paper, not a strip
-            cut out of its middle. Any shape fits: a wide screen, a poster, a
-            phone. The paper keeps its own shape, so nothing below moves when
-            the picture arrives. */}
-        {project.cover_public_id && (
-          <div className="mt-10 aspect-[4/3] rounded-md bg-n-200 p-3 dark:bg-cream sm:mt-14 sm:aspect-[16/10] sm:p-8 lg:p-12">
-            <div className="relative h-full w-full">
-              {/* Where the card's photograph lands when the card is opened. */}
-              <WorkTransition name={workPhotoName(project.id)}>
-                <Pic src={project.cover_public_id} alt={`${project.title}, the whole picture`} fill priority sizes="(max-width: 1344px) 92vw, 1152px" className="!object-contain" />
-              </WorkTransition>
+          {/* The whole cover, mounted on the notebook's cream paper, not a strip
+              cut out of its middle. Any shape fits: a wide screen, a poster, a
+              phone. The paper keeps its own shape, so nothing below moves when
+              the picture arrives. */}
+          {project.cover_public_id && (
+            <div className="aspect-[4/3] rounded-md bg-n-200 p-3 dark:bg-cream sm:aspect-[16/10] sm:p-5">
+              <div className="relative h-full w-full">
+                {/* Where the card's photograph lands when the card is opened. */}
+                <WorkTransition name={workPhotoName(project.id)}>
+                  <Pic src={project.cover_public_id} alt={`${project.title}, the whole picture`} fill priority sizes="(max-width: 1023px) 92vw, 700px" className="!object-contain" />
+                </WorkTransition>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {(facts.length > 0 || Boolean(project.tags?.length)) && (
-          <div className="mt-8 sm:mt-10">
-            <dl className="grid gap-x-16 gap-y-6 sm:grid-cols-3">
+          <div className="mt-8 border-t border-line pt-6">
+            <dl className="grid gap-x-12 gap-y-5 sm:grid-cols-3">
               {facts.map((fact) => (
                 <div key={fact.label}>
                   <dt className="text-sm text-soft">{fact.label}</dt>
@@ -161,11 +168,28 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
           </div>
         )}
 
-        {chapters.length > 1 && <nav aria-label="In this project" className="mx-auto mt-8 max-w-3xl rounded-md border border-line px-5 py-4"><p className="mb-3 font-mono text-xs uppercase tracking-wider text-soft">Inside this project</p><ul className="flex flex-wrap gap-x-6 gap-y-2">{chapters.map((chapter) => <li key={chapter.id}><a href={`#block-${chapter.id}`} className="inline-flex min-h-11 items-center text-sm text-pen underline-offset-4 hover:underline">{chapter.data.text}<span aria-hidden className="ml-2">↓</span></a></li>)}</ul></nav>}
+        <div className={cn("mt-10 sm:mt-14", chaptered && "xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-x-14")}>
+          {/* Where you are and what else there is. Beside the text where the
+              window is wide enough for both, above it where it is not. */}
+          {chaptered && (
+            <nav aria-label="In this project" className="work-chapters mx-auto mb-10 w-full max-w-prose xl:sticky xl:top-24 xl:mx-0 xl:mb-0 xl:max-w-none xl:self-start">
+              <p className="text-sm font-semibold">In this project</p>
+              <ol className="mt-2 columns-1 gap-x-8 sm:columns-2 xl:columns-1">
+                {chapters.map((chapter) => (
+                  <li key={chapter.id} className="break-inside-avoid border-t border-line">
+                    <a href={`#block-${chapter.id}`} className="flex min-h-11 items-center py-2 pl-3 leading-snug transition-colors xl:min-h-0 xl:py-2.5">
+                      {chapter.data.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
 
-        {/* body — block engine */}
-        <div className="mt-14 w-full">
-          <BlockRenderer blocks={project.blocks ?? []} />
+          {/* body — block engine */}
+          <div className="work-body min-w-0" data-chapters={chaptered || undefined}>
+            <BlockRenderer blocks={project.blocks ?? []} />
+          </div>
         </div>
 
         <footer className="mx-auto mt-20 max-w-3xl border-t-2 border-line-strong pt-8">

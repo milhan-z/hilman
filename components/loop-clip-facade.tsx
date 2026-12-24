@@ -130,7 +130,7 @@ export function LoopClipFacade({
     return (
       <figure className="!max-w-none">
         <BrowserFrame>{screen("aspect-video")}</BrowserFrame>
-        {caption && <figcaption className="mt-2 font-hand text-lg text-faint">{caption}</figcaption>}
+        {caption && <figcaption className="mt-2.5 font-hand text-xl leading-snug text-soft">{caption}</figcaption>}
       </figure>
     );
   }
@@ -141,7 +141,7 @@ export function LoopClipFacade({
         {/* Portrait, because a screen recording from a phone is portrait. */}
         <PhoneFrame>{screen("aspect-[9/16]")}</PhoneFrame>
         {caption && (
-          <figcaption className="mt-2 text-center font-hand text-lg text-faint">{caption}</figcaption>
+          <figcaption className="mt-2.5 text-center font-hand text-xl leading-snug text-soft">{caption}</figcaption>
         )}
       </figure>
     );
@@ -163,7 +163,7 @@ export function LoopClipFacade({
         >
           {screen("aspect-video")}
         </div>
-        {caption && <figcaption className="mt-2 font-hand text-lg text-faint">{caption}</figcaption>}
+        {caption && <figcaption className="mt-2.5 font-hand text-xl leading-snug text-soft">{caption}</figcaption>}
       </figure>
     );
   }
@@ -173,7 +173,7 @@ export function LoopClipFacade({
       <div className="overflow-hidden rounded-md border border-line">
         {screen("aspect-video")}
       </div>
-      {caption && <figcaption className="mt-2 font-hand text-lg text-faint">{caption}</figcaption>}
+      {caption && <figcaption className="mt-2.5 font-hand text-xl leading-snug text-soft">{caption}</figcaption>}
     </figure>
   );
 }

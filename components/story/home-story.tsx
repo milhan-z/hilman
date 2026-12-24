@@ -1,10 +1,12 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
 import { Pic } from "@/components/cld-image";
 import { Button } from "@/components/ui";
 import { mediaSrc } from "@/lib/cloudinary";
 import { resolveLoopClipSrc } from "@/lib/loop-clip";
-import { isClip, parseInk, type StoryPage, type StoryPhoto } from "@/lib/home-story";
+import { isClip, parseInk, storyPrints, type StoryPage, type StoryPhoto } from "@/lib/home-story";
+import { fieldAddress, fieldNamed } from "@/lib/works-fields";
 import { StoryFilm, type StoryClip } from "./story-film";
 import { StoryGuard } from "./story-guard";
 
@@ -21,7 +23,9 @@ export interface StoryPortrait {
  * Home, as one scroll.
  *
  * The first screen answers the only three questions a stranger has: who this
- * is, what he does, and where the work is. Scrolling then turns the yellow
+ * is, what he does, and where the work is. Each thing in that sentence leads
+ * to the works of its kind, and a picture of three of them lies around his
+ * portrait. Scrolling then turns the yellow
  * behind his photo into a page with one sentence on it, and lays the sheets
  * from Studio on top, one at a time. Every sheet says one thing about Hilman
  * and has one way further in.
@@ -46,6 +50,7 @@ export function HomeStory({
   pages: StoryPage[];
 }) {
   const lines = pages.map((_, index) => `--story-${index}`);
+  const prints = storyPrints(pages).filter((print) => mediaSrc(print.src));
   let inked = 0;
 
   return (
@@ -65,8 +70,8 @@ export function HomeStory({
                 </span>
               </span>
             </h1>
-            {headline && <p className="story-lead whitespace-pre-line">{headline}</p>}
-            {intro && <p className="story-intro whitespace-pre-line text-soft">{intro}</p>}
+            {headline && <p className="story-lead whitespace-pre-line"><Lead text={headline} /></p>}
+            {intro && <p className="story-intro whitespace-pre-line">{intro}</p>}
             <div className="story-actions">
               <Button arrow href="/works">See my work</Button>
               <Button href="/connect" variant="ghost">Say hello</Button>
@@ -83,6 +88,18 @@ export function HomeStory({
 
           <div className="story-figure" data-photo={portrait ? (portrait.cutout ? "cutout" : "framed") : "none"}>
             <span aria-hidden className="story-yellow" />
+            {prints.length > 0 && (
+              <ul className="story-desk" aria-label="Some of what I make">
+                {prints.map((print, index) => (
+                  <li key={print.href} className="story-spot" data-spot={index}>
+                    <a href={print.href} className="story-pinned">
+                      <Pic src={print.src} alt="" width={480} height={300} sizes="(max-width: 1023px) 32vw, 240px" loading="eager" className="story-pinned-photo" />
+                      <span className="font-hand">{print.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
             {portrait ? (
               <Pic
                 src={portrait.src}
@@ -133,6 +150,20 @@ export function HomeStory({
       )}
     </div>
   );
+}
+
+/** The sentence on the first screen, with a way into each kind of work it names. */
+function Lead({ text }: { text: string }) {
+  return parseInk(text).map((part, index) => {
+    if (!part.ink) return <span key={index}>{part.text}</span>;
+    const field = fieldNamed(part.text);
+    return (
+      <span key={index}>
+        {field ? <Link href={fieldAddress(field)} className="story-field">{part.text}</Link> : <span className="story-field">{part.text}</span>}
+        {part.tail}
+      </span>
+    );
+  });
 }
 
 function StorySheet({ page, index, line }: { page: StoryPage; index: number; line: string }) {
