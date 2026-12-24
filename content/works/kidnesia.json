@@ -1,0 +1,111 @@
+{
+  "slug": "kidnesia",
+  "stream": "visual-design",
+  "year": 2024,
+  "subtitle": "A brand for children’s clothes, with a letter i that looks back at you",
+  "excerpt": "First place in graphic design at the Nufian Creative League 2024. In three rounds our team of three took a made-up clothing brand from a name to a shop front.",
+  "cover": "/works/kidnesia/cover.webp",
+  "thumbnail": "/works/kidnesia/cover.webp",
+  "sort_order": 0.7,
+  "meta": {
+    "role": "Designer in a team of three",
+    "tools": ["Illustrator", "Photoshop", "After Effects", "Figma"],
+    "client": "Nufian Creative League by Astro STT NF, Depok, October to December 2024"
+  },
+  "document": {
+    "version": 1,
+    "kind": "project",
+    "title": "KidNesia",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "data": { "text": "At the end of 2024 I joined the Nufian Creative League, a design competition by Astro at STT Nurul Fikri in Depok. We were three people, called ourselves AHA Team, and had three rounds to build a brand for a small business." }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "Ours sells children’s clothes. The name puts *kid* and *Indonesia* together, and the tagline is *Wear Fun, Feel Safe*. There is no real shop behind it, only the brief." }
+      },
+      {
+        "type": "loop-clip",
+        "data": { "src": "/works/kidnesia/logo.mp4", "caption": "the logo, waking up", "fit": "cover", "span": "wide" }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "Two letters with a face" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "The dot of the i has two eyes, because children want to look at everything. The e in the second word is smiling. That one is for the parents, who want to see their child happy in what it wears." }
+      },
+      {
+        "type": "image",
+        "data": {
+          "src": "/works/kidnesia/letters.webp",
+          "alt": "Two details of the logo, very large: the yellow dot of the i with two round eyes, on blue, and the red e with a smile cut into it, on yellow",
+          "caption": "the i and the e, up close",
+          "width": 1600,
+          "height": 720,
+          "layout": "full",
+          "span": "wide"
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The letters are thick and round so the logo feels friendly, and so it can still be read when it is printed very small." }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "Four colours and a handful of shapes" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "Blue, yellow, turquoise and red carry the brand, and the logo has to work in white on all of them." }
+      },
+      {
+        "type": "image",
+        "data": {
+          "src": "/works/kidnesia/colours.webp",
+          "alt": "The white KidNesia logo on four fields: blue, yellow, turquoise and red",
+          "caption": "",
+          "width": 1600,
+          "height": 1000,
+          "layout": "full"
+        }
+      },
+      {
+        "type": "paragraph",
+        "data": { "text": "The eyes also travel without the logo. Together with half circles, stars, suns and triangles they make a pattern for bags and shop windows." }
+      },
+      {
+        "type": "image",
+        "data": {
+          "src": "/works/kidnesia/pattern.webp",
+          "alt": "Rows of small shapes on white: red half circles, blue arches, yellow stars and suns, turquoise triangles, and the yellow dot with eyes in between",
+          "caption": "can you find the eyes?",
+          "width": 1600,
+          "height": 504,
+          "layout": "full",
+          "span": "wide"
+        }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "Round two: things you can hold" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "The second round was about everything around the clothes: price tags, packaging, ID cards, a uniform for the staff. These are all mockups. They showed us that the dot with the eyes works on its own, so on the polo shirt it stands there without the name." }
+      },
+      {
+        "type": "gallery",
+        "data": {
+          "layout": "grid",
+          "items": [
+            { "src": "/works/kidnesia/sign.webp", "alt": "A white KidNesia sign above a shop window with stickers of stars, suns and triangles", "caption": "the shop front" },
+            { "src": "/works/kidnesia/tote.webp", "alt": "A yellow tote bag with blue handles and the dot with two eyes in white", "caption": "a tote bag" },
+            { "src": "/works/kidnesia/polo.webp", "alt": "A blue polo shirt with red sleeves and collar, and the dot with two eyes on the chest", "caption": "the staff uniform" },
+            { "src": "/works/kidnesia/bag.webp", "alt": "A white paper bag with the logo and the pattern along the lower half", "caption": "a paper bag" },
+            { "src": "/works/kidnesia/collar.webp", "alt": "A KidNesia label sewn into the collar of a white T-shirt on a hanger", "caption": "the label in the collar" },
+            { "src": "/works/kidnesia/tape.webp", "alt": "A roll of turquoise packing tape with the logo printed along it", "caption": "packing tape" }
+          ]
+        }
+      },
+      { "type": "heading", "data": { "level": 2, "text": "Round three, and the result" } },
+      {
+        "type": "paragraph",
+        "data": { "text": "The last round was about selling: a collection, posts, a flyer and a website prototype in Figma. On 22 December 2024 we came first in the graphic design category." }
+      }
+    ]
+  }
+}

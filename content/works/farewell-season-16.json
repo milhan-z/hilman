@@ -36,11 +36,7 @@
       },
       {
         "type": "paragraph",
-        "data": { "text": "Other things I was making changed that. In early November I put a small 3D mascot into a one-shot video of our office, filmed while walking backwards out of the front door. At the end of the month I scanned a desk fan with my phone and turned it into a 3D model. On 3 December I scanned the whole office." }
-      },
-      {
-        "type": "loop-clip",
-        "data": { "src": "/works/farewell-season-16/mascot.mp4", "caption": "November: the mascot, on the same walk out of the door", "fit": "cover", "span": "wide" }
+        "data": { "text": "A month later I was playing with 3D scans on my phone: a desk fan at first, then, on 3 December, the whole office. A few days after that I was watching [a tutorial by zaqstoner](https://www.youtube.com/watch?v=Gkck4z02xvo) about animating point clouds, and the recap turned into a walk." }
       },
       {
         "type": "paragraph",
