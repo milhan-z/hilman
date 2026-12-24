@@ -56,8 +56,8 @@ Unverified seeded portraits, timeline claims, and social URLs are not shown.
    For each, describe why it existed, your exact role, a meaningful decision, the
    process, and the result. Use only outcomes you can substantiate. Replace every
    writing prompt before publishing.
-   Pinned projects come first in Home's contents page, in the order they have
-   in Projects, followed by the others up to five. The cover and the excerpt
+   Pinned projects come first, on Works and in Home's contents page (which
+   lists five, or every pinned one); within that, a lower sort order comes first. The cover and the excerpt
    should explain the work; the Role field provides “My part”. Blank details stay
    blank rather than inventing a client or result. **Details → Links** makes the
    buttons at the top of the project's page (live app, demo video, source code).

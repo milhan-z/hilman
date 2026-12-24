@@ -14,6 +14,7 @@ import { PROFILE_VERSION } from "../lib/profile-version";
 import { publicReaders, READERS_SHOWN_FROM } from "../lib/readers";
 import { sayOnce } from "../lib/say-once";
 import type { JournalPost } from "../lib/types";
+import { curatedOrder } from "../lib/works-order";
 
 /**
  * Home is one scroll: a hello, a yellow page, a few sheets of paper laid on
@@ -236,6 +237,12 @@ test("a project's page does not repeat a sentence it has just said", () => {
   assert.equal(sayOnce("A Laravel app for shared kos bills.", "Final project, built with Wildan Kevin"), "A Laravel app for shared kos bills.");
   assert.equal(sayOnce("Personal project", "My personal project"), "Personal project", "two words are a label, not a repeat");
   assert.equal(sayOnce(null, subtitle), "");
+});
+
+test("a pinned work really comes to the front", () => {
+  const list = [{ id: "a", featured: false, sort_order: 0 }, { id: "b", featured: true, sort_order: 3 }, { id: "c", featured: true, sort_order: 1 }, { id: "d", featured: false, sort_order: 2 }];
+  assert.deepEqual(list.sort(curatedOrder).map((work) => work.id), ["c", "b", "a", "d"]);
+  assert.match(read("lib/data.ts"), /isPublicProject\)\.sort\(curatedOrder\)/, "in every list, previous and next included");
 });
 
 test("a reader count is shown once it says something", () => {

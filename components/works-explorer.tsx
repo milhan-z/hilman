@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, LayoutGroup, LazyMotion, m, useReducedMotion } from "framer-motion";
+import { curatedOrder } from "@/lib/works-order";
 import { ProjectCard } from "./project-card";
 import { EntryMeta } from "./ui";
 import { STREAMS, type Project, type Stream, type TagRow } from "@/lib/types";
@@ -89,7 +90,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
       if (sort === "newest") return time(b) - time(a);
       if (sort === "oldest") return time(a) - time(b);
       if (sort === "az") return a.title.localeCompare(b.title);
-      return a.sort_order - b.sort_order;
+      return curatedOrder(a, b);
     });
     return list;
   }, [projects, stream, tag, query, sort]);

@@ -24,10 +24,9 @@ export default async function HomePage() {
   const socials = settingsRes.ok ? settingsRes.value.socials : [];
 
   const projects = projectsRes.ok ? projectsRes.value : [];
-  // The pins in Studio are the curation: every pinned work, in its order.
-  // With nothing pinned, the first few published ones.
-  const pinned = projects.filter((project) => project.featured);
-  const works = [...pinned, ...projects.filter((project) => !project.featured)].slice(0, Math.max(5, pinned.length));
+  // In the order chosen in Studio, pinned works first: every pinned one, and
+  // five in all when there are fewer.
+  const works = projects.slice(0, Math.max(5, projects.filter((project) => project.featured).length));
 
   const entries = journalRes.ok ? journalRes.value : [];
   const lead = entries.find((post) => post.featured) ?? entries[0];

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { mockJournal, mockPages, mockProjects, mockSettings, mockTags } from "./mock";
 import { isPublicJournalPost, isPublicProject, sanitizePublicSettings } from "./content-quality";
+import { curatedOrder } from "./works-order";
 import { resolveProfileData } from "./profile";
 import { createPublicClient } from "./supabase/public";
 import { supabaseConfigured } from "./supabase/config";
@@ -169,7 +170,7 @@ const getPublicProjects = cache(async (): Promise<Project[]> => {
     const rows = (unwrap("works", res) ?? []).map((row: any) => ({ ...row, tags: mapTags(row) }));
     projects = withReads("project", await withBlocks("project", rows), reads);
   }
-  return projects.filter(isPublicProject);
+  return projects.filter(isPublicProject).sort(curatedOrder);
 });
 
 export const getProjects = cache(async (filter?: { stream?: Stream; tag?: string }): Promise<Project[]> => {
@@ -178,11 +179,6 @@ export const getProjects = cache(async (filter?: { stream?: Stream; tag?: string
   if (filter?.tag) projects = projects.filter((p) => p.tags?.some((t) => t.slug === filter.tag));
   return projects.map(withoutBlocks);
 });
-
-export async function getFeaturedProjects(limit = 3): Promise<Project[]> {
-  const all = await getProjects();
-  return all.filter((p) => p.featured).slice(0, limit);
-}
 
 export const getProjectBySlug = cache(async (slug: string): Promise<Project | null> => {
   const projects = await getPublicProjects();
