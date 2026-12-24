@@ -81,7 +81,7 @@ export function PropertyDrawer({ open, block, onChange, onClose }: PropertyDrawe
   return (
     <>
       <div
-        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 z-40 bg-black/50 transition-opacity"
         onPointerDown={onClose}
       />
 
@@ -94,9 +94,7 @@ export function PropertyDrawer({ open, block, onChange, onClose }: PropertyDrawe
         className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-line bg-surface shadow-sticky transition-transform duration-base sm:max-w-lg"
       >
         <div className="flex items-center justify-between border-b border-line bg-raise px-5 py-4">
-          <span className="rounded bg-pen-soft px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-pen">
-            {label} Settings
-          </span>
+          <h2 className="font-display text-lg font-semibold">{label}</h2>
           <button
             type="button"
             onClick={onClose}

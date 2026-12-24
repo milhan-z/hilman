@@ -12,18 +12,13 @@ import { cn } from "@/lib/utils";
 import type { MediaRow } from "@/lib/types";
 
 /**
- * Getting a picture into a block, from a phone.
+ * Getting a picture into a block, or a file.
  *
- * The old route was a centred desktop modal that read the entire media table
- * on open, listed every asset as a clickable `<div>`, and identified each one
- * by its Cloudinary `public_id` — a storage detail that has no business being
- * in the sentence "add a photo".
- *
- * This is the same library, asked a smaller question. The camera and the photo
- * roll come first, because the picture usually does not exist yet. Underneath
- * them are the most recent things already in the library, which is nearly
- * always what "choose an existing one" means. The full library is one more tap
- * away and pages in rather than arriving all at once.
+ * What is new comes first, because the picture usually is not in the library
+ * yet: the camera and the photo roll on a phone, the files of the computer on
+ * a laptop. Underneath are the most recent things already in the library,
+ * which is nearly always what "choose an existing one" means. The rest of the
+ * library is one more tap away and pages in rather than arriving all at once.
  *
  * Nothing here waits for Cloudinary. A chosen file is written to this device
  * and handed back as a `pending:` reference immediately; the upload is the
@@ -41,6 +36,7 @@ export interface MediaPickerSheetProps {
   /** Gallery picking takes several at once and shows a running count. */
   multiple?: boolean;
   title?: string;
+  kind?: "image" | "file";
 }
 
 export function MediaPickerSheet({
@@ -48,6 +44,7 @@ export function MediaPickerSheet({
   onClose,
   onPick,
   multiple = false,
+  kind = "image",
   title = multiple ? "Add photos" : "Add a photo",
 }: MediaPickerSheetProps) {
   const [rows, setRows] = useState<MediaRow[]>([]);
@@ -79,10 +76,9 @@ export function MediaPickerSheet({
       let query = sb
         .from("media")
         .select("id, public_id, kind, alt, title, folder, created_at")
-        // This sheet adds photographs. A PDF rendered as a grey "File" tile is
-        // not something anyone is trying to put in an image block, and it used
-        // to take up a slot in the grid.
-        .eq("kind", "image")
+        // One kind at a time. A PDF as a grey tile among the photographs is not
+        // something anyone is trying to put in an image block.
+        .eq("kind", kind)
         .order("created_at", { ascending: false })
         .range(from, from + PAGE_SIZE - 1);
 
@@ -102,7 +98,7 @@ export function MediaPickerSheet({
       setExhausted(page.length < PAGE_SIZE);
       setRows((current) => (from === 0 ? page : [...current, ...page]));
     },
-    []
+    [kind]
   );
 
   useEffect(() => {
@@ -230,34 +226,39 @@ export function MediaPickerSheet({
         ) : undefined
       }
     >
-      <div className="space-y-4">
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => cameraInput.current?.click()}
-            className={cn(tile, "border-hl bg-hl-soft text-ink")}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-              <circle cx="12" cy="13" r="4" />
-            </svg>
-            {busy ? "Keeping…" : "Camera"}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => libraryInput.current?.click()}
-            className={cn(tile, "border-line-strong bg-raise text-soft")}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-            Photos
+      <div
+        className="space-y-5"
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          void keepFiles(event.dataTransfer.files);
+        }}
+      >
+        {/* A finger gets the camera and the photo roll; a mouse gets the files
+            of the computer it belongs to, and can drop them anywhere here. */}
+        <div className="flex gap-2 [@media(pointer:fine)]:hidden">
+          {kind === "image" && (
+            <button type="button" disabled={busy} onClick={() => cameraInput.current?.click()} className={cn(tile, "border-line-strong bg-raise text-ink")}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              Camera
+            </button>
+          )}
+          <button type="button" disabled={busy} onClick={() => libraryInput.current?.click()} className={cn(tile, "border-line-strong bg-raise text-ink")}>
+            {kind === "image" ? "Your photos" : "Choose a file"}
           </button>
         </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => libraryInput.current?.click()}
+          className="hidden min-h-24 w-full flex-col items-center justify-center rounded-md border border-dashed border-line-strong text-sm text-soft transition-colors hover:border-pen hover:text-ink disabled:opacity-50 [@media(pointer:fine)]:flex"
+        >
+          <span className="font-medium text-ink">Choose from this computer</span>
+          or drop {multiple ? "them" : "it"} here
+        </button>
 
         {/* `capture` is what makes iOS open the camera rather than the picker.
             It is only a hint — a desktop browser ignores it and shows files,
@@ -279,7 +280,7 @@ export function MediaPickerSheet({
         <input
           ref={libraryInput}
           type="file"
-          accept="image/*"
+          accept={kind === "image" ? "image/*" : undefined}
           multiple={multiple}
           tabIndex={-1}
           aria-hidden="true"
@@ -303,18 +304,14 @@ export function MediaPickerSheet({
         )}
 
         <div>
-          <div className="mb-2 flex items-baseline justify-between gap-3">
-            <h3 className="font-mono text-2xs uppercase tracking-widest text-faint">
-              Already in the library
-            </h3>
-          </div>
+          <h3 className="mb-2 text-sm font-medium text-ink">Or something from the library</h3>
 
           <input
             type="search"
-            aria-label="Search photos"
+            aria-label="Search the library"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search photos"
+            placeholder="Search the library"
             className="mb-3 min-h-12 w-full rounded-md border border-line bg-raise px-3.5 text-base text-ink outline-none transition-colors focus:border-pen"
           />
 
@@ -323,7 +320,7 @@ export function MediaPickerSheet({
               {search ? "Nothing matches that." : "Nothing in the library yet."}
             </p>
           ) : (
-            <ul className="grid grid-cols-3 gap-2">
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {rows.map((row) => {
                 const order = selected.findIndex((item) => item.id === row.id);
                 const isSelected = order !== -1;
@@ -358,8 +355,8 @@ export function MediaPickerSheet({
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <span className="flex h-full items-center justify-center text-xs text-faint">
-                          File
+                        <span className="flex h-full items-center justify-center break-all p-2 text-xs text-soft">
+                          {row.title || row.public_id.split("/").pop()}
                         </span>
                       )}
                       {isSelected && (

@@ -1,17 +1,18 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
-import { MediaSelectorModal } from "./media-selector-modal";
+import { createContext, useCallback, useContext, useState, ReactNode } from "react";
 import { MediaPickerSheet } from "./mobile/media-picker-sheet";
 
 /**
- * One way to ask for a picture, two ways of answering.
+ * One way to ask for a picture.
  *
- * Every field that wants media calls `openSelector` and gets back a reference
- * — either a `pending:` placeholder for something taken just now, or a stored
- * id for something already in the library. What it does *not* get is a say in
- * how the choosing happened, which is what lets a phone use a bottom sheet and
- * a laptop keep the wide grid without either component knowing about the other.
+ * Every field that wants media calls `openSelector` and gets back a reference:
+ * a `pending:` placeholder for something taken or chosen just now, or a stored
+ * id for something already in the library.
+ *
+ * A laptop used to answer with a window of its own, a grid of the library and
+ * nothing else. A photo that was not uploaded yet could not be chosen there at
+ * all. It is the phone's sheet at every width now, which takes files as well.
  */
 
 export interface MediaPick {
@@ -23,6 +24,7 @@ interface MediaSelectorOptions {
   /** Gallery blocks want several at once. */
   multiple?: boolean;
   title?: string;
+  kind?: "image" | "file";
 }
 
 interface MediaSelectorContextType {
@@ -45,28 +47,23 @@ export function useMediaSelector() {
   return context;
 }
 
+/** For a form that is also drawn where there is no library, such as a test. */
+export const useOptionalMediaSelector = () => useContext(MediaSelectorContext) ?? null;
+
 export function MediaSelectorProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [multiple, setMultiple] = useState(false);
   const [title, setTitle] = useState<string | undefined>(undefined);
   const [handler, setHandler] = useState<((picks: MediaPick[]) => void) | null>(null);
 
-  // Which presentation to use. Resolved after mount and kept in step with the
-  // window, so rotating a tablet does not strand the picker in the wrong shape.
-  const [wide, setWide] = useState<boolean | null>(null);
-  useEffect(() => {
-    const query = window.matchMedia("(min-width: 640px) and (pointer: fine)");
-    const sync = () => setWide(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
+  const [kind, setKind] = useState<"image" | "file">("image");
 
   const closeSelector = useCallback(() => {
     setIsOpen(false);
     setHandler(null);
     setMultiple(false);
     setTitle(undefined);
+    setKind("image");
   }, []);
 
   const openSelector = useCallback(
@@ -77,6 +74,7 @@ export function MediaSelectorProvider({ children }: { children: ReactNode }) {
       });
       setMultiple(Boolean(options?.multiple));
       setTitle(options?.title);
+      setKind(options?.kind ?? "image");
       setIsOpen(true);
     },
     []
@@ -87,6 +85,7 @@ export function MediaSelectorProvider({ children }: { children: ReactNode }) {
       setHandler(() => onSelect);
       setMultiple(true);
       setTitle(sheetTitle);
+      setKind("image");
       setIsOpen(true);
     },
     []
@@ -104,27 +103,7 @@ export function MediaSelectorProvider({ children }: { children: ReactNode }) {
     <MediaSelectorContext.Provider value={{ openSelector, openMultiSelector, closeSelector }}>
       {children}
 
-      {/* Until the query has been read, assume the phone: it is the smaller and
-          more constrained of the two, so it is the safer thing to render.
-
-          Choosing several at once always uses the sheet, at any width. The
-          desktop modal only ever returns one asset, and a gallery built one
-          round-trip at a time is the workflow this replaced. */}
-      {wide && !multiple ? (
-        <MediaSelectorModal
-          isOpen={isOpen}
-          onClose={closeSelector}
-          onSelect={(publicId, altText) => handlePick([{ ref: publicId, alt: altText }])}
-        />
-      ) : (
-        <MediaPickerSheet
-          open={isOpen}
-          onClose={closeSelector}
-          onPick={handlePick}
-          multiple={multiple}
-          {...(title ? { title } : {})}
-        />
-      )}
+      <MediaPickerSheet open={isOpen} onClose={closeSelector} onPick={handlePick} multiple={multiple} kind={kind} {...(title ? { title } : {})} />
     </MediaSelectorContext.Provider>
   );
 }

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { choice, choiceRow } from "@/components/admin/choices";
+import { ScreenHeading } from "@/components/admin/screen-heading";
 import { MessageCard, type InboxMessage } from "@/components/admin/message-card";
 import type { MessageStatus } from "@/app/admin/actions";
 
@@ -35,10 +37,7 @@ export default async function AdminMessagesPage(
 
   return (
     <div className="max-w-3xl">
-      <h1 className="font-display text-2xl font-bold">Messages</h1>
-      <p className="mt-1 text-sm text-soft">
-        Notes left through the Connect form. Archive what is done; an archived message can be deleted for good.
-      </p>
+      <ScreenHeading title="Messages" line="What people wrote on Connect. Archive what is done; from there it can be deleted for good." />
 
       {error && (
         <p role="alert" className="mt-5 rounded border border-red bg-red-soft p-4 text-sm text-red">
@@ -46,33 +45,27 @@ export default async function AdminMessagesPage(
         </p>
       )}
 
-      <nav aria-label="Filter messages" className="mt-6 flex flex-wrap gap-2">
+      <nav aria-label="Which messages to show" className={`${choiceRow} mt-3`}>
         {FILTERS.map((f) => (
           <Link
             key={f.key}
             href={f.key === "open" ? "/admin/messages" : `/admin/messages?view=${f.key}`}
             aria-current={f.key === active.key ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full px-3.5 text-sm transition-colors ${
-              f.key === active.key
-                ? "bg-ink text-paper"
-                : "border border-line text-soft hover:border-pen hover:text-pen"
-            }`}
+            className={choice(f.key === active.key)}
           >
             {f.label}
-            <span className="ml-1.5 tnum text-xs opacity-70">{counts[f.key] ?? 0}</span>
+            <span className="tnum ml-1.5 text-sm font-normal text-soft">{counts[f.key] ?? 0}</span>
           </Link>
         ))}
       </nav>
 
-      <ul className="mt-6 space-y-4">
+      <ul className="mt-3 divide-y divide-line border-y border-line">
         {messages.map((m) => (
           <MessageCard key={m.id} message={m} />
         ))}
         {messages.length === 0 && !error && (
-          <li className="rounded-lg border border-dashed border-line-strong p-10 text-center text-sm text-soft">
-            {withStatus.length === 0
-              ? "No messages yet — the inbox is patient."
-              : `Nothing in “${active.label}”.`}
+          <li className="py-10 text-center text-base text-soft">
+            {withStatus.length === 0 ? "No messages yet." : `Nothing in “${active.label}”.`}
           </li>
         )}
       </ul>

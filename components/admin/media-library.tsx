@@ -4,6 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Field, TextArea, TextInput, inputCls } from "./fields";
 import { MobileSheet } from "./mobile-sheet";
+import { ScreenHeading } from "./screen-heading";
+import { StudioIcon } from "./studio-icon";
 import { uploadToCloudinary } from "./upload";
 import {
   deleteMedia,
@@ -28,7 +30,7 @@ const needsWords = (item: MediaRow) => item.kind === "image" && !item.alt?.trim(
  * delete button every few centimetres. Now the wall is only pictures, and
  * what can be done to one of them is on the sheet it opens.
  */
-export function MediaLibrary({ media }: { media: MediaRow[] }) {
+export function MediaLibrary({ media, children }: { media: MediaRow[]; /** What went wrong, under the heading. */ children?: React.ReactNode }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,19 +80,16 @@ export function MediaLibrary({ media }: { media: MediaRow[] }) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end gap-3">
+      <ScreenHeading title="Media library" line="Open a picture to describe it, see where it is used, or delete it.">
         <label
-          className={`inline-flex min-h-12 cursor-pointer items-center rounded-md bg-hl px-5 text-sm font-semibold text-hl-ink focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pen hover:opacity-90 ${busy ? "opacity-50" : ""}`}
+          className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-hl pl-3 pr-4 text-sm font-semibold text-hl-ink focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pen ${busy ? "opacity-50" : ""}`}
         >
+          <StudioIcon name="plus" size={18} />
           {busy ? "Uploading…" : "Upload"}
           <input ref={fileRef} type="file" multiple className="sr-only" disabled={busy} onChange={(e) => onFiles(e.target.files)} />
         </label>
-        <div className="w-40">
-          <Field label="Into folder">
-            <TextInput value={folder} onChange={(e) => setFolder(e.target.value)} />
-          </Field>
-        </div>
-      </div>
+      </ScreenHeading>
+      {children}
       {error && (
         <p role="alert" className="mt-3 text-sm text-red">
           {error}
@@ -111,7 +110,7 @@ export function MediaLibrary({ media }: { media: MediaRow[] }) {
       )}
 
       {media.length > 0 && (
-        <div className="mt-6 flex flex-wrap items-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <input
             type="search"
             aria-label="Search the library"
@@ -135,7 +134,7 @@ export function MediaLibrary({ media }: { media: MediaRow[] }) {
               type="button"
               aria-pressed={onlyBare}
               onClick={() => setOnlyBare(!onlyBare)}
-              className={`min-h-12 rounded border px-3.5 text-sm transition-colors ${onlyBare ? "border-hl bg-hl font-semibold text-hl-ink" : "border-line-strong text-soft hover:text-ink"}`}
+              className={`min-h-12 rounded-md px-3 text-sm transition-colors ${onlyBare ? "bg-raise font-medium text-ink" : "text-soft hover:text-ink"}`}
             >
               {bare} without a description
             </button>
@@ -152,10 +151,19 @@ export function MediaLibrary({ media }: { media: MediaRow[] }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-5 rounded border border-dashed border-line-strong p-10 text-center text-sm text-soft">
+        <p className="mt-5 border-y border-line py-10 text-center text-base text-soft">
           {media.length === 0 ? "Nothing in the library yet. Upload a photo and it will be here." : "Nothing matches that."}
         </p>
       )}
+
+      <details className="mt-8 border-t border-line">
+        <summary className="flex min-h-12 cursor-pointer items-center text-sm text-soft">New uploads go into the folder “{folder.trim() || "hilman"}”</summary>
+        <div className="max-w-xs pb-4 pt-1">
+          <Field label="Folder">
+            <TextInput value={folder} autoCapitalize="none" onChange={(e) => setFolder(e.target.value)} />
+          </Field>
+        </div>
+      </details>
 
       {open && <MediaDetail key={open.id} item={open} onClose={() => setOpenId(null)} />}
     </div>

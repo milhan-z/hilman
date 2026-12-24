@@ -7,6 +7,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { checkOwner } from "@/lib/owner";
 import { destroyAsset } from "@/lib/cloudinary-server";
 import { slugify } from "@/lib/utils";
+import { orderChanges } from "@/lib/works-order";
 import type { Block, TagRow } from "@/lib/types";
 import { getJournalQualityIssues, getProjectQualityIssues, type ContentQualityInput } from "@/lib/content-quality";
 import {
@@ -367,6 +368,30 @@ export async function bulkUpdateItems(
   } catch (e: any) {
     return fail(e.message ?? "Bulk update failed.");
   }
+}
+
+/**
+ * The order of the works, as they were dropped in Studio.
+ *
+ * It takes the ids in their new order and works out the numbers here, from
+ * what the table holds now, so a list that was open for an hour cannot write
+ * old numbers over newer ones.
+ */
+export async function arrangeProjects(ids: string[]): Promise<ActionState> {
+  const denied = await guard();
+  if (denied) return denied;
+
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("projects").select("id, sort_order").in("id", ids);
+  if (error) return fail(saveError(error));
+
+  const saved = await Promise.all(
+    orderChanges(data ?? [], ids).map(({ id, sort_order }) => supabase.from("projects").update({ sort_order }).eq("id", id).select("id"))
+  );
+  revalidateSite();
+  const missed = saved.find((result) => result.error || !result.data?.length);
+  if (missed) return fail(`Not every work moved: ${missed.error ? saveError(missed.error) : "one of them is gone."} Save the order again.`);
+  return ok();
 }
 
 export async function bulkDeleteItems(

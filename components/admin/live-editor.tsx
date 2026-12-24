@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
-import { readTimeLabel } from "@/lib/read-time-core";
 import { prefetchReadTime, readTimeMinutesFor, useReadTimeMinutes } from "./read-time";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,8 +9,10 @@ import { Reorder } from "framer-motion";
 import { InlineAdd } from "./insert-zone";
 import { EditableBlock, prefetchBlockPreview } from "./editable-block";
 import { PropertyDrawer } from "./property-drawer";
-import { MetaBar } from "./meta-bar";
+import { DetailsFields } from "./details-fields";
+import { GrowingText } from "./growing-text";
 import { MetaPair } from "./meta-pair";
+import { PendingPhoto } from "./pending-media";
 import { DEFAULT_DATA, prefetchHtmlBlockEditor } from "./block-editors";
 import { templatesFor } from "@/lib/block-templates";
 import { ActionSheet, MoreButton, type ActionItem } from "./mobile/action-sheet";
@@ -27,7 +28,6 @@ import { StatusLine, useDeviceName } from "./mobile/status-line";
 import { SyncStatusSheet } from "./mobile/sync-status-sheet";
 import { useSyncState } from "./studio-runtime";
 import { Pic } from "../cld-image";
-import { STREAMS, type Stream } from "@/lib/types";
 import { deleteJournal, deleteProject, listTags } from "@/app/admin/actions";
 import { settleNewTags } from "@/lib/tags";
 import { handOffSave } from "@/lib/studio-local/save";
@@ -43,7 +43,7 @@ import {
   recoveryWriter,
   restoreBase,
 } from "@/lib/studio-local/recovery";
-import { hasPendingRefs, replacePendingRefs } from "@/lib/studio-media-refs";
+import { hasPendingRefs, isPendingRef, replacePendingRefs } from "@/lib/studio-media-refs";
 import { clearStarterMark, findStarterPrompts, stripStarterPrompts } from "@/lib/starter-prompts";
 import {
   blockingReason,
@@ -56,6 +56,7 @@ import {
 import { describeEditor, type EditorAction, type FailureKind } from "@/lib/studio-editor-state";
 import { describePosition, normalisePositions } from "@/lib/studio-gestures";
 import { useMediaSelector } from "./media-library-context";
+import { nounFor } from "@/lib/studio-nav";
 import { cn, slugify, uid } from "@/lib/utils";
 import type { Block, BlockType, JournalPost, Project, TagRow } from "@/lib/types";
 
@@ -210,6 +211,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
   const [baseUpdatedAt, setBaseUpdatedAt] = useState<string | null>(initial?.updated_at ?? null);
   const [localId] = useState(() => `${kind}:${initial?.id ?? `new-${uid()}`}`);
   const draftKey = `${kind}:${initial?.id ?? "new"}`;
+  const noun = nounFor(kind);
 
   /* ── the three snapshots ──
      `kept` is what has been written down on this device. `synced` is what the
@@ -385,7 +387,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
       value: { snapshot, savedAt: new Date().toISOString() },
       baseUpdatedAt: initial?.updated_at ?? null,
       editedAt: new Date().toISOString(),
-      label: doc.title.trim() || `Untitled ${kind}`,
+      label: doc.title.trim() || `Untitled ${noun}`,
       writtenBy: senderId(),
     }),
     [draftKey, kind, initial?.id, initial?.updated_at, snapshot, doc.title]
@@ -1005,7 +1007,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
             id: "delete",
             label: "Delete",
             tone: "danger" as const,
-            confirm: `Delete “${doc.title || `this ${kind}`}” for good? This can't be undone.`,
+            confirm: `Delete “${doc.title || `this ${noun}`}” for good? This can't be undone.`,
             onSelect: () => {
               // The result is read now that a delete can be refused. It
               // succeeds by redirecting and only ever returns when something
@@ -1046,41 +1048,49 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
               "pt-[env(safe-area-inset-top)]",
               "pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]",
               "pb-2",
-              "lg:sticky lg:top-0 lg:z-20 lg:px-0"
+              "lg:sticky lg:top-0 lg:z-20 lg:-mt-8 lg:px-0"
             )}
           >
-            <div className="flex items-center gap-2 pt-2">
+            <div className="flex items-center gap-1 pt-2">
               <Link
                 href={isProject ? "/admin/projects" : "/admin/journal"}
                 aria-label="Back"
-                className="-ml-1.5 flex min-h-11 min-w-11 items-center justify-center rounded-md text-soft transition-colors hover:text-pen"
+                className="-ml-2.5 flex min-h-12 min-w-12 items-center justify-center rounded-md text-soft transition-colors hover:text-ink"
               >
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
               </Link>
 
-              <h1 className="min-w-0 flex-1 truncate font-display text-base font-bold">
-                {doc.title.trim() || `New ${kind}`}
-              </h1>
+              <div className="min-w-0 flex-1">
+                <h1 className="truncate text-sm font-semibold leading-5">{doc.title.trim() || `New ${noun}`}</h1>
+                {/* Tapping the status is how you ask "where is this, exactly?":
+                    the sheet answers in three lines. The full sync panel stays
+                    for the queue itself, which is a different question. The
+                    button is taller than it looks. */}
+                <button
+                  type="button"
+                  onClick={() => setSyncOpen(true)}
+                  aria-haspopup="dialog"
+                  className="relative -mb-2 flex max-w-full items-center pb-2 text-left before:absolute before:-inset-x-2 before:-top-1 before:bottom-0"
+                >
+                  <StatusLine tone={status.tone} className="max-w-full text-xs">{status.statusLine}</StatusLine>
+                </button>
+              </div>
 
-              <MoreButton onClick={() => setMenuOpen(true)} className="-mr-1.5" />
+              {published && publicHref && (
+                <a
+                  href={publicHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 shrink-0 items-center rounded-md px-2 text-sm text-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
+                >
+                  View live<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+
+              <MoreButton onClick={() => setMenuOpen(true)} className="-mr-2.5" />
             </div>
-
-            {/* Tapping the status is how you ask "where is this, exactly?" — the
-                sheet answers in three lines. The full sync panel stays for the
-                queue itself, which is a different question. */}
-            <button
-              type="button"
-              onClick={() => setSyncOpen(true)}
-              aria-haspopup="dialog"
-              className="-mx-1 flex min-h-8 w-full items-center gap-2 rounded px-1 text-left transition-colors active:bg-card-hover"
-            >
-              <StatusLine tone={status.tone}>{status.statusLine}</StatusLine>
-              <span aria-hidden className="text-2xs text-faint">
-                ›
-              </span>
-            </button>
           </header>
         }
         actions={
@@ -1110,18 +1120,6 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
               blockedReason={blocked}
               // An empty title is the next thing to do, not something gone wrong.
               blockedTone={doc.title.trim() ? "bad" : "neutral"}
-              trailing={
-                published && publicHref ? (
-                  <a
-                    href={publicHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="-my-2 flex min-h-11 shrink-0 items-center font-mono text-2xs uppercase tracking-wide text-pen"
-                  >
-                    View live ↗
-                  </a>
-                ) : null
-              }
             />
           </>
         }
@@ -1129,7 +1127,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
         {recovered && (
           <div className="mb-4 rounded-md border border-hl bg-hl-soft p-3.5">
             <p className="text-sm font-semibold text-ink">
-              There's a newer version of this {kind} saved on {device}.
+              There's a newer version of this {noun} saved on {device}.
             </p>
             <p className="mt-1 text-sm text-soft">
               It never reached the site. Restoring only refills the editor. You still choose what
@@ -1173,45 +1171,12 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
           </div>
         )}
 
-        <div>
-          {/* Desktop keeps the full settings panel; the phone gets one line. */}
-          <div className="hidden lg:block">
-            <MetaBar
-              kind={kind}
-              doc={doc}
-              patch={patch}
-              allTags={knownTags}
-              published={published}
-              readingMinutes={readingMinutes}
-            />
-          </div>
-          <div className="mb-4 lg:hidden">
-            <MetadataSummary
-              kind={kind}
-              doc={doc}
-              readingMinutes={readingMinutes}
-              onOpen={() => setDetailsOpen(true)}
-            />
-          </div>
-
-          {/* One editor, at every width.
-              There used to be a Canvas/Form switch in the header, and Form
-              rendered <BlockBuilder /> — the original stack of collapsible
-              block cards with ↑ ↓ ✕ glyphs. Keeping it meant the studio had
-              two editors with different capabilities, and the one a desktop
-              could reach had no templates, no import and no inline add. The
-              canvas is the editor; a wide screen gets more room for it, not a
-              different one. */}
-          <div className="mb-8">
-            {/* No card below `lg`. Inside the app shell the writing is the
-                screen, and a bordered panel around it is a second frame inside
-                a frame that is already the phone. From `lg` the editor really
-                is a document on a page, so it gets the sheet.
-
-                `lg`, not `sm`: the shell itself switches at `lg`, and these
-                two disagreeing is what made a 768px window a chimera — the
-                mobile fixed shell wrapped around desktop internals. */}
-            <div className="lg:rounded-lg lg:border lg:border-line lg:bg-surface lg:p-8">
+        {/* The page, and beside it, once a laptop has the room, what is known
+            about it. No frame around either: the writing is the screen, on the
+            same ground as the site, and a panel around it would be a second
+            page inside the first. */}
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-12">
+          <div className="mb-8 lg:pt-8">
                 {/* Tapping the page, rather than a block, puts the block down.
                     Selection carries a toolbar now, so it needs a way out; a
                     block that stays lit until you select another one is a mode,
@@ -1235,46 +1200,37 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                 >
                   {isProject ? (
                     <div className="mb-8">
-                      {doc.coverPublicId && !doc.coverPublicId.startsWith("pending:") && (
-                        <div className="relative mb-5 h-[22vh] min-h-[140px] w-full overflow-hidden rounded-lg border border-line">
-                          <Pic src={doc.coverPublicId} alt="Cover" fill className="object-cover" />
-                        </div>
-                      )}
-                      <header className="border-b border-dashed border-line-strong pb-5 lg:rounded-xl lg:border lg:border-solid lg:border-line lg:bg-raise lg:p-8">
-                        <div className="flex flex-wrap items-center gap-2 text-2xs text-faint">
-                          <span className="font-semibold uppercase tracking-wider text-pen">
-                            {STREAMS[doc.stream as Stream]?.name ?? doc.stream}
-                          </span>
-                          {doc.year && (
-                            <>
-                              <span>·</span>
-                              <span>{doc.year}</span>
-                            </>
-                          )}
-                        </div>
+                      <CoverSlot value={doc.coverPublicId} onChange={(coverPublicId) => patch({ coverPublicId })} />
+                      <header className="border-b border-line pb-6">
+                        <MetadataSummary kind={kind} doc={doc} readingMinutes={readingMinutes} onOpen={() => setDetailsOpen(true)} />
 
-                        <InlineTextarea
+                        <GrowingText
+                          large
+                          oneLine
                           value={doc.title}
                           onChange={(title) => patch({ title })}
-                          placeholder="Project title"
-                          className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl"
+                          aria-label="Title of the work"
+                          placeholder="Title of the work"
+                          className="mt-2 border-transparent font-display text-3xl font-bold leading-tight tracking-tight text-ink hover:border-line sm:text-4xl"
                         />
-                        <InlineTextarea
+                        <GrowingText
+                          oneLine
                           value={doc.subtitle}
                           onChange={(subtitle) => patch({ subtitle })}
+                          aria-label="One line about it"
                           placeholder="One line about it"
-                          className="mt-1.5 text-base text-soft"
+                          className="mt-1.5 border-transparent text-base leading-relaxed text-soft hover:border-line"
                         />
 
-                        <dl className="mt-4 grid gap-x-4 gap-y-2 border-t border-dashed border-line pt-4 sm:grid-cols-3">
+                        <div className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-3">
                           <MetaPair
-                            label="my role"
+                            label="My part"
                             value={String(meta.role ?? "")}
                             placeholder="Art direction"
                             onChange={(role) => patch({ rawMeta: JSON.stringify({ ...meta, role }, null, 2) })}
                           />
                           <MetaPair
-                            label="tools"
+                            label="Tools"
                             value={Array.isArray(meta.tools) ? meta.tools.join(", ") : String(meta.tools ?? "")}
                             placeholder="Figma, Riso"
                             onChange={(value) =>
@@ -1288,29 +1244,32 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                             }
                           />
                           <MetaPair
-                            label="for"
+                            label="For"
                             value={String(meta.client ?? "")}
                             placeholder="Client"
                             onChange={(client) => patch({ rawMeta: JSON.stringify({ ...meta, client }, null, 2) })}
                           />
-                        </dl>
+                        </div>
                       </header>
                     </div>
                   ) : (
-                    <header className="mb-6 border-b border-dashed border-line-strong pb-5">
-                      {/* On a phone the line above has just said it. */}
-                      <p className="hidden text-xs text-soft lg:block">{readTimeLabel(readingMinutes)}</p>
-                      <InlineTextarea
+                    <header className="mb-8 border-b border-line pb-6">
+                      <MetadataSummary kind={kind} doc={doc} readingMinutes={readingMinutes} onOpen={() => setDetailsOpen(true)} />
+                      <GrowingText
+                        large
+                        oneLine
                         value={doc.title}
                         onChange={(title) => patch({ title })}
+                        aria-label="What are you writing about?"
                         placeholder="What are you writing about?"
-                        className="mt-2 font-display text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl"
+                        className="mt-2 border-transparent font-display text-3xl font-bold leading-tight tracking-tight text-ink hover:border-line sm:text-4xl"
                       />
-                      <InlineTextarea
+                      <GrowingText
                         value={doc.excerpt}
                         onChange={(excerpt) => patch({ excerpt })}
+                        aria-label="A line to show on the card"
                         placeholder="A line to show on the card"
-                        className="mt-2.5 text-base italic text-soft"
+                        className="mt-2.5 border-transparent text-base leading-relaxed text-soft hover:border-line"
                       />
                     </header>
                   )}
@@ -1380,37 +1339,24 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                           it used to be a button wired straight to insertBlock
                           here, which is how this list and the import sheet's
                           list could come to offer different things. */}
-                      <div className="grid gap-2">
+                      <ul className="divide-y divide-line border-y border-line">
                         {templatesFor(kind).map((template) => (
-                          <button
-                            key={template.id}
-                            type="button"
-                            onClick={() => applyTemplate(template.id)}
-                            className={cn(
-                              "min-h-14 rounded-md p-3 text-left transition-colors active:bg-card-hover",
-                              template.emphasis === "primary"
-                                ? "border border-hl bg-hl-soft"
-                                : "border border-line bg-raise hover:border-pen"
-                            )}
-                          >
-                            <span className="block text-sm font-semibold text-ink">{template.name}</span>
-                            <span className="mt-0.5 block text-xs leading-relaxed text-soft">
-                              {template.description}
-                            </span>
-                          </button>
+                          <li key={template.id}>
+                            <button type="button" onClick={() => applyTemplate(template.id)} className="w-full py-3.5 text-left transition-colors hover:text-pen active:bg-card-hover">
+                              <span className="block text-base font-medium">{template.name}</span>
+                              <span className="mt-0.5 block text-sm leading-relaxed text-soft">{template.description}</span>
+                            </button>
+                          </li>
                         ))}
-                      </div>
+                        <li>
+                          <button type="button" onClick={() => setImportOpen(true)} className="w-full py-3.5 text-left transition-colors hover:text-pen active:bg-card-hover">
+                            <span className="block text-base font-medium">Paste or import something</span>
+                            <span className="mt-0.5 block text-sm leading-relaxed text-soft">Markdown, HTML, or a document from another entry.</span>
+                          </button>
+                        </li>
+                      </ul>
 
-                      <button
-                        type="button"
-                        onClick={() => setImportOpen(true)}
-                        className="flex min-h-12 w-full items-center justify-between rounded-md border border-line px-3.5 text-sm font-medium text-soft transition-colors hover:border-pen active:bg-card-hover"
-                      >
-                        Import or paste content
-                        <span aria-hidden>›</span>
-                      </button>
-
-                      <p className="text-xs text-faint">
+                      <p className="text-sm text-soft">
                         Templates only add prompts to replace. They never write claims for you.
                       </p>
                     </div>
@@ -1424,8 +1370,21 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                     />
                   )}
                 </div>
-              </div>
           </div>
+
+          <aside aria-label="Details" className="hidden xl:block">
+            <div className="sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-l border-line pb-24 pl-8 pr-1 pt-8">
+              <h2 className="mb-5 text-sm font-semibold">Details</h2>
+              <DetailsFields
+                kind={kind}
+                doc={doc}
+                patch={patch}
+                allTags={knownTags}
+                published={published}
+                readingMinutes={readingMinutes}
+              />
+            </div>
+          </aside>
         </div>
 
         {/* What just happened to a block, for anyone not watching it happen.
@@ -1494,7 +1453,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
       <ActionSheet
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
-        title={doc.title.trim() || `New ${kind}`}
+        title={doc.title.trim() || `New ${noun}`}
         subtitle={status.statusLine}
         items={menuItems}
       />
@@ -1548,41 +1507,25 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
   );
 }
 
-/* ── small inline fields ───────────────────────────────── */
+/** The cover above the title. It is changed where it is seen. */
+function CoverSlot({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { openSelector } = useMediaSelector();
+  const choose = () => openSelector((ref) => onChange(ref), { title: value ? "Change the cover" : "Add a cover" });
 
-function InlineTextarea({
-  value,
-  onChange,
-  className,
-  placeholder,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  className: string;
-  placeholder?: string;
-}) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    ref.current.style.height = "auto";
-    ref.current.style.height = `${ref.current.scrollHeight}px`;
-  }, [value]);
-
+  if (isPendingRef(value)) return <PendingPhoto photoRef={value} className="mb-5" />;
+  if (!value) {
+    return (
+      <button type="button" onClick={choose} className="mb-4 flex min-h-12 w-full items-center justify-center rounded-md border border-dashed border-line-strong text-sm text-soft transition-colors hover:border-pen hover:text-ink">
+        Add a cover
+      </button>
+    );
+  }
   return (
-    <textarea
-      ref={ref}
-      value={value}
-      aria-label={placeholder}
-      onChange={(event) => onChange(event.target.value)}
-      className={cn(
-        "w-full resize-none border-0 border-b border-dashed border-transparent bg-transparent p-0 font-inherit outline-none transition-colors hover:border-line focus:border-pen",
-        className
-      )}
-      placeholder={placeholder}
-      rows={1}
-      style={{ overflow: "hidden" }}
-    />
+    <button type="button" onClick={choose} aria-label="Change the cover" className="relative mb-5 block h-40 w-full overflow-hidden rounded-md sm:h-52">
+      <Pic src={value} alt="" fill className="object-cover" />
+      <span aria-hidden className="absolute bottom-2 right-2 rounded bg-black/70 px-2.5 py-1.5 text-xs font-medium text-white">
+        Change cover
+      </span>
+    </button>
   );
 }
-

@@ -42,10 +42,10 @@ export function InstallHelp() {
   if (!show) return null;
 
   return (
-    <aside className="rounded-lg border border-line bg-surface p-4 shadow-card">
+    <section aria-labelledby="install-heading" className="border-t border-line pt-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-base font-bold text-ink">Keep the studio on your home screen</h2>
+          <h2 id="install-heading" className="font-display text-lg font-semibold text-ink">Keep Studio on your home screen</h2>
           <p className="mt-1.5 text-sm text-soft">
             {ios ? (
               <>
@@ -82,6 +82,6 @@ export function InstallHelp() {
           </svg>
         </button>
       </div>
-    </aside>
+    </section>
   );
 }

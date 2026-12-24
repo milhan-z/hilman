@@ -20,6 +20,7 @@ import {
   type PendingMedia,
 } from "@/lib/studio-local/media";
 import { PendingClip, PendingPhoto, PendingRecording } from "./pending-media";
+import { nounFor } from "@/lib/studio-nav";
 import { cn } from "@/lib/utils";
 
 /**
@@ -188,7 +189,7 @@ export function SyncDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         )}
 
         {state.lastSyncedAt && (
-          <p className="font-mono text-2xs uppercase tracking-wide text-faint">
+          <p className="text-sm text-soft">
             Last synced {relative(state.lastSyncedAt)}
           </p>
         )}
@@ -213,7 +214,7 @@ export function SyncDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     {String(conflict.server.fields.title ?? "Untitled")}
                   </p>
                   <p className="mt-1 text-sm text-soft">
-                    This {conflict.entity} changed somewhere else while your version was waiting.{" "}
+                    This {nounFor(conflict.entity)} changed somewhere else while your version was waiting.{" "}
                     {conflict.differences.length > 0
                       ? `You disagree about ${conflict.differences.join(", ")}.`
                       : "The two versions are hard to tell apart."}
@@ -297,7 +298,7 @@ export function SyncDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               ))}
             </ul>
             {space && (
-              <p className="mt-2.5 font-mono text-2xs uppercase tracking-wide text-faint">
+              <p className="mt-2.5 text-sm text-soft">
                 {megabytes(space.usage)} of {megabytes(space.quota)} used on this device
               </p>
             )}
@@ -326,8 +327,8 @@ export function SyncDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     <p className="min-w-0 truncate text-sm font-semibold text-ink">
                       {titleOf(mutation)}
                     </p>
-                    <span className="shrink-0 font-mono text-2xs uppercase tracking-wide text-faint">
-                      {mutation.entity}
+                    <span className="shrink-0 text-sm text-soft">
+                      {mutation.entity === "project" ? "Work" : "Note"}
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs text-faint">

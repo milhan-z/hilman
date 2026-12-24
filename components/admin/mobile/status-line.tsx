@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DEFAULT_DEVICE, type PublishLabel, type StatusTone } from "@/lib/studio-editor-state";
+import { DEFAULT_DEVICE, type StatusTone } from "@/lib/studio-editor-state";
 import { cn } from "@/lib/utils";
 
 /**
@@ -15,10 +15,11 @@ import { cn } from "@/lib/utils";
  * safe?" is not a question to answer with a hue.
  */
 
-const DOT: Record<StatusTone, string> = {
+/** All is well needs no mark: a dot is there to be noticed. */
+const DOT: Record<StatusTone, string | null> = {
   neutral: "bg-faint",
   pending: "bg-hl animate-pulse motion-reduce:animate-none",
-  good: "bg-pen",
+  good: null,
   warn: "bg-hl",
   bad: "bg-red",
 };
@@ -70,35 +71,8 @@ export function StatusLine({
       role={role ?? (tone === "bad" ? "alert" : "status")}
       className={cn("inline-flex items-center gap-1.5 text-sm", TEXT[tone], className)}
     >
-      <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", DOT[tone])} />
+      {DOT[tone] && <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", DOT[tone])} />}
       <span className="min-w-0 truncate">{children}</span>
-    </span>
-  );
-}
-
-/**
- * Draft or Live — the public half, and only ever these two words.
- *
- * Deliberately not a button. Publishing is a decision with a confirmation and
- * a quality gate behind it; a badge you can fat-thumb into changing the public
- * site is the opposite of that.
- */
-export function PublishBadge({
-  label,
-  className,
-}: {
-  label: PublishLabel;
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-2xs font-bold uppercase tracking-wide",
-        label === "Live" ? "bg-pen-soft text-pen" : "bg-n-200 text-soft",
-        className
-      )}
-    >
-      {label}
     </span>
   );
 }

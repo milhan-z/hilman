@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Field, Select, TextArea, TextInput } from "./fields";
-import { MediaCapture } from "./media-capture";
+import { Field, LongText, Select, TextArea, TextInput } from "./fields";
+import { MediaField } from "./media-field";
 import { PendingPhoto } from "./pending-media";
 import { isPendingRef } from "@/lib/studio-media-refs";
-import { releaseIfUnreferenced } from "@/lib/studio-local/media-release";
-import { useMediaSelector } from "./media-library-context";
+import { useOptionalMediaSelector } from "./media-library-context";
 import { mediaSrc } from "@/lib/cloudinary";
 import { DeferredLoading, DeferredUnavailable, useLoadedOr } from "./deferred";
 import { LoopClipField } from "./loop-clip-field";
@@ -123,130 +122,6 @@ function HtmlBlockEditor(props: React.ComponentProps<HtmlEditor>) {
   return <Editor {...props} />;
 }
 
-export function MediaField({
-  label,
-  value,
-  onChange,
-  onSelectAsset,
-  accept = "image/*",
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  onSelectAsset?: (publicId: string, altText?: string) => void;
-  accept?: string;
-}) {
-  // MediaCapture owns its own "keeping…" state; this is only for errors that
-  // come from the library picker.
-  const [error, setError] = useState<string | null>(null);
-  
-  // Safe invocation of media selector context
-  let mediaSelector: any = null;
-  try {
-    mediaSelector = useMediaSelector();
-  } catch {
-    // Context is not available (e.g. in standalone field rendering)
-  }
-
-  function handleChooseFromLibrary() {
-    if (mediaSelector) {
-      mediaSelector.openSelector((publicId: string, altText?: string) => {
-        if (onSelectAsset) {
-          onSelectAsset(publicId, altText);
-        } else {
-          onChange(publicId);
-        }
-      });
-    }
-  }
-
-  const pending = isPendingRef(value);
-
-  return (
-    <Field label={label}>
-      <div className="space-y-2">
-        {/* What you actually chose, as a picture. A field whose only feedback
-            is a string of folder/asset-id tells you nothing about whether it
-            is the right photo. */}
-        {value && !pending && (
-          <MediaPreview value={value} onClear={() => onChange("")} />
-        )}
-
-        {/* The camera first: on a phone the photo usually does not exist yet. */}
-        <MediaCapture
-          accept={accept}
-          onCaptured={(ref) => {
-            setError(null);
-            if (onSelectAsset) onSelectAsset(ref);
-            else onChange(ref);
-          }}
-        />
-
-        {pending && (
-          <PendingPhoto
-            photoRef={value}
-            onDiscard={() => {
-              // Released only if no queued save still names it; see media-release.ts.
-              void releaseIfUnreferenced(value);
-              onChange("");
-            }}
-          />
-        )}
-
-        {mediaSelector && (
-          <button
-            type="button"
-            onClick={handleChooseFromLibrary}
-            className="min-h-12 w-full rounded-md border border-line bg-raise px-3.5 text-sm font-medium text-soft transition-colors hover:border-pen hover:text-pen"
-          >
-            {value && !pending ? "Choose a different photo" : "Choose from your photos"}
-          </button>
-        )}
-
-        {/* The storage id, for the one case that needs it: pasting a reference
-            from somewhere else. Hidden on a phone — "folder/asset-id" is how
-            Cloudinary files a picture, not something anyone should have to
-            type to add one, and every route above produces it for you. */}
-        <details className="hidden lg:block">
-          <summary className="cursor-pointer text-xs text-faint">Paste a reference instead</summary>
-          <div className="mt-2">
-            <TextInput
-              value={pending ? "" : value}
-              onChange={(e) => onChange(e.target.value)}
-              placeholder={pending ? "Waiting for the photo above" : "folder/asset-id or https://…"}
-              disabled={pending}
-            />
-          </div>
-        </details>
-      </div>
-      {error && <span className="mt-1 block text-xs text-red">{error}</span>}
-    </Field>
-  );
-}
-
-/** A chosen photo, shown rather than named. */
-function MediaPreview({ value, onClear }: { value: string; onClear: () => void }) {
-  const src = mediaSrc(value, { width: 320 });
-  if (!src) return null;
-  return (
-    <figure className="overflow-hidden rounded-md border border-line bg-raise">
-      {/* A CDN thumbnail at a fixed width — next/image would put a second
-          resizing layer in front of a URL that is already the right size. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" className="block max-h-48 w-full object-cover" />
-      <figcaption className="flex justify-end px-2 py-1">
-        <button
-          type="button"
-          onClick={onClear}
-          className="min-h-11 px-2 text-sm text-red transition-opacity hover:opacity-80"
-        >
-          Remove
-        </button>
-      </figcaption>
-    </figure>
-  );
-}
-
 function JsonField({
   label,
   value,
@@ -306,12 +181,8 @@ interface GalleryItem {
  */
 function GalleryEditor({ data, onChange }: EditorProps) {
   const items: GalleryItem[] = Array.isArray(data.items) ? data.items : [];
-  let mediaSelector: ReturnType<typeof useMediaSelector> | null = null;
-  try {
-    mediaSelector = useMediaSelector();
-  } catch {
-    // Rendered outside the provider — the Add button simply is not offered.
-  }
+  // Null where there is no library to choose from; then there is no Add button.
+  const mediaSelector = useOptionalMediaSelector();
 
   const write = (next: GalleryItem[]) => onChange({ ...data, items: next });
 
@@ -404,7 +275,7 @@ function GalleryEditor({ data, onChange }: EditorProps) {
         <button
           type="button"
           onClick={() =>
-            mediaSelector?.openMultiSelector((picks) => {
+            mediaSelector.openMultiSelector((picks) => {
               write([
                 ...items,
                 ...picks.map((pick) => ({
@@ -431,11 +302,11 @@ function GalleryEditor({ data, onChange }: EditorProps) {
 const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
   heading: ({ data, onChange }) => (
     <div className="grid gap-3 sm:grid-cols-[100px_1fr]">
-      <Field label="Level">
+      <Field label="Size">
         <Select value={data.level ?? 2} onChange={(e) => onChange({ ...data, level: Number(e.target.value) })}>
-          <option value={2}>H2</option>
-          <option value={3}>H3</option>
-          <option value={4}>H4</option>
+          <option value={2}>Large, a new chapter</option>
+          <option value={3}>Medium</option>
+          <option value={4}>Small</option>
         </Select>
       </Field>
       <Field label="Text">
@@ -444,8 +315,8 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
     </div>
   ),
   paragraph: ({ data, onChange }) => (
-    <Field label="Text" hint="Inline markdown allowed: **bold**, *italic*, [links](url).">
-      <TextArea rows={4} value={data.text ?? ""} onChange={(e) => onChange({ ...data, text: e.target.value })} />
+    <Field label="Text" hint="**bold**, *italic*, [words](address).">
+      <LongText rows={4} value={data.text ?? ""} onChange={(text) => onChange({ ...data, text })} />
     </Field>
   ),
   markdown: ({ data, onChange }) => (
@@ -454,23 +325,19 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
     </Field>
   ),
   image: ({ data, onChange }) => (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <MediaField
-        label="Image"
-        value={data.public_id ?? data.src ?? ""}
-        onChange={(v) => onChange({ ...data, public_id: v, src: undefined })}
-        onSelectAsset={(id, alt) =>
-          onChange({ ...data, public_id: id, alt: alt || data.alt || "", src: undefined })
-        }
+        label="Photo"
+        value={data.public_id || data.src || ""}
+        // The size in the block is the size of the picture that was there.
+        onChange={(ref, alt) => onChange({ ...data, public_id: ref, alt: alt || data.alt || "", src: undefined, width: undefined, height: undefined })}
       />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Alt text">
-          <TextInput value={data.alt ?? ""} onChange={(e) => onChange({ ...data, alt: e.target.value })} />
-        </Field>
-        <Field label="Caption">
-          <TextInput value={data.caption ?? ""} onChange={(e) => onChange({ ...data, caption: e.target.value })} />
-        </Field>
-      </div>
+      <Field label="Caption">
+        <TextInput value={data.caption ?? ""} onChange={(e) => onChange({ ...data, caption: e.target.value })} />
+      </Field>
+      <Field label="What is in it" hint="For people who can’t see it, and for search engines.">
+        <LongText rows={2} value={data.alt ?? ""} onChange={(alt) => onChange({ ...data, alt })} />
+      </Field>
     </div>
   ),
   gallery: ({ data, onChange }) => <GalleryEditor data={data} onChange={onChange} />,
@@ -488,10 +355,10 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
     <div className="space-y-3">
       <LoopClipField value={data.src ?? ""} onChange={(src) => onChange({ ...data, src })} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Fit" hint="How the clip fills its frame.">
+        <Field label="In its frame">
           <Select value={data.fit ?? "cover"} onChange={(e) => onChange({ ...data, fit: e.target.value })}>
-            <option value="cover">Cover: fills the frame, may crop</option>
-            <option value="contain">Contain: shows the whole clip</option>
+            <option value="cover">Fills it, the edges may be cut</option>
+            <option value="contain">All of it, with space around</option>
           </Select>
         </Field>
         <Field label="Caption">
@@ -499,8 +366,8 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
         </Field>
       </div>
       <p className="text-xs text-faint">
-        Always plays muted, looping and silent. That's what makes it a Loop Clip rather than a Video.
-        For anything with sound or longer than a minute, use the YouTube block instead.
+        Plays by itself, over and over, without sound. For anything with sound, or longer than a
+        minute, use a Video instead.
       </p>
     </div>
   ),
@@ -510,7 +377,7 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
         label="Embed URL or <iframe> code"
         hint="Paste the share URL or the whole <iframe> snippet (Figma, CodePen, Maps…). I'll pull out the src and size automatically."
       >
-        <TextArea rows={3} value={data.url ?? ""} onChange={(e) => onChange({ ...data, url: e.target.value })} />
+        <LongText rows={2} value={data.url ?? ""} onChange={(url) => onChange({ ...data, url })} />
       </Field>
       <Field label="Provider (optional)" hint="Just for the accessible title, e.g. figma, codepen.">
         <TextInput value={data.provider ?? ""} placeholder="figma, codepen…" onChange={(e) => onChange({ ...data, provider: e.target.value })} />
@@ -520,7 +387,7 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
   quote: ({ data, onChange }) => (
     <div className="space-y-3">
       <Field label="Quote">
-        <TextArea rows={3} value={data.text ?? ""} onChange={(e) => onChange({ ...data, text: e.target.value })} />
+        <LongText rows={3} value={data.text ?? ""} onChange={(text) => onChange({ ...data, text })} />
       </Field>
       <Field label="Source">
         <TextInput value={data.source ?? ""} onChange={(e) => onChange({ ...data, source: e.target.value })} />
@@ -548,16 +415,16 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
   ),
   button: ({ data, onChange }) => (
     <div className="grid gap-3 sm:grid-cols-3">
-      <Field label="Label">
+      <Field label="Words on it">
         <TextInput value={data.label ?? ""} onChange={(e) => onChange({ ...data, label: e.target.value })} />
       </Field>
-      <Field label="Href">
+      <Field label="Where it goes">
         <TextInput value={data.href ?? ""} onChange={(e) => onChange({ ...data, href: e.target.value })} />
       </Field>
-      <Field label="Variant">
+      <Field label="Look">
         <Select value={data.variant ?? "pen"} onChange={(e) => onChange({ ...data, variant: e.target.value })}>
-          <option value="pen">Pen (primary)</option>
-          <option value="ghost">Ghost</option>
+          <option value="pen">Yellow</option>
+          <option value="ghost">Outline</option>
         </Select>
       </Field>
     </div>
@@ -567,23 +434,23 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
     <div className="space-y-3">
       <MediaField
         label="File"
-        accept="*/*"
-        value={data.public_id ?? data.src ?? ""}
-        onChange={(v) => onChange({ ...data, public_id: v, src: undefined })}
-        onSelectAsset={(id) =>
+        kind="file"
+        value={data.public_id || data.src || ""}
+        onChange={(ref) =>
           onChange({
             ...data,
-            public_id: id,
-            filename: data.filename || id.split("/").pop() || "",
+            public_id: ref,
+            // A file still on its way up has no name to show yet.
+            filename: data.filename || (isPendingRef(ref) ? "" : String(ref).split("/").pop()) || "",
             src: undefined,
           })
         }
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Filename (shown to visitors)">
+        <Field label="Its name on the page">
           <TextInput value={data.filename ?? ""} onChange={(e) => onChange({ ...data, filename: e.target.value })} />
         </Field>
-        <Field label="Size in bytes (optional)">
+        <Field label="Size in bytes" hint="Optional.">
           <TextInput type="number" value={data.size ?? ""} onChange={(e) => onChange({ ...data, size: Number(e.target.value) || undefined })} />
         </Field>
       </div>
@@ -633,19 +500,16 @@ export function BlockEditorFields({
       )}
 
       <div className="border-t border-line pt-4 mt-4 space-y-3">
-        <p className="text-2xs font-semibold uppercase tracking-wider text-faint">
-          Block Layout Options
-        </p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Vertical Margin">
+          <Field label="Space around it">
             <Select
               value={resolveSpacing(data)}
               onChange={(e) => onChange({ ...data, spacing: e.target.value })}
             >
-              <option value="none">None (0px)</option>
-              <option value="small">Small margin</option>
-              <option value="medium">Medium (standard)</option>
-              <option value="large">Large margin</option>
+              <option value="none">None</option>
+              <option value="small">A little</option>
+              <option value="medium">Normal</option>
+              <option value="large">A lot</option>
             </Select>
           </Field>
 
@@ -655,16 +519,16 @@ export function BlockEditorFields({
                here produced `w_wide` in the URL and a broken photo. It writes
                `data.span` now, and normalizeBlockLayout() retires the old key
                from this block on the way past. */
-            <Field label="Layout Width">
+            <Field label="How wide">
               <Select
                 value={resolveSpan(data)}
                 onChange={(e) =>
                   onChange({ ...normalizeBlockLayout(data), span: e.target.value })
                 }
               >
-                <option value="prose">Standard Prose</option>
-                <option value="wide">Wide Width</option>
-                <option value="full">Full Screen Width</option>
+                <option value="prose">As wide as the text</option>
+                <option value="wide">Wider than the text</option>
+                <option value="full">As wide as the page</option>
               </Select>
             </Field>
           )}

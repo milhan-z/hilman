@@ -197,13 +197,13 @@ export function ImportContentSheet({
               than assumed. */}
           {shown.length > 0 && (
             <div>
-              <h3 className="mb-2 font-mono text-2xs uppercase tracking-widest text-faint">
+              <h3 className="mb-2 text-sm font-medium text-ink">
                 What came through
               </h3>
               <ol className="space-y-1.5">
                 {shown.map((row, index) => (
                   <li key={index} className="flex items-baseline gap-2.5 text-xs leading-relaxed">
-                    <span className="w-16 shrink-0 font-mono text-2xs uppercase tracking-wide text-pen">
+                    <span className="w-16 shrink-0 text-sm text-soft">
                       {row.type}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-soft">{row.detail || "—"}</span>
@@ -220,7 +220,7 @@ export function ImportContentSheet({
 
           {summary.warnings.length > 0 && (
             <div className="rounded-md border border-hl bg-hl-soft p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-soft">Worth knowing</p>
+              <p className="text-sm font-medium text-ink">Worth knowing</p>
               <ul className="mt-1.5 space-y-1">
                 {summary.warnings.map((warning) => (
                   <li key={warning} className="text-xs leading-relaxed text-soft">
@@ -240,7 +240,7 @@ export function ImportContentSheet({
 
           {existing.length > 0 && summary.blocks.length > 0 && (
             <fieldset>
-              <legend className="mb-2 font-mono text-2xs uppercase tracking-widest text-faint">
+              <legend className="mb-2 text-sm font-medium text-ink">
                 How should this be added?
               </legend>
               <div className="space-y-2">
@@ -306,7 +306,7 @@ export function ImportContentSheet({
       >
         <div className="space-y-6">
           <section>
-            <h3 className="mb-2 font-mono text-2xs uppercase tracking-widest text-faint">
+            <h3 className="mb-2 text-sm font-medium text-ink">
               Markdown
             </h3>
             <ul className="space-y-2.5">
@@ -319,7 +319,7 @@ export function ImportContentSheet({
                     <span aria-hidden className="shrink-0 text-faint">
                       →
                     </span>
-                    <span className="shrink-0 font-mono text-2xs uppercase tracking-wide text-pen">
+                    <span className="shrink-0 text-sm text-soft">
                       {row.becomes}
                     </span>
                   </div>
@@ -332,7 +332,7 @@ export function ImportContentSheet({
           </section>
 
           <section>
-            <h3 className="mb-2 font-mono text-2xs uppercase tracking-widest text-faint">
+            <h3 className="mb-2 text-sm font-medium text-ink">
               HTML, when you convert it
             </h3>
             <ul className="space-y-2.5">
@@ -343,7 +343,7 @@ export function ImportContentSheet({
                     <span aria-hidden className="shrink-0 text-faint">
                       →
                     </span>
-                    <span className="shrink-0 font-mono text-2xs uppercase tracking-wide text-pen">
+                    <span className="shrink-0 text-sm text-soft">
                       {row.becomes}
                     </span>
                   </div>
@@ -354,7 +354,7 @@ export function ImportContentSheet({
               ))}
             </ul>
             <div className="mt-3 rounded-md border border-line bg-raise p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-soft">
+              <p className="text-sm font-medium text-ink">
                 Always removed
               </p>
               <ul className="mt-1.5 space-y-1">
@@ -368,13 +368,13 @@ export function ImportContentSheet({
           </section>
 
           <section>
-            <h3 className="mb-2 font-mono text-2xs uppercase tracking-widest text-faint">
+            <h3 className="mb-2 text-sm font-medium text-ink">
               Blocks, and the data each one takes
             </h3>
             <ul className="space-y-2">
               {blockReference().map((row) => (
                 <li key={row.type}>
-                  <p className="font-mono text-2xs uppercase tracking-wide text-pen">{row.type}</p>
+                  <p className="text-sm text-soft">{row.type}</p>
                   <code className="mt-0.5 block whitespace-pre-wrap break-words font-mono text-2xs leading-relaxed text-soft">
                     {row.hint}
                   </code>
@@ -434,7 +434,7 @@ export function ImportContentSheet({
               Neither is the better answer in general, so neither is implied. */}
           {screen === "html" && (
             <fieldset>
-              <legend className="mb-2 font-mono text-2xs uppercase tracking-widest text-faint">
+              <legend className="mb-2 text-sm font-medium text-ink">
                 What should happen to it?
               </legend>
               <div className="space-y-2">
@@ -482,7 +482,7 @@ export function ImportContentSheet({
           {/* ── Markdown: something to start from ── */}
           {screen === "markdown" && starters.length > 0 && !text.trim() && (
             <div>
-              <p className="mb-2 font-mono text-2xs uppercase tracking-widest text-faint">
+              <p className="mb-2 text-sm font-medium text-ink">
                 Or start from one of these
               </p>
               <div className="grid gap-2">
@@ -591,7 +591,7 @@ export function ImportContentSheet({
       <div className="space-y-5">
         {templates.length > 0 && (
           <section>
-            <h3 className="mb-2 font-mono text-2xs uppercase tracking-widest text-faint">
+            <h3 className="mb-2 text-sm font-medium text-ink">
               Templates
             </h3>
             <ul className="space-y-1.5">
@@ -614,7 +614,7 @@ export function ImportContentSheet({
         )}
 
         <section>
-          <h3 className="mb-2 font-mono text-2xs uppercase tracking-widest text-faint">Import</h3>
+          <h3 className="mb-2 text-sm font-medium text-ink">Import</h3>
           <ul className="space-y-1.5">
             {SOURCES.map((option) => (
               <li key={option.id}>

@@ -1,8 +1,10 @@
 "use client";
 
 import { useTransition } from "react";
-import { TextInput } from "./fields";
-import { SaveStatus, DraftRecoveryNotice } from "./save-status";
+import { Field, TextInput } from "./fields";
+import { FoldingList } from "./folding-list";
+import { SaveBar } from "./save-bar";
+import { DraftRecoveryNotice } from "./save-status";
 import { useEditorDraft } from "./use-editor-draft";
 import { saveSettingsData } from "@/app/admin/actions";
 import type { Settings } from "@/lib/types";
@@ -55,22 +57,21 @@ export function linkProblem(url: string): string | null {
   return null;
 }
 
-type Row = { label: string; url: string };
-type NavRow = { label: string; href: string };
+type Link = { label: string; url: string };
+type MenuItem = { label: string; href: string };
 
 export function SettingsForm({ settings }: { settings: Settings }) {
   const draft = useEditorDraft("settings", {
-    socials: (settings.socials ?? []) as Row[],
-    nav: (settings.nav ?? []) as NavRow[],
+    socials: (settings.socials ?? []) as Link[],
+    nav: (settings.nav ?? []) as MenuItem[],
   });
   const [pending, startTransition] = useTransition();
 
-  const socialProblems = draft.value.socials.map((s) => linkProblem(s.url));
-  const blocking = socialProblems.some(Boolean);
+  const blocking = draft.value.socials.some((link) => linkProblem(link.url));
 
   function onSave() {
     if (blocking) {
-      draft.markError("fix the link problems below first");
+      draft.markError("one of the links goes nowhere yet, it says which");
       return;
     }
     const snapshot = draft.value;
@@ -89,200 +90,67 @@ export function SettingsForm({ settings }: { settings: Settings }) {
     });
   }
 
-  const rowBtn =
-    "min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded border border-line px-2 py-1 text-xs text-soft transition-colors hover:border-pen hover:text-pen disabled:opacity-40";
-
   return (
-    <div className="max-w-2xl space-y-6">
-      <DraftRecoveryNotice
-        recovery={draft.recovery}
-        onAccept={draft.acceptRecovery}
-        onDiscard={draft.discardRecovery}
-      />
-
-      <fieldset className="rounded-md border border-line bg-surface p-4">
-        <legend className="px-1 text-sm font-medium text-ink">Where to find you</legend>
-        <p className="mb-3 text-xs text-soft">
-          Only accounts you actually use. They stand at the end of Home, on Connect and in the
-          footer. With none here, those places leave them out.
-        </p>
-
-        {draft.value.socials.length === 0 && (
-          <p className="rounded border border-dashed border-line-strong p-4 text-sm text-soft">
-            No links yet. Visitors currently have no way to find you outside this site.
-          </p>
-        )}
-
-        <div className="space-y-3">
-          {draft.value.socials.map((row, i) => (
-            <div key={i} className="rounded border border-line bg-raise p-3">
-              <div className="flex gap-2">
-                <div className="flex-1 space-y-2">
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-medium text-soft">Label</span>
-                    <TextInput
-                      value={row.label}
-                      placeholder="Instagram"
-                      onChange={(e) => {
-                        const next = [...draft.value.socials];
-                        next[i] = { ...next[i], label: e.target.value };
-                        draft.setValue((p) => ({ ...p, socials: next }));
-                      }}
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-medium text-soft">
-                      URL or mailto: address
-                    </span>
-                    <TextInput
-                      value={row.url}
-                      placeholder="https://instagram.com/your-handle"
-                      aria-invalid={socialProblems[i] ? true : undefined}
-                      onChange={(e) => {
-                        const next = [...draft.value.socials];
-                        next[i] = { ...next[i], url: e.target.value };
-                        draft.setValue((p) => ({ ...p, socials: next }));
-                      }}
-                    />
-                  </label>
-                  {socialProblems[i] && (
-                    <p role="alert" className="text-xs text-red">
-                      {socialProblems[i]}
-                    </p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 h-fit rounded border border-line px-2 py-1 text-xs text-red hover:border-red"
-                  aria-label={`Remove link ${i + 1}`}
-                  onClick={() =>
-                    draft.setValue((p) => ({
-                      ...p,
-                      socials: p.socials.filter((_, j) => j !== i),
-                    }))
-                  }
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          className="mt-3 rounded border border-line-strong px-3 py-2 text-sm text-soft transition-colors hover:border-pen hover:text-pen"
-          onClick={() =>
-            draft.setValue((p) => ({ ...p, socials: [...p.socials, { label: "", url: "" }] }))
-          }
-        >
-          + Add link
-        </button>
-      </fieldset>
-
-      <fieldset className="rounded-md border border-line bg-surface p-4">
-        <legend className="px-1 text-sm font-medium text-ink">Navigation</legend>
-        <p className="mb-3 text-xs text-soft">
-          Order matters. Paths start with a slash, e.g. <code>/works</code>.
-        </p>
-        <div className="space-y-2">
-          {draft.value.nav.map((row, i) => (
-            <div key={i} className="flex flex-wrap items-end gap-2">
-              <label className="min-w-[120px] flex-1">
-                <span className="mb-1 block text-xs font-medium text-soft">Label</span>
-                <TextInput
-                  value={row.label}
-                  onChange={(e) => {
-                    const next = [...draft.value.nav];
-                    next[i] = { ...next[i], label: e.target.value };
-                    draft.setValue((p) => ({ ...p, nav: next }));
-                  }}
-                />
-              </label>
-              <label className="min-w-[120px] flex-1">
-                <span className="mb-1 block text-xs font-medium text-soft">Path</span>
-                <TextInput
-                  value={row.href}
-                  onChange={(e) => {
-                    const next = [...draft.value.nav];
-                    next[i] = { ...next[i], href: e.target.value };
-                    draft.setValue((p) => ({ ...p, nav: next }));
-                  }}
-                />
-              </label>
-              <div className="flex gap-1 pb-1">
-                <button
-                  type="button"
-                  className={rowBtn}
-                  disabled={i === 0}
-                  aria-label={`Move ${row.label || "item"} up`}
-                  onClick={() =>
-                    draft.setValue((p) => {
-                      const next = [...p.nav];
-                      const [item] = next.splice(i, 1);
-                      next.splice(i - 1, 0, item);
-                      return { ...p, nav: next };
-                    })
-                  }
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  className={rowBtn}
-                  disabled={i === draft.value.nav.length - 1}
-                  aria-label={`Move ${row.label || "item"} down`}
-                  onClick={() =>
-                    draft.setValue((p) => {
-                      const next = [...p.nav];
-                      const [item] = next.splice(i, 1);
-                      next.splice(i + 1, 0, item);
-                      return { ...p, nav: next };
-                    })
-                  }
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded border border-line px-2 py-1 text-xs text-red hover:border-red"
-                  aria-label={`Remove ${row.label || "item"}`}
-                  onClick={() =>
-                    draft.setValue((p) => ({ ...p, nav: p.nav.filter((_, j) => j !== i) }))
-                  }
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="mt-3 rounded border border-line-strong px-3 py-2 text-sm text-soft transition-colors hover:border-pen hover:text-pen"
-          onClick={() =>
-            draft.setValue((p) => ({ ...p, nav: [...p.nav, { label: "", href: "/" }] }))
-          }
-        >
-          + Add nav item
-        </button>
-      </fieldset>
-
-      <div
-        className="sticky flex flex-wrap items-center gap-3 border-t border-line bg-paper pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)+68px))] backdrop-blur lg:pb-4"
-        // Clears the keyboard, and on a phone the tab bar below it too.
-        style={{ bottom: "var(--keyboard-inset, 0px)" }}
-      >
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={pending}
-          className="min-h-12 rounded-md bg-hl px-5 text-sm font-semibold text-hl-ink disabled:opacity-50"
-        >
-          {pending ? "Saving…" : "Save settings"}
-        </button>
-        <SaveStatus state={draft.save} />
+    <div className="max-w-2xl">
+      <div className="empty:hidden [&:not(:empty)]:mb-6">
+        <DraftRecoveryNotice recovery={draft.recovery} onAccept={draft.acceptRecovery} onDiscard={draft.discardRecovery} />
       </div>
+
+      <h2 className="mb-1 font-display text-lg font-semibold">Where to find you</h2>
+      <FoldingList
+        label="Where to find you"
+        labelHidden
+        hint="Only accounts you use. They stand at the end of Home, on Connect and in the footer."
+        itemLabel="Link"
+        rows={draft.value.socials}
+        onChange={(socials) => draft.setValue((prev) => ({ ...prev, socials }))}
+        blank={() => ({ label: "", url: "" })}
+        name={(link) => link.label.trim()}
+        detail={(link) => link.url.replace(/^(https?:\/\/(www\.)?|mailto:)/, "")}
+        problem={(link) => linkProblem(link.url)}
+        empty="No links yet, so visitors have no way to find you outside this site."
+      >
+        {(link, change) => (
+          <>
+            <Field label="Name">
+              <TextInput value={link.label} placeholder="Instagram" onChange={(event) => change({ ...link, label: event.target.value })} />
+            </Field>
+            <div>
+              <Field label="Address">
+                <TextInput value={link.url} inputMode="url" autoCapitalize="none" placeholder="https://… or mailto:you@…" aria-invalid={linkProblem(link.url) ? true : undefined} onChange={(event) => change({ ...link, url: event.target.value })} />
+              </Field>
+              {link.url.trim() && linkProblem(link.url) && <p role="alert" className="mt-1.5 text-sm text-red">{linkProblem(link.url)}</p>}
+            </div>
+          </>
+        )}
+      </FoldingList>
+
+      <h2 className="mb-1 mt-10 font-display text-lg font-semibold">The site’s menu</h2>
+      <FoldingList
+        label="The site's menu"
+        labelHidden
+        hint="In this order, at the top of every page."
+        itemLabel="Item"
+        rows={draft.value.nav}
+        onChange={(nav) => draft.setValue((prev) => ({ ...prev, nav }))}
+        blank={() => ({ label: "", href: "/" })}
+        name={(item) => item.label.trim()}
+        detail={(item) => item.href}
+        empty="The menu is empty."
+      >
+        {(item, change) => (
+          <>
+            <Field label="Name">
+              <TextInput value={item.label} onChange={(event) => change({ ...item, label: event.target.value })} />
+            </Field>
+            <Field label="Address on the site" hint="It starts with a slash: /works">
+              <TextInput value={item.href} autoCapitalize="none" onChange={(event) => change({ ...item, href: event.target.value })} />
+            </Field>
+          </>
+        )}
+      </FoldingList>
+
+      <SaveBar state={draft.save} busy={pending} onSave={onSave} label="Save settings" overTabs />
     </div>
   );
 }

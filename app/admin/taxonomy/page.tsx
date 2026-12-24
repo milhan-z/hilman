@@ -1,5 +1,6 @@
 import { createTag } from "../actions";
 import { QueryError } from "@/components/admin/query-error";
+import { ScreenHeading } from "@/components/admin/screen-heading";
 import { TagList } from "@/components/admin/tag-list";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -22,8 +23,7 @@ export default async function AdminTaxonomyPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="font-display text-2xl font-bold">Tags</h1>
-      <p className="mt-1 text-sm text-soft">Words that tie projects and notes together. On the site they lead to everything that carries them.</p>
+      <ScreenHeading title="Tags" line="Words that tie works and notes together. On the site they lead to everything that carries them." />
       <div className="mt-5">
         <QueryError what="the tags" error={tags.error?.message} />
       </div>
@@ -36,7 +36,7 @@ export default async function AdminTaxonomyPage() {
             className="min-h-12 w-full rounded border border-line bg-raise px-3.5 py-2.5 text-base outline-none focus:border-pen"
           />
         </label>
-        <button className="min-h-12 rounded-md bg-hl px-5 text-sm font-semibold text-hl-ink hover:opacity-90">Add</button>
+        <button className="min-h-12 rounded-md bg-hl px-5 text-sm font-semibold text-hl-ink">Add</button>
       </form>
       {!tags.error && (
         <TagList tags={(tags.data ?? []).map((tag) => ({ id: tag.id, name: tag.name, uses: counted ? uses.get(tag.id) ?? 0 : null }))} />

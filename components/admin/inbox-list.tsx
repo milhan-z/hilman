@@ -9,7 +9,7 @@ import type { InboxMessage } from "./message-card";
  */
 export function InboxList({ messages }: { messages: InboxMessage[] }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+    <ul className="divide-y divide-line border-y border-line">
       {messages.map((message) => {
         const isNew = (message.status ?? "new") === "new";
         return (
@@ -17,11 +17,11 @@ export function InboxList({ messages }: { messages: InboxMessage[] }) {
             <Link
               href={`/admin/messages#message-${message.id}`}
               prefetch={false}
-              className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5 transition-colors active:bg-card-hover"
+              className="flex min-h-[4rem] items-center gap-3 py-2.5 transition-colors hover:bg-raise active:bg-card-hover"
             >
               <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${isNew ? "bg-hl" : "border border-line-strong"}`} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-ink">
+                <span className="block truncate text-base font-medium text-ink">
                   {message.name}
                   {isNew && <span className="sr-only"> (new)</span>}
                 </span>

@@ -24,10 +24,10 @@ interface PaletteItem {
 }
 
 const STATIC_ITEMS: PaletteItem[] = [
-  { key: "new-project", label: "New project", group: "Create", href: "/admin/projects/new", hint: "draft a case study" },
+  { key: "new-project", label: "New work", group: "Create", href: "/admin/projects/new", hint: "draft a case study" },
   { key: "new-journal", label: "New journal entry", group: "Create", href: "/admin/journal/new", hint: "write a note" },
   { key: "go-home", label: "Home", group: "Go to", href: "/admin" },
-  { key: "go-projects", label: "Projects", group: "Go to", href: "/admin/projects" },
+  { key: "go-projects", label: "Works", group: "Go to", href: "/admin/projects" },
   { key: "go-journal", label: "Journal", group: "Go to", href: "/admin/journal" },
   { key: "go-pages", label: "Pages", group: "Go to", href: "/admin/pages" },
   { key: "go-media", label: "Media library", group: "Go to", href: "/admin/media" },
@@ -88,7 +88,7 @@ export function CommandPalette() {
       ...(index?.projects ?? []).map((p) => ({
         key: `p-${p.id}`,
         label: p.title,
-        group: "Projects",
+        group: "Works",
         href: `/admin/projects/${p.id}`,
         status: p.status,
       })),
@@ -156,7 +156,7 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/50 p-4 pt-[12vh] backdrop-blur-sm sm:pt-[18vh]"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 p-4 pt-[12vh] sm:pt-[18vh]"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) setOpen(false);
       }}
@@ -175,7 +175,7 @@ export function CommandPalette() {
               setActive(0);
             }}
             onKeyDown={onInputKey}
-            placeholder="Jump to anything… (projects, journal, pages, actions)"
+            placeholder="Find a work, a note, a page"
             className="min-h-[52px] w-full bg-transparent text-base text-ink outline-none placeholder:text-faint"
             aria-label="Search the studio"
           />
@@ -194,7 +194,7 @@ export function CommandPalette() {
             return (
               <div key={item.key}>
                 {showGroup && (
-                  <p className="px-3 pb-1 pt-2.5 font-mono text-2xs font-semibold uppercase tracking-widest text-faint">
+                  <p className="px-3 pb-1 pt-2.5 text-sm text-soft">
                     {item.group}
                   </p>
                 )}
@@ -205,27 +205,16 @@ export function CommandPalette() {
                   onClick={() => go(item)}
                   className={cn(
                     "flex min-h-[44px] w-full items-center justify-between gap-3 rounded px-3 py-2 text-left text-sm transition-colors",
-                    i === active ? "bg-hl text-hl-ink" : "text-ink hover:bg-card-hover"
+                    i === active ? "bg-raise text-ink" : "text-soft"
                   )}
                 >
                   <span className="truncate font-medium">{item.label}</span>
                   <span className="flex shrink-0 items-center gap-2">
-                    {item.status && (
-                      <span
-                        className={cn(
-                          "rounded-full px-1.5 py-0.5 font-mono text-2xs font-bold uppercase",
-                          i === active
-                            ? "bg-black/15 text-hl-ink"
-                            : item.status === "published"
-                              ? "bg-pen-soft text-pen"
-                              : "bg-n-200 text-soft"
-                        )}
-                      >
-                        {item.status}
-                      </span>
+                    {item.status === "draft" && (
+                      <span className="text-sm text-soft">Draft</span>
                     )}
                     {item.hint && (
-                      <span className={cn("text-2xs", i === active ? "text-hl-ink" : "text-faint")}>
+                      <span className="text-sm text-soft">
                         {item.hint}
                       </span>
                     )}
@@ -236,11 +225,7 @@ export function CommandPalette() {
           })}
         </div>
 
-        <div className="hidden items-center gap-4 border-t border-line px-4 py-2 font-mono text-2xs text-faint sm:flex">
-          <span>↑↓ navigate</span>
-          <span>↵ open</span>
-          <span>⌘K toggle</span>
-        </div>
+        <p className="hidden border-t border-line px-5 py-2.5 text-xs text-faint sm:block">Arrows to move, Enter to open</p>
       </div>
     </div>
   );

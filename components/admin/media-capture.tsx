@@ -181,7 +181,7 @@ export function MediaCapture({
       />
 
       {saved && (
-        <p role="status" className="mt-2 font-mono text-2xs uppercase tracking-wide text-faint">
+        <p role="status" className="mt-2 text-sm text-soft">
           {saved}
         </p>
       )}

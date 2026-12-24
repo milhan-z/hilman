@@ -8,8 +8,8 @@ import {
   PRIMARY_DESTINATIONS,
   SECONDARY_DESTINATIONS,
   isDestinationActive,
-  type StudioIcon,
 } from "@/lib/studio-nav";
+import { StudioIcon } from "./studio-icon";
 import { cn } from "@/lib/utils";
 import { useUnreadMessages } from "./use-unread-messages";
 
@@ -38,68 +38,13 @@ import { useUnreadMessages } from "./use-unread-messages";
  *   for two screens each. One name now.
  */
 
-const icons: Record<StudioIcon, React.ReactNode> = {
-  home: <path d="M3 9.5L12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z" />,
-  projects: (
-    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-  ),
-  journal: (
-    <>
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-    </>
-  ),
-  pages: (
-    <>
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <path d="M14 2v6h6" />
-    </>
-  ),
-  media: (
-    <>
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <circle cx="8.5" cy="8.5" r="1.5" />
-      <path d="M21 15l-5-5L5 21" />
-    </>
-  ),
-  taxonomy: (
-    <>
-      <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-      <line x1="7" y1="7" x2="7.01" y2="7" />
-    </>
-  ),
-  messages: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
-  settings: (
-    <>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-    </>
-  ),
-};
-
-function Icon({ name }: { name: StudioIcon }) {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      {icons[name]}
-    </svg>
-  );
-}
-
 const rowClass = (active: boolean) =>
   cn(
     "flex min-h-11 items-center gap-3 whitespace-nowrap rounded px-3 text-sm font-medium",
     "transition-colors",
-    active ? "bg-hl font-semibold text-hl-ink" : "text-soft hover:bg-card-hover hover:text-ink"
+    // The one yellow thing on a screen is the thing to press. Where you are is
+    // said with ink instead.
+    active ? "bg-raise font-semibold text-ink" : "text-soft hover:bg-card-hover hover:text-ink"
   );
 
 export function AdminNav() {
@@ -117,11 +62,8 @@ export function AdminNav() {
           className="mb-2 flex min-h-10 items-center justify-between gap-3 rounded border border-line-strong px-3 text-sm text-faint transition-colors hover:border-pen hover:text-pen"
         >
           <span className="flex items-center gap-2.5">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-              <circle cx="11" cy="11" r="7" />
-              <path d="M21 21l-4.3-4.3" />
-            </svg>
-            Search…
+            <StudioIcon name="search" size={16} />
+            Search
           </span>
           <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-2xs">⌘K</kbd>
         </button>
@@ -130,9 +72,7 @@ export function AdminNav() {
           const active = isDestinationActive(destination.href, pathname);
           return (
             <Link key={destination.href} href={destination.href} className={rowClass(active)}>
-              <span className={cn("shrink-0", active ? "text-hl-ink" : "text-faint")}>
-                <Icon name={destination.icon} />
-              </span>
+              <StudioIcon name={destination.icon} size={18} className={active ? "shrink-0 text-pen" : "shrink-0"} />
               <span>{destination.label}</span>
             </Link>
           );
@@ -143,12 +83,10 @@ export function AdminNav() {
         <button
           type="button"
           onClick={() => setCreating(true)}
-          className="mt-1 flex min-h-11 items-center gap-3 rounded border border-dashed border-line-strong px-3 text-sm font-medium text-soft transition-colors hover:border-pen hover:text-pen"
+          className="mt-1 flex min-h-11 items-center gap-3 rounded border border-line-strong px-3 text-sm font-medium text-ink transition-colors hover:border-pen"
         >
-          <span aria-hidden className="flex w-[18px] shrink-0 justify-center text-base leading-none">
-            ＋
-          </span>
-          <span>Create</span>
+          <StudioIcon name="plus" size={18} />
+          New
         </button>
 
         <hr className="my-3 border-line" />
@@ -157,12 +95,10 @@ export function AdminNav() {
           const active = isDestinationActive(destination.href, pathname);
           return (
             <Link key={destination.href} href={destination.href} className={rowClass(active)}>
-              <span className={cn("shrink-0", active ? "text-hl-ink" : "text-faint")}>
-                <Icon name={destination.icon} />
-              </span>
+              <StudioIcon name={destination.icon} size={18} className={active ? "shrink-0 text-pen" : "shrink-0"} />
               <span>{destination.label}</span>
               {destination.id === "messages" && unread > 0 && (
-                <span className={cn("ml-auto rounded-full px-2 text-xs font-semibold leading-5 tnum", active ? "bg-hl-ink text-hl" : "bg-hl text-hl-ink")}>
+                <span className={cn("ml-auto rounded-full px-2 text-xs font-semibold leading-5 tnum", "bg-hl text-hl-ink")}>
                   {unread}<span className="sr-only"> new</span>
                 </span>
               )}

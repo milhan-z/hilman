@@ -46,18 +46,21 @@ export interface StudioDestination {
 /** The three you reach constantly. Rendered as tabs, and at the top of the rail. */
 export const PRIMARY_DESTINATIONS: StudioDestination[] = [
   { id: "home", label: "Home", href: "/admin", icon: "home" },
-  { id: "projects", label: "Projects", href: "/admin/projects", icon: "projects" },
+  { id: "projects", label: "Works", href: "/admin/projects", icon: "projects" },
   { id: "journal", label: "Journal", href: "/admin/journal", icon: "journal" },
 ];
 
 /** Everything else. Behind "More" on a phone, under a rule on a desktop. */
 export const SECONDARY_DESTINATIONS: StudioDestination[] = [
-  { id: "pages", label: "Pages", href: "/admin/pages", icon: "pages", detail: "Home, About and Connect" },
+  { id: "pages", label: "Pages", href: "/admin/pages", icon: "pages", detail: "Home, About, Connect and the Lab" },
   { id: "media", label: "Media library", href: "/admin/media", icon: "media" },
   { id: "taxonomy", label: "Tags", href: "/admin/taxonomy", icon: "taxonomy" },
   { id: "messages", label: "Messages", href: "/admin/messages", icon: "messages" },
   { id: "settings", label: "Settings", href: "/admin/settings", icon: "settings" },
 ];
+
+/** What the site calls one of them. The database says project and journal. */
+export const nounFor = (kind: "project" | "journal") => (kind === "project" ? "work" : "note");
 
 export const ALL_DESTINATIONS = [...PRIMARY_DESTINATIONS, ...SECONDARY_DESTINATIONS];
 

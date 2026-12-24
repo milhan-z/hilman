@@ -7,7 +7,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { CORE_PAGES, PAGE_SCHEMAS } from "../components/admin/page-schemas";
 import { LabIdeas } from "../components/lab/ideas";
 import { WallLoading } from "../components/lab/wall-still";
-import { SHIPPED_WORKS } from "../lib/shipped-works";
 import { LAB_PLAY, labIdeas } from "../lib/lab";
 import { PROFILE_DEFAULTS } from "../lib/profile";
 
@@ -82,7 +81,7 @@ test("the wall is honest about what it can do, and stoppable", () => {
 });
 
 test("the ideas it starts with are whole, and one of them can be tried", () => {
-  const ideas = labIdeas(PROFILE_DEFAULTS.lab.ideas, SHIPPED_WORKS.map((work) => work.slug));
+  const ideas = labIdeas(PROFILE_DEFAULTS.lab.ideas, ["bundle-of-joy", "roll-call"]);
   assert.ok(ideas.length >= 2);
   assert.equal(ideas[0].play, "wall");
   for (const idea of ideas) {

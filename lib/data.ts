@@ -1,7 +1,6 @@
 import { cache } from "react";
 import { mockJournal, mockPages, mockProjects, mockSettings, mockTags } from "./mock";
 import { isPublicJournalPost, isPublicProject, sanitizePublicSettings } from "./content-quality";
-import { shipsWorks, withShippedWorks } from "./shipped-works";
 import { curatedOrder } from "./works-order";
 import { resolveProfileData } from "./profile";
 import { createPublicClient } from "./supabase/public";
@@ -165,15 +164,13 @@ const getPublicProjects = cache(async (): Promise<Project[]> => {
     assertConfigured("works");
     const sb = createPublicClient();
     const [res, reads] = await Promise.all([
-      sb.from("projects").select(PROJECT_SELECT).eq("status", "published").order("sort_order"),
+      sb.from("projects").select(PROJECT_SELECT).eq("status", "published").order("sort_order").order("created_at", { ascending: false }),
       getReadCounts(),
     ]);
     const rows = (unwrap("works", res) ?? []).map((row: any) => ({ ...row, tags: mapTags(row) }));
     projects = withReads("project", await withBlocks("project", rows), reads);
   }
-  // And the ones that ship with the code: see lib/shipped-works.ts.
-  const shown = shipsWorks() ? withShippedWorks(projects) : projects;
-  return shown.filter(isPublicProject).sort(curatedOrder);
+  return projects.filter(isPublicProject).sort(curatedOrder);
 });
 
 export const getProjects = cache(async (filter?: { stream?: Stream; tag?: string }): Promise<Project[]> => {

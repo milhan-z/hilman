@@ -79,7 +79,7 @@ export function StarterPromptsSheet({
                 onClick={() => onShow(finding)}
                 className="flex w-full items-start gap-3 rounded-md border border-line bg-raise p-3.5 text-left transition-colors hover:border-pen active:bg-card-hover"
               >
-                <span className="mt-0.5 shrink-0 font-mono text-2xs uppercase tracking-wide text-pen">
+                <span className="mt-0.5 shrink-0 text-sm text-soft">
                   {finding.type}
                 </span>
                 <span className="min-w-0 flex-1">

@@ -39,7 +39,7 @@ export function SaveStatus({ state }: { state: SaveState }) {
   }
   return (
     <StatusLine tone={state.savedAt ? "good" : "neutral"}>
-      {state.savedAt ? `Synced ${relative(state.savedAt)}` : "No changes"}
+      {state.savedAt ? `Saved ${relative(state.savedAt)}, and on the site` : "No changes"}
     </StatusLine>
   );
 }

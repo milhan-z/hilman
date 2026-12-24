@@ -140,7 +140,7 @@ export const BLOCK_TEMPLATES: BlockTemplate[] = [
   },
   {
     id: "digital-lab",
-    name: "Code project case study",
+    name: "Code case study",
     description: "Problem, what you built, how it works, a look at the code, and links.",
     kind: "project",
     build: () => [

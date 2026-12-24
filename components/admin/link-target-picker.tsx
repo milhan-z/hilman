@@ -102,7 +102,7 @@ export function LinkTargetPicker({
                 : "border-line-strong bg-raise text-soft hover:text-ink"
             )}
           >
-            {value === "project" ? "Projects" : "Journal"}
+            {value === "project" ? "Works" : "Journal"}
           </button>
         ))}
       </div>
@@ -117,7 +117,7 @@ export function LinkTargetPicker({
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder={tab === "project" ? "Search projects" : "Search journal"}
+              placeholder={tab === "project" ? "Search works" : "Search journal"}
               className={inputCls}
             />
           )}
@@ -142,7 +142,7 @@ export function LinkTargetPicker({
                       <span className="block truncate text-2xs text-faint">{row.url}</span>
                     </span>
                     {!row.live && (
-                      <span className="shrink-0 rounded-full bg-hl px-2 py-0.5 font-mono text-2xs uppercase tracking-wide text-hl-ink">
+                      <span className="shrink-0 text-sm text-soft">
                         Draft
                       </span>
                     )}

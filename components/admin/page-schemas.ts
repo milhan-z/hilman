@@ -26,7 +26,7 @@ export interface ListColumn {
   clips?: boolean;
 }
 
-/** `group` starts a new part of the form: a heading above this field. */
+/** `group` starts a new part of the form, which folds under that name. */
 export type FieldSpec = { group?: string } & (
   | { kind: "text"; key: string; label: string; hint?: string; placeholder?: string }
   | { kind: "longtext"; key: string; label: string; hint?: string; rows?: number }
@@ -40,15 +40,20 @@ export type FieldSpec = { group?: string } & (
       hint?: string;
       itemLabel: string;
       columns: ListColumn[];
-      /** Long rows fold away, each under the first of these that has a value. */
-      foldUnder?: string[];
+      /** Rows fold away, each under the first of these that has a value. */
+      foldUnder: string[];
+      /** And these, in a quieter line under that name. */
+      foldDetail?: string[];
     }
 );
 
 export interface PageSchema {
   slug: string;
   title: string;
+  /** Above the form: how the page is put together. */
   blurb: string;
+  /** In the list of pages: what you find in it. */
+  line: string;
   fields: FieldSpec[];
 }
 
@@ -62,7 +67,8 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
   home: {
     slug: "home",
     title: "Home",
-    blurb: "One long scroll: your hello, a sentence, then the sheets below, one on top of the other. After them Home lists your works and notes by itself.",
+    blurb: "One long scroll, from top to bottom. After the sheets Home lists your works and notes by itself.",
+    line: "Your hello, the yellow page, the sheets, the footer",
     fields: [
       {
         group: "First screen",
@@ -98,6 +104,7 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         itemLabel: "Sheet",
         hint: "One thing about you per sheet, and one link further in. Five is plenty: every extra sheet makes Home longer.",
         foldUnder: ["tab", "title"],
+        foldDetail: ["title"],
         columns: [
           { key: "tab", label: "Word on the tab", placeholder: "Design" },
           { key: "look", label: "What lies on it", options: STORY_LOOKS.map((value) => ({ value, ...STORY_LOOK_CHOICES[value] })) },
@@ -119,9 +126,24 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
   about: {
     slug: "about",
     title: "About",
-    blurb:
-      "The whole page is a sheet of cream paper, styled after your old About Me page. Your photo is on a card clipped to it, with your introduction and the things you gravitate towards; your story is handwritten under it, ending on your note; where your curiosity goes and your work experience sit beside it. The people around you and your moments follow. Anything left empty is simply left out.",
+    blurb: "One sheet of cream paper, from top to bottom. What you leave empty is left out.",
+    line: "Your card, your story, your experience, your moments",
     fields: [
+      {
+        group: "The card",
+        kind: "longtext",
+        key: "lede",
+        label: "Introduction",
+        hint: "One sentence on the card, under “Hi, I’m Hilman.” No need to say your name again.",
+        rows: 2,
+      },
+      {
+        kind: "stringList",
+        key: "interests",
+        label: "Things you gravitate towards",
+        itemLabel: "Interest",
+        hint: "In a box on the card. One on each line, and short.",
+      },
       {
         kind: "media",
         key: "portrait_cutout",
@@ -132,26 +154,13 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
       { kind: "text", key: "portrait_alt", label: "Portrait description", hint: "Describe your photo for people using a screen reader." },
       { kind: "text", key: "portrait_caption", label: "Portrait caption", hint: "Optional. A few handwritten words under the photo." },
       {
-        kind: "longtext",
-        key: "lede",
-        label: "Introduction",
-        hint: "One sentence on the card, under “Hi, I’m Hilman.” No need to say your name again.",
-        rows: 3,
-      },
-      {
-        kind: "stringList",
-        key: "interests",
-        label: "Things you gravitate towards",
-        itemLabel: "Interest",
-        hint: "Listed in a box on the card. Short phrases work well.",
-      },
-      {
+        group: "Your story",
         kind: "stringList",
         key: "story",
         label: "Story",
         itemLabel: "Paragraph",
         multiline: true,
-        hint: "Handwritten on the sheet under the card. One entry per paragraph.",
+        hint: "Handwritten on the sheet under the card. An empty line starts a new paragraph.",
       },
       {
         kind: "text",
@@ -160,18 +169,22 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         hint: "One short line in your own voice, written in red at the end of your story.",
       },
       {
+        group: "Where your curiosity goes",
         kind: "stringList",
         key: "focus",
         label: "Focus areas",
         itemLabel: "Focus",
-        hint: "What you actually want to be hired for, beside your story under “Where my curiosity goes”. Keep it to three or four.",
+        hint: "What you actually want to be hired for. One on each line, three or four of them.",
       },
       {
+        group: "Work experience",
         kind: "objectList",
         key: "timeline",
         label: "Work experience",
         itemLabel: "Role",
-        hint: "Newest first: when, your role, and where. Shown on the sheet as a timeline.",
+        hint: "Newest first.",
+        foldUnder: ["text", "place"],
+        foldDetail: ["place", "year"],
         columns: [
           { key: "year", label: "When", placeholder: "July 2023 – July 2024" },
           { key: "text", label: "Role", multiline: true },
@@ -181,25 +194,23 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
           { key: "link_label", label: "Words on the link", placeholder: "How it went" },
         ],
       },
-      {
-        kind: "text",
-        key: "community_heading",
-        label: "People & community heading",
-        hint: "Introduce the people and shared experiences that matter to you.",
-      },
+      { group: "The people around you", kind: "text", key: "community_heading", label: "Heading" },
       {
         kind: "longtext",
         key: "community_story",
-        label: "People & community story",
-        hint: "Share what collaboration, organizations, or ITS Global Engagement mean to you. Keep it specific and true.",
-        rows: 6,
+        label: "About them",
+        hint: "What working with others, or ITS Global Engagement, means to you.",
+        rows: 5,
       },
       {
+        group: "Moments",
         kind: "objectList",
         key: "moments",
-        label: "Personal moments",
+        label: "Moments",
         itemLabel: "Moment",
-        hint: "A photo and a small story from your life. Photos are optional; a moment can be words alone.",
+        hint: "A small story from your life, with a photo or without one.",
+        foldUnder: ["title", "caption"],
+        foldDetail: ["caption"],
         columns: [
           { key: "title", label: "Moment title", placeholder: "A moment worth remembering" },
           { key: "image", label: "Photo", media: true },
@@ -207,7 +218,7 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
           { key: "caption", label: "The story", multiline: true },
         ],
       },
-      { kind: "url", key: "cv_url", label: "CV link", hint: "Optional. A public link to your CV." },
+      { group: "Your CV", kind: "url", key: "cv_url", label: "Link to it", hint: "A public link. Without one, About has no CV button." },
     ],
   },
 
@@ -215,8 +226,9 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
     slug: "connect",
     title: "Connect",
     blurb: "How people reach you, and what you're open to.",
+    line: "What you are open to, and how to write to you",
     fields: [
-      { kind: "longtext", key: "lede", label: "Lede", rows: 3 },
+      { kind: "longtext", key: "lede", label: "Introduction", rows: 3 },
       {
         kind: "longtext",
         key: "availability",
@@ -231,7 +243,8 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
   lab: {
     slug: "lab",
     title: "Lab",
-    blurb: "The wild ones: what you want to make, and what people can already try. Ink Field, the Doodle Pad and the three drawings stay under your ideas by themselves.",
+    blurb: "What you want to make, and what people can already try. Ink Field, the Doodle Pad and the three drawings stay under your ideas by themselves.",
+    line: "Your wild ideas",
     fields: [
       { kind: "longtext", key: "intro", label: "Introduction", hint: "One or two sentences beside the title.", rows: 3 },
       {
@@ -241,6 +254,7 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         itemLabel: "Idea",
         hint: "A title is enough to start. An idea people can try goes to the top by itself.",
         foldUnder: ["title"],
+        foldDetail: ["when"],
         columns: [
           { key: "title", label: "The idea", placeholder: "Somebody behind the wall" },
           { key: "when", label: "Since when", placeholder: "November 2026" },

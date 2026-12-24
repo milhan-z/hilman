@@ -90,7 +90,9 @@ export function useDragEdgeScroll({
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const next = window.scrollY + velocity;
       if (next < 0 || next > maxScroll) return;
-      window.scrollBy(0, velocity);
+      // Not the page's own smooth scrolling: that would start a new glide on
+      // every frame, and the row under the finger would trail behind it.
+      window.scrollBy({ top: velocity, behavior: "instant" });
     };
 
     // passive: this only reads the pointer; the drag itself is Motion's.
