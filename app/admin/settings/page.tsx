@@ -12,7 +12,7 @@ export default async function AdminSettingsPage() {
   return (
     <div>
       <h1 className="font-display text-2xl font-bold">Settings</h1>
-      <p className="mt-1 text-sm text-soft">Hero roles, social links, and navigation.</p>
+      <p className="mt-1 text-sm text-soft">Where to find you, and the site’s menu.</p>
       <div className="mt-5">
         <QueryError what="the current settings" error={error?.message} />
       </div>

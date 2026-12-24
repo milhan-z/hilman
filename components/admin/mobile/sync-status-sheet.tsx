@@ -94,7 +94,7 @@ export function SyncStatusSheet({
           <Step
             state={onDevice ? "done" : "pending"}
             label={`Saved on ${device}`}
-            detail={onDevice ? undefined : "Still only on screen — save to keep it."}
+            detail={onDevice ? undefined : "Still only on screen. Save to keep it."}
           />
           <Step
             state={withServer ? "done" : onDevice ? "pending" : "no"}
@@ -131,7 +131,7 @@ export function SyncStatusSheet({
             }}
             className="min-h-12 w-full rounded-md border border-red bg-red-soft text-sm font-semibold text-red"
           >
-            Something needs your decision — open sync
+            Something needs your decision. Open sync
           </button>
         )}
       </div>

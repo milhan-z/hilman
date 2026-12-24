@@ -54,7 +54,7 @@ export function DeferredLoading({ what }: { what: string }) {
 export function DeferredUnavailable() {
   return (
     <p role="alert" className="rounded-md border border-line bg-raise px-3.5 py-3 text-sm text-soft">
-      This part of the editor didn&apos;t load — it needs a connection the first time. Reload
+      This part of the editor didn&apos;t load. It needs a connection the first time. Reload
       when you&apos;re back online.
     </p>
   );

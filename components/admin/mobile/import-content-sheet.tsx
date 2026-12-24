@@ -233,7 +233,7 @@ export function ImportContentSheet({
 
           {summary.refused.length > 0 && (
             <p className="rounded-md border border-line bg-raise p-3 text-xs leading-relaxed text-soft">
-              This document also carried {summary.refused.join(", ")}. Studio ignored those —
+              This document also carried {summary.refused.join(", ")}. Studio ignored those:
               importing never changes what is published or which entry this is.
             </p>
           )}

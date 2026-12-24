@@ -278,7 +278,7 @@ function JsonField({
           }
         }}
       />
-      {invalid && <span className="mt-1 block text-xs text-red">Invalid JSON — changes not applied yet.</span>}
+      {invalid && <span className="mt-1 block text-xs text-red">Invalid JSON. Changes not applied yet.</span>}
     </Field>
   );
 }
@@ -476,7 +476,7 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
   gallery: ({ data, onChange }) => <GalleryEditor data={data} onChange={onChange} />,
   youtube: ({ data, onChange }) => (
     <div className="grid gap-3 sm:grid-cols-2">
-      <Field label="YouTube ID or link" hint="Paste the id, the watch/share URL, or the full <iframe> — I'll find the id.">
+      <Field label="YouTube ID or link" hint="Paste the id, the watch/share URL, or the full <iframe>. I'll find the id.">
         <TextInput value={data.youtube_id ?? ""} onChange={(e) => onChange({ ...data, youtube_id: e.target.value })} />
       </Field>
       <Field label="Caption">
@@ -490,8 +490,8 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Fit" hint="How the clip fills its frame.">
           <Select value={data.fit ?? "cover"} onChange={(e) => onChange({ ...data, fit: e.target.value })}>
-            <option value="cover">Cover — fills the frame, may crop</option>
-            <option value="contain">Contain — shows the whole clip</option>
+            <option value="cover">Cover: fills the frame, may crop</option>
+            <option value="contain">Contain: shows the whole clip</option>
           </Select>
         </Field>
         <Field label="Caption">
@@ -499,7 +499,7 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
         </Field>
       </div>
       <p className="text-xs text-faint">
-        Always plays muted, looping and silent — that's what makes it a Loop Clip rather than a Video.
+        Always plays muted, looping and silent. That's what makes it a Loop Clip rather than a Video.
         For anything with sound or longer than a minute, use the YouTube block instead.
       </p>
     </div>
@@ -512,7 +512,7 @@ const EDITORS: Record<BlockType, (p: EditorProps) => React.JSX.Element> = {
       >
         <TextArea rows={3} value={data.url ?? ""} onChange={(e) => onChange({ ...data, url: e.target.value })} />
       </Field>
-      <Field label="Provider (optional)" hint="Just for the accessible title — e.g. figma, codepen.">
+      <Field label="Provider (optional)" hint="Just for the accessible title, e.g. figma, codepen.">
         <TextInput value={data.provider ?? ""} placeholder="figma, codepen…" onChange={(e) => onChange({ ...data, provider: e.target.value })} />
       </Field>
     </div>

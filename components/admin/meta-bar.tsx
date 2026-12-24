@@ -5,6 +5,7 @@ import { PublicationDateField } from "./publication-date-field";
 import { readTimeLabel } from "@/lib/read-time-core";
 import { CheckRow, Field, Select, TextArea, TextInput } from "./fields";
 import { MediaField } from "./block-editors";
+import { ProjectLinksField } from "./project-links-field";
 import { TagField } from "./tag-field";
 import { PublishBadge } from "./mobile/status-line";
 import type { EditorDoc, EditorPatch } from "./editor-doc";
@@ -168,18 +169,22 @@ export function MetaBar({ kind, doc, patch, allTags, published, readingMinutes }
                 />
               </Field>
               <div className="sm:col-span-2">
+                <ProjectLinksField doc={doc} patch={patch} />
+              </div>
+              <details className="sm:col-span-2">
+                <summary className="flex min-h-11 cursor-pointer items-center text-sm text-soft hover:text-ink">Everything as JSON</summary>
                 <Field
-                  label="Meta (JSON)"
-                  hint='{ "role": "…", "tools": ["…"], "client": "…", "links": [{ "label": "…", "url": "…" }] }'
+                  label="Extra details (JSON)"
+                  hint="Your role, the tools, who it was for and the links, all in one text. The fields above and on the page write it for you."
                 >
                   <TextArea
-                    rows={4}
+                    rows={5}
                     className="font-mono text-sm"
                     value={doc.rawMeta}
                     onChange={(event) => patch({ rawMeta: event.target.value })}
                   />
                 </Field>
-              </div>
+              </details>
             </>
           ) : (
             /* Read-only: the words decide this, not the author. */

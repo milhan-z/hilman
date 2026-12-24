@@ -31,7 +31,7 @@ export function DeleteButton({
         type="button"
         disabled={pending}
         onClick={() => startTransition(() => onConfirm())}
-        className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded bg-red px-3 py-1.5 font-medium text-white disabled:opacity-50"
+        className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded bg-red px-3 py-1.5 font-medium text-red-ink disabled:opacity-50"
       >
         {pending ? "Deleting…" : "Yes, delete"}
       </button>

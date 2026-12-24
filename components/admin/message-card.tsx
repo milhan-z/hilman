@@ -4,13 +4,15 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteMessage, setMessageStatus, type MessageStatus } from "@/app/admin/actions";
 import { formatDate } from "@/lib/utils";
+import { refreshUnreadMessages } from "./use-unread-messages";
 
 /**
  * One message, with a lifecycle.
  *
  * The dashboard used to offer a single "Dismiss Message" button that deleted
  * the row. Handling a message and destroying it are different intentions, so
- * they are now different buttons — and the destructive one asks first.
+ * they are now different buttons — and the destructive one asks first, and
+ * is only offered for a message that has already been archived.
  */
 
 export interface InboxMessage {
@@ -47,13 +49,7 @@ export function StatusPill({ status }: { status: MessageStatus }) {
   );
 }
 
-export function MessageCard({
-  message,
-  compact = false,
-}: {
-  message: InboxMessage;
-  compact?: boolean;
-}) {
+export function MessageCard({ message }: { message: InboxMessage }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +61,10 @@ export function MessageCard({
     startTransition(async () => {
       const res = await setMessageStatus(message.id, to);
       if (res.status === "error") setError(res.message ?? "Could not update this message.");
-      else router.refresh();
+      else {
+        void refreshUnreadMessages();
+        router.refresh();
+      }
     });
   }
 
@@ -85,12 +84,11 @@ export function MessageCard({
 
   return (
     <li
-      className={`rounded-lg border bg-surface shadow-card ${
-        status === "new" ? "border-hl" : "border-line"
-      } ${compact ? "p-3" : "p-5"}`}
+      id={`message-${message.id}`}
+      className={`scroll-mt-20 rounded-lg border bg-surface p-5 shadow-card ${status === "new" ? "border-hl" : "border-line"}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className={compact ? "text-xs font-semibold" : "font-medium"}>
+        <p className="font-medium">
           {message.name}{" "}
           <a
             href={mailto}
@@ -105,13 +103,7 @@ export function MessageCard({
         </div>
       </div>
 
-      <p
-        className={`mt-3 whitespace-pre-wrap leading-relaxed text-soft ${
-          compact ? "line-clamp-3 text-xs" : "text-sm"
-        }`}
-      >
-        {message.body}
-      </p>
+      <p className="mt-3 whitespace-pre-wrap leading-relaxed text-ink">{message.body}</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <a href={mailto} className={`${action} no-underline`}>
@@ -146,14 +138,18 @@ export function MessageCard({
             Unarchive
           </button>
         )}
-        <button
-          type="button"
-          className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 ml-auto rounded border border-line px-2.5 py-1.5 text-xs text-red transition-colors hover:border-red disabled:opacity-50"
-          disabled={pending}
-          onClick={() => setConfirming(true)}
-        >
-          Delete permanently
-        </button>
+        {/* Only what has already been put away can be destroyed, so the button
+            that cannot be undone never sits beside the ones used every day. */}
+        {status === "archived" && (
+          <button
+            type="button"
+            className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 ml-auto rounded border border-line px-2.5 py-1.5 text-xs text-red transition-colors hover:border-red disabled:opacity-50"
+            disabled={pending}
+            onClick={() => setConfirming(true)}
+          >
+            Delete permanently
+          </button>
+        )}
       </div>
 
       {confirming && (
@@ -162,14 +158,14 @@ export function MessageCard({
             Delete this message from {message.name} for good?
           </p>
           <p className="mt-1 text-soft">
-            It cannot be recovered. Archiving keeps it out of the way without destroying it.
+            It cannot be recovered. Left here, it stays out of the way.
           </p>
           <div className="mt-2.5 flex gap-2">
             <button
               type="button"
               onClick={destroy}
               disabled={pending}
-              className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded bg-red px-2.5 py-1 font-semibold text-[#220603] disabled:opacity-50"
+              className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded bg-red px-2.5 py-1 font-semibold text-red-ink disabled:opacity-50"
             >
               {pending ? "Deleting…" : "Delete permanently"}
             </button>

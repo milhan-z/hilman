@@ -15,7 +15,7 @@ export default async function AdminMediaPage() {
     <div className="max-w-5xl">
       <h1 className="font-display text-2xl font-bold">Media library</h1>
       <p className="mt-1 text-sm text-soft">
-        Upload to Cloudinary (signed, server-side), set alt text, copy ids into blocks.
+        Every photo and file on the site. Open one to describe it, see where it is used, or delete it.
       </p>
       {!cloudinaryConfigured() && (
         <p className="mt-4 rounded border border-hl bg-hl-soft px-4 py-3 text-sm">

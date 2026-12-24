@@ -183,6 +183,7 @@ export function ContentDirectory({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={searchPlaceholder}
+          aria-label={searchPlaceholder}
           // text-base: Safari zooms the page into any field smaller than 16px.
           className="min-h-12 w-full rounded-md border border-line bg-raise px-3.5 text-base text-ink outline-none transition-colors focus:border-pen"
         />
@@ -336,7 +337,7 @@ export function ContentDirectory({
         open={menuItem !== null}
         onClose={() => setMenuFor(null)}
         title={menuItem?.title || "Untitled"}
-        subtitle={menuItem?.status === "published" ? "Live on the site" : "Draft — only you can see it"}
+        subtitle={menuItem?.status === "published" ? "Live on the site" : "Draft, only you can see it"}
         items={menuItem ? rowActions(menuItem) : []}
       />
 

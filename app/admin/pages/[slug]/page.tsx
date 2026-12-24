@@ -47,7 +47,7 @@ export default async function PageEditorPage(props: { params: Promise<{ slug: st
           This page doesn&apos;t exist in the database yet.
         </p>
         <InitPagesButton missing={[params.slug]} />
-        <Link href="/admin/pages" className="inline-block text-sm text-pen hover:underline">
+        <Link href="/admin/pages" className="inline-flex min-h-11 items-center text-sm text-pen hover:underline">
           ← All pages
         </Link>
       </div>
@@ -56,9 +56,9 @@ export default async function PageEditorPage(props: { params: Promise<{ slug: st
 
   return (
     <div className="max-w-3xl">
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-bold">Edit page: {page.title}</h1>
-        <Link href="/admin/pages" className="text-sm text-pen hover:underline">
+        <Link href="/admin/pages" className="inline-flex min-h-11 items-center text-sm text-pen hover:underline">
           ← All pages
         </Link>
       </div>

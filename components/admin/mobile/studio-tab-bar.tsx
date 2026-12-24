@@ -14,6 +14,7 @@ import {
   isDestinationActive,
 } from "@/lib/studio-nav";
 import { cn } from "@/lib/utils";
+import { useUnreadMessages } from "../use-unread-messages";
 
 /**
  * The studio's bottom navigation.
@@ -108,6 +109,7 @@ export function StudioTabBar() {
   const [pressed, setPressed] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const unread = useUnreadMessages();
 
   // Once the router catches up, the real pathname takes over again.
   useEffect(() => {
@@ -188,7 +190,16 @@ export function StudioTabBar() {
               false
             )}
           >
-            <Icon name="more" />
+            <span className="relative">
+              <Icon name="more" />
+              {/* A note waiting behind this button, said on the button. */}
+              {unread > 0 && (
+                <span className="absolute -right-3.5 -top-1.5 min-w-[1.1rem] rounded-full bg-hl px-1 text-center font-body text-[0.7rem] font-semibold leading-[1.1rem] text-hl-ink">
+                  {unread > 9 ? "9+" : unread}
+                  <span className="sr-only"> new {unread === 1 ? "message" : "messages"}</span>
+                </span>
+              )}
+            </span>
             More
           </button>
         </div>
@@ -205,7 +216,7 @@ export function StudioTabBar() {
             detail: "Everything in the studio",
             onSelect: () => window.dispatchEvent(new Event("hilman:cmdk")),
           },
-          ...MORE_ITEMS,
+          ...MORE_ITEMS.map((item) => (item.id === "messages" && unread > 0 ? { ...item, detail: `${unread} new` } : item)),
           { id: "site", label: "View the site", href: "/", external: true },
         ]}
       />

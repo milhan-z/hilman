@@ -31,7 +31,7 @@ const STATIC_ITEMS: PaletteItem[] = [
   { key: "go-journal", label: "Journal", group: "Go to", href: "/admin/journal" },
   { key: "go-pages", label: "Pages", group: "Go to", href: "/admin/pages" },
   { key: "go-media", label: "Media library", group: "Go to", href: "/admin/media" },
-  { key: "go-taxonomy", label: "Tags & categories", group: "Go to", href: "/admin/taxonomy" },
+  { key: "go-taxonomy", label: "Tags", group: "Go to", href: "/admin/taxonomy" },
   { key: "go-messages", label: "Messages", group: "Go to", href: "/admin/messages" },
   { key: "go-settings", label: "Settings", group: "Go to", href: "/admin/settings" },
   { key: "view-site", label: "View live site ↗", group: "Go to", href: "/" },

@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { MessageCard, type InboxMessage } from "@/components/admin/message-card";
+import { InboxList } from "@/components/admin/inbox-list";
+import type { InboxMessage } from "@/components/admin/message-card";
 import { checkOwnerForRender } from "@/lib/owner";
 import { cloudinaryConfigured } from "@/lib/cloudinary-server";
 import { siteUrl, siteUrlIsPlaceholder } from "@/lib/site";
@@ -168,15 +169,11 @@ async function SiteState() {
         <section className="space-y-2.5">
           <div className="flex items-baseline justify-between gap-3">
             <SectionHeading>Inbox</SectionHeading>
-            <Link href="/admin/messages" prefetch={false} className="font-mono text-2xs text-pen">
+            <Link href="/admin/messages" prefetch={false} className="inline-flex min-h-11 items-center text-sm text-pen">
               All messages →
             </Link>
           </div>
-          <ul className="space-y-3 rounded-lg border border-line bg-surface p-4">
-            {inbox.map((message) => (
-              <MessageCard key={message.id} message={message} compact />
-            ))}
-          </ul>
+          <InboxList messages={inbox} />
         </section>
       )}
 
@@ -338,7 +335,7 @@ function Warnings({
   if (dbError) {
     items.push({
       title: "The database returned an error",
-      body: `${dbError} — counts and lists on this page may be incomplete.`,
+      body: `${dbError}. Counts and lists on this page may be incomplete.`,
     });
   }
   if (statusColumnMissing) {

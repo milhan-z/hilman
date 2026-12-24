@@ -40,6 +40,7 @@ export function MetaPair({
         <input
           type="text"
           value={draft ?? value}
+          aria-label={label}
           onChange={(event) => {
             setDraft(event.target.value);
             onChange(event.target.value);

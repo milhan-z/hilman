@@ -474,6 +474,7 @@ export function EditableBlock({
 
   return (
     <Reorder.Item
+      as="div"
       value={block}
       dragListener={false}
       dragControls={dragControls}

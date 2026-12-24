@@ -59,7 +59,7 @@ export function QuickCreateSheet({
       <ul className="space-y-1.5">
         <Choice
           label="Quick note"
-          detail="Catch a thought — title optional"
+          detail="Catch a thought, title optional"
           glyph="✎"
           onSelect={() => setMode("note")}
         />
@@ -164,7 +164,7 @@ function QuickNote({
 
   async function save() {
     if (!effectiveTitle) {
-      setError("Write something first — the first line becomes the title.");
+      setError("Write something first. The first line becomes the title.");
       return;
     }
     setBusy(true);
@@ -296,7 +296,7 @@ function QuickNote({
 
         <label className="block">
           <span className="mb-1.5 block font-mono text-2xs uppercase tracking-widest text-faint">
-            Title — optional
+            Title (optional)
           </span>
           <input
             type="text"

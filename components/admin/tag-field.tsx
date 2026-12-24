@@ -157,7 +157,7 @@ export function TagField({
       )}
       {read.truncated && (
         <p className="mt-1.5 text-xs text-red" role="status">
-          An entry can have {MAX_TAGS} tags — the rest are left off.
+          An entry can have {MAX_TAGS} tags. The rest are left off.
         </p>
       )}
 
@@ -183,7 +183,7 @@ export function TagField({
             ))}
             {matching.length > suggestions.length && (
               <span className="inline-flex min-h-11 items-center px-1.5 text-xs text-faint">
-                +{matching.length - suggestions.length} more — type to find them
+                +{matching.length - suggestions.length} more, type to find them
               </span>
             )}
           </div>

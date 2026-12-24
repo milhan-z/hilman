@@ -134,7 +134,7 @@ export function PendingPhoto({
             aria-hidden
             className={cn("h-2 w-2 rounded-full", entry.blocked ? "bg-red" : "animate-pulse bg-hl")}
           />
-          {entry.blocked ? "Upload refused" : "On this phone — waiting to upload"}
+          {entry.blocked ? "Upload refused" : "On this phone, waiting to upload"}
         </span>
         {onDiscard && (
           <button
@@ -193,7 +193,7 @@ export function PendingClip({
             aria-hidden
             className={cn("h-2 w-2 rounded-full", entry.blocked ? "bg-red" : "animate-pulse bg-hl")}
           />
-          {entry.blocked ? "Upload refused" : "On this phone — waiting to upload"}
+          {entry.blocked ? "Upload refused" : "On this phone, waiting to upload"}
         </span>
         {onDiscard && (
           <button
@@ -253,7 +253,7 @@ export function PendingRecording({
             aria-hidden
             className={cn("h-2 w-2 rounded-full", entry.blocked ? "bg-red" : "animate-pulse bg-hl")}
           />
-          {entry.blocked ? "Upload refused" : "Saved on this device — waiting to upload"}
+          {entry.blocked ? "Upload refused" : "Saved on this device, waiting to upload"}
         </span>
         {onDiscard && (
           <button

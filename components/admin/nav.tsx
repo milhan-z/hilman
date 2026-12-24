@@ -11,6 +11,7 @@ import {
   type StudioIcon,
 } from "@/lib/studio-nav";
 import { cn } from "@/lib/utils";
+import { useUnreadMessages } from "./use-unread-messages";
 
 /**
  * The studio's navigation, as a desktop rail.
@@ -104,6 +105,7 @@ const rowClass = (active: boolean) =>
 export function AdminNav() {
   const pathname = usePathname();
   const [creating, setCreating] = useState(false);
+  const unread = useUnreadMessages();
 
   return (
     <>
@@ -159,6 +161,11 @@ export function AdminNav() {
                 <Icon name={destination.icon} />
               </span>
               <span>{destination.label}</span>
+              {destination.id === "messages" && unread > 0 && (
+                <span className={cn("ml-auto rounded-full px-2 text-xs font-semibold leading-5 tnum", active ? "bg-hl-ink text-hl" : "bg-hl text-hl-ink")}>
+                  {unread}<span className="sr-only"> new</span>
+                </span>
+              )}
             </Link>
           );
         })}

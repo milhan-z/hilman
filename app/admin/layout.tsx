@@ -149,11 +149,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
           <div className="border-t border-line p-5">
             <p className="truncate text-xs text-faint">{user.email}</p>
-            <div className="mt-3 flex items-center gap-4 text-sm">
-              <Link href="/" className="text-pen hover:underline">
+            <div className="mt-1 flex items-center gap-4 text-sm">
+              <Link href="/" className="inline-flex min-h-11 items-center text-pen hover:underline">
                 View site ↗
               </Link>
-              <SignOutButton />
+              <SignOutButton className="min-h-11" />
             </div>
           </div>
         </aside>
