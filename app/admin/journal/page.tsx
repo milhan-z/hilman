@@ -40,6 +40,7 @@ export default async function AdminJournalPage() {
           slug: post.slug,
           status: post.status,
           featured: post.featured,
+          image: post.cover_public_id,
           meta: [
             post.status === "published" && post.published_at
               ? formatDate(post.published_at)

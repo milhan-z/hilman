@@ -59,7 +59,7 @@ export function QuickCreateSheet({
     <MobileSheet open={open} onClose={onClose} title="Add something">
       <ul className="divide-y divide-line">
         <Choice label="Quick note" detail="A thought, before it is gone" icon="note" onSelect={() => setMode("note")} />
-        <Choice label="Project" detail="A work with its own page" icon="projects" href="/admin/projects/new" />
+        <Choice label="Work" detail="A work with its own page" icon="projects" href="/admin/projects/new" />
         <Choice label="Journal entry" detail="A story, long or short" icon="journal" href="/admin/journal/new" />
         <Choice label="Photo or file" detail="Straight to the library" icon="media" href="/admin/media" />
       </ul>

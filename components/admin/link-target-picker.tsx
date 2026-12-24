@@ -102,7 +102,7 @@ export function LinkTargetPicker({
                 : "border-line-strong bg-raise text-soft hover:text-ink"
             )}
           >
-            {value === "project" ? "Projects" : "Journal"}
+            {value === "project" ? "Works" : "Journal"}
           </button>
         ))}
       </div>
@@ -117,7 +117,7 @@ export function LinkTargetPicker({
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder={tab === "project" ? "Search projects" : "Search journal"}
+              placeholder={tab === "project" ? "Search works" : "Search journal"}
               className={inputCls}
             />
           )}

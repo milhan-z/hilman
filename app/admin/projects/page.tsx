@@ -5,9 +5,10 @@ import { findHiddenPublished } from "@/lib/studio-visibility";
 import { readCountsFor } from "@/lib/studio-reads";
 import { formatReaders } from "@/lib/readers";
 import { STREAMS, type Stream } from "@/lib/types";
+import { curatedOrder } from "@/lib/works-order";
 
 export const metadata = {
-  title: "Projects — Studio",
+  title: "Works — Studio",
 };
 
 export default async function AdminProjectsPage() {
@@ -15,7 +16,7 @@ export default async function AdminProjectsPage() {
   // Selecting everything so the public-visibility check sees the same content
   // the public reads do; the list itself is mapped down before it crosses to
   // the client.
-  const { data: projects, error } = await supabase.from("projects").select("*").order("sort_order");
+  const { data: projects, error } = await supabase.from("projects").select("*").order("sort_order").order("created_at", { ascending: false });
 
   const [hidden, reads] = await Promise.all([
     findHiddenPublished("project", projects ?? []),
@@ -24,24 +25,25 @@ export default async function AdminProjectsPage() {
 
   return (
     <div className="space-y-5">
-      <QueryError what="the project list" error={error?.message} />
+      <QueryError what="your works" error={error?.message} />
       <ContentDirectory
         kind="project"
-        title="Projects"
+        title="Works"
         newHref="/admin/projects/new"
         publicBase="/works"
-        searchPlaceholder="Search projects"
+        searchPlaceholder="Search works"
         groups={Object.entries(STREAMS).map(([value, stream]) => ({
           value,
           label: stream.name,
         }))}
-        items={(projects ?? []).map((project) => ({
+        items={(projects ?? []).sort(curatedOrder).map((project) => ({
           id: project.id,
           title: project.title,
           slug: project.slug,
           status: project.status,
           featured: project.featured,
           group: project.stream,
+          image: project.thumbnail_public_id || project.cover_public_id,
           meta: [
             STREAMS[project.stream as Stream]?.name ?? project.stream,
             project.year,

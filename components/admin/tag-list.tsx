@@ -37,7 +37,7 @@ export function TagList({ tags }: { tags: TagUse[] }) {
   }
 
   if (tags.length === 0) {
-    return <p className="mt-5 rounded border border-dashed border-line-strong p-8 text-center text-sm text-soft">No tags yet. They are also made while you write, in the Tags field of a project or a note.</p>;
+    return <p className="mt-5 rounded border border-dashed border-line-strong p-8 text-center text-sm text-soft">No tags yet. They are also made while you write, in the Tags field of a work or a note.</p>;
   }
 
   return (

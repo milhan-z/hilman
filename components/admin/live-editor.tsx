@@ -1207,8 +1207,8 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                           oneLine
                           value={doc.title}
                           onChange={(title) => patch({ title })}
-                          aria-label="Project title"
-                          placeholder="Project title"
+                          aria-label="Title of the work"
+                          placeholder="Title of the work"
                           className="mt-2 border-transparent font-display text-3xl font-bold leading-tight tracking-tight text-ink hover:border-line sm:text-4xl"
                         />
                         <GrowingText

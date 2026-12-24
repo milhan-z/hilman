@@ -85,7 +85,7 @@ export function ProjectLinksField({ doc, patch }: { doc: EditorDoc; patch: Edito
           Add a link
         </button>
       </div>
-      <p className="mt-1.5 text-xs text-soft">Buttons at the top of the project’s page, in this order.</p>
+      <p className="mt-1.5 text-xs text-soft">Buttons at the top of the work’s page, in this order.</p>
     </fieldset>
   );
 }

@@ -165,7 +165,7 @@ const getPublicProjects = cache(async (): Promise<Project[]> => {
     assertConfigured("works");
     const sb = createPublicClient();
     const [res, reads] = await Promise.all([
-      sb.from("projects").select(PROJECT_SELECT).eq("status", "published").order("sort_order"),
+      sb.from("projects").select(PROJECT_SELECT).eq("status", "published").order("sort_order").order("created_at", { ascending: false }),
       getReadCounts(),
     ]);
     const rows = (unwrap("works", res) ?? []).map((row: any) => ({ ...row, tags: mapTags(row) }));

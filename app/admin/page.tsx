@@ -126,7 +126,7 @@ async function Recent() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-ink">{row.title}</span>
                 <span className="mt-0.5 block text-xs text-faint">
-                  {row.kind === "project" ? "Project" : "Journal"} · {relative(row.updated_at)}
+                  {row.kind === "project" ? "Work" : "Note"} · {relative(row.updated_at)}
                 </span>
               </span>
               <PublishBadge label={row.status === "published" ? "Live" : "Draft"} />
@@ -190,7 +190,7 @@ async function SiteState() {
         </summary>
         <div className="border-t border-line p-4">
           <dl className="grid grid-cols-3 gap-3 text-center">
-            <Count label="Projects" value={projects.error ? null : projects.count ?? 0} href="/admin/projects" />
+            <Count label="Works" value={projects.error ? null : projects.count ?? 0} href="/admin/projects" />
             <Count label="Journal" value={journal.error ? null : journal.count ?? 0} href="/admin/journal" />
             <Count label="Messages" value={inbox.length} href="/admin/messages" />
           </dl>
@@ -247,7 +247,7 @@ async function HiddenFromSite() {
       <div className="mt-3 flex gap-4 text-sm text-pen">
         {hiddenProjects.size > 0 && (
           <Link href="/admin/projects" prefetch={false} className="underline-offset-4 hover:underline">
-            Projects →
+            Works →
           </Link>
         )}
         {hiddenJournal.size > 0 && (

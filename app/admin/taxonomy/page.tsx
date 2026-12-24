@@ -23,7 +23,7 @@ export default async function AdminTaxonomyPage() {
   return (
     <div className="max-w-2xl">
       <h1 className="font-display text-2xl font-bold">Tags</h1>
-      <p className="mt-1 text-sm text-soft">Words that tie projects and notes together. On the site they lead to everything that carries them.</p>
+      <p className="mt-1 text-sm text-soft">Words that tie works and notes together. On the site they lead to everything that carries them.</p>
       <div className="mt-5">
         <QueryError what="the tags" error={tags.error?.message} />
       </div>

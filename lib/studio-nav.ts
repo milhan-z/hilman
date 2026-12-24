@@ -46,7 +46,7 @@ export interface StudioDestination {
 /** The three you reach constantly. Rendered as tabs, and at the top of the rail. */
 export const PRIMARY_DESTINATIONS: StudioDestination[] = [
   { id: "home", label: "Home", href: "/admin", icon: "home" },
-  { id: "projects", label: "Projects", href: "/admin/projects", icon: "projects" },
+  { id: "projects", label: "Works", href: "/admin/projects", icon: "projects" },
   { id: "journal", label: "Journal", href: "/admin/journal", icon: "journal" },
 ];
 

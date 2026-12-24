@@ -24,10 +24,10 @@ interface PaletteItem {
 }
 
 const STATIC_ITEMS: PaletteItem[] = [
-  { key: "new-project", label: "New project", group: "Create", href: "/admin/projects/new", hint: "draft a case study" },
+  { key: "new-project", label: "New work", group: "Create", href: "/admin/projects/new", hint: "draft a case study" },
   { key: "new-journal", label: "New journal entry", group: "Create", href: "/admin/journal/new", hint: "write a note" },
   { key: "go-home", label: "Home", group: "Go to", href: "/admin" },
-  { key: "go-projects", label: "Projects", group: "Go to", href: "/admin/projects" },
+  { key: "go-projects", label: "Works", group: "Go to", href: "/admin/projects" },
   { key: "go-journal", label: "Journal", group: "Go to", href: "/admin/journal" },
   { key: "go-pages", label: "Pages", group: "Go to", href: "/admin/pages" },
   { key: "go-media", label: "Media library", group: "Go to", href: "/admin/media" },
@@ -88,7 +88,7 @@ export function CommandPalette() {
       ...(index?.projects ?? []).map((p) => ({
         key: `p-${p.id}`,
         label: p.title,
-        group: "Projects",
+        group: "Works",
         href: `/admin/projects/${p.id}`,
         status: p.status,
       })),
@@ -175,7 +175,7 @@ export function CommandPalette() {
               setActive(0);
             }}
             onKeyDown={onInputKey}
-            placeholder="Jump to anything… (projects, journal, pages, actions)"
+            placeholder="Jump to anything… (works, notes, pages, actions)"
             className="min-h-[52px] w-full bg-transparent text-base text-ink outline-none placeholder:text-faint"
             aria-label="Search the studio"
           />

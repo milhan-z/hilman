@@ -52,7 +52,7 @@ test("ids are unique, because both chromes key on them", () => {
 test("the three the phone puts in the tab bar are the three the rail leads with", () => {
   assert.deepEqual(
     PRIMARY_DESTINATIONS.map((d) => d.label),
-    ["Home", "Projects", "Journal"]
+    ["Home", "Works", "Journal"]
   );
 });
 

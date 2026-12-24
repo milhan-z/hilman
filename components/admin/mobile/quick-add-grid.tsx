@@ -30,7 +30,7 @@ export function QuickAddGrid() {
           <span className="text-xs text-faint">Catch a thought</span>
         </button>
         <Link href="/admin/projects/new" prefetch={false} className={TILE}>
-          <span className="text-sm font-semibold text-ink">＋ Project</span>
+          <span className="text-sm font-semibold text-ink">＋ Work</span>
           <span className="text-xs text-faint">A case study</span>
         </Link>
         <Link href="/admin/journal/new" prefetch={false} className={TILE}>
