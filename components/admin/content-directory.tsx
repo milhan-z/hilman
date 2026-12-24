@@ -13,6 +13,7 @@ import { StudioIcon } from "./studio-icon";
 import { useSyncState } from "./studio-runtime";
 import { Thumb } from "./thumb";
 import { arrangeProjects, bulkDeleteItems, bulkUpdateItems } from "@/app/admin/actions";
+import { nounFor } from "@/lib/studio-nav";
 import { cn } from "@/lib/utils";
 
 /**
@@ -191,7 +192,7 @@ export function ContentDirectory({ kind, title, items, newHref, publicBase, grou
   }
 
   const menuItem = all.find((item) => item.id === menuFor) ?? null;
-  const name = kind === "project" ? "work" : "note";
+  const name = nounFor(kind);
 
   const tools =
     mode === "select" ? (

@@ -420,6 +420,12 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
 }
 
 @layer base {
+  /* Tailwind's own is a blue grey that belongs to neither theme. */
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--faint);
+    opacity: 1;
+  }
   /* The site's header stays on top of whatever is scrolled under it. Without
      this, a link reached backwards with the keyboard, or an address with a #,
      stops exactly behind it. Its height, its line and a little air. */

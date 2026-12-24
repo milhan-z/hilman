@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
 import type { DirectoryItem } from "./content-directory";
+import { useDragEdgeScroll } from "./mobile/use-drag-edge-scroll";
 import { Thumb } from "./thumb";
 import { describePosition } from "@/lib/studio-gestures";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,9 @@ export function ArrangeWorks({ items, saving, onSave, onCancel }: { items: Direc
   const byId = new Map(items.map((item) => [item.id, item]));
   const [order, setOrder] = useState(() => items.filter((item) => !item.featured).map((item) => item.id));
   const [announcement, setAnnouncement] = useState("");
+  const [lifted, setLifted] = useState<string | null>(null);
+  // The header is above the list, the tab bar and these two buttons below it.
+  useDragEdgeScroll({ active: lifted !== null, topInset: 64, bottomInset: 140 });
 
   const move = (id: string, step: -1 | 1) => {
     const from = order.indexOf(id);
@@ -51,7 +55,7 @@ export function ArrangeWorks({ items, saving, onSave, onCancel }: { items: Direc
         ))}
         <Reorder.Group as="ol" axis="y" values={order} onReorder={setOrder} className="divide-y divide-line">
           {order.map((id, index) => (
-            <Row key={id} item={byId.get(id)!} first={index === 0} last={index === order.length - 1} onMove={(step) => move(id, step)} />
+            <Row key={id} item={byId.get(id)!} first={index === 0} last={index === order.length - 1} lifted={lifted === id} onLift={(on) => setLifted(on ? id : null)} onMove={(step) => move(id, step)} />
           ))}
         </Reorder.Group>
       </div>
@@ -70,9 +74,8 @@ export function ArrangeWorks({ items, saving, onSave, onCancel }: { items: Direc
   );
 }
 
-function Row({ item, first, last, onMove }: { item: DirectoryItem; first: boolean; last: boolean; onMove: (step: -1 | 1) => void }) {
+function Row({ item, first, last, lifted, onLift, onMove }: { item: DirectoryItem; first: boolean; last: boolean; lifted: boolean; onLift: (on: boolean) => void; onMove: (step: -1 | 1) => void }) {
   const controls = useDragControls();
-  const [lifted, setLifted] = useState(false);
   const step = "flex min-h-12 min-w-11 items-center justify-center rounded text-soft transition-colors hover:text-ink disabled:opacity-25";
   return (
     <Reorder.Item
@@ -80,8 +83,8 @@ function Row({ item, first, last, onMove }: { item: DirectoryItem; first: boolea
       value={item.id}
       dragListener={false}
       dragControls={controls}
-      onDragStart={() => setLifted(true)}
-      onDragEnd={() => setLifted(false)}
+      onDragStart={() => onLift(true)}
+      onDragEnd={() => onLift(false)}
       whileDrag={{ scale: 1.02, boxShadow: "var(--shadow-lift)", zIndex: 1 }}
       // A shadow alone does not show on a dark page: what is off the ground is lighter, too.
       className={cn("relative flex items-center gap-1 py-2.5 transition-colors duration-[120ms]", lifted ? "rounded-md bg-raise" : "bg-paper")}

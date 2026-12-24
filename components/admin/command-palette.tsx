@@ -156,7 +156,7 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/50 p-4 pt-[12vh] backdrop-blur-sm sm:pt-[18vh]"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 p-4 pt-[12vh] sm:pt-[18vh]"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) setOpen(false);
       }}
@@ -205,16 +205,16 @@ export function CommandPalette() {
                   onClick={() => go(item)}
                   className={cn(
                     "flex min-h-[44px] w-full items-center justify-between gap-3 rounded px-3 py-2 text-left text-sm transition-colors",
-                    i === active ? "bg-hl text-hl-ink" : "text-ink hover:bg-card-hover"
+                    i === active ? "bg-raise text-ink" : "text-soft"
                   )}
                 >
                   <span className="truncate font-medium">{item.label}</span>
                   <span className="flex shrink-0 items-center gap-2">
                     {item.status === "draft" && (
-                      <span className={cn("text-sm", i === active ? "text-hl-ink" : "text-soft")}>Draft</span>
+                      <span className="text-sm text-soft">Draft</span>
                     )}
                     {item.hint && (
-                      <span className={cn("text-sm", i === active ? "text-hl-ink" : "text-soft")}>
+                      <span className="text-sm text-soft">
                         {item.hint}
                       </span>
                     )}
@@ -225,11 +225,7 @@ export function CommandPalette() {
           })}
         </div>
 
-        <div className="hidden items-center gap-4 border-t border-line px-4 py-2 font-mono text-2xs text-faint sm:flex">
-          <span>↑↓ navigate</span>
-          <span>↵ open</span>
-          <span>⌘K toggle</span>
-        </div>
+        <p className="hidden border-t border-line px-5 py-2.5 text-xs text-faint sm:block">Arrows to move, Enter to open</p>
       </div>
     </div>
   );

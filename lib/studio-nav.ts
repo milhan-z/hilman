@@ -59,6 +59,9 @@ export const SECONDARY_DESTINATIONS: StudioDestination[] = [
   { id: "settings", label: "Settings", href: "/admin/settings", icon: "settings" },
 ];
 
+/** What the site calls one of them. The database says project and journal. */
+export const nounFor = (kind: "project" | "journal") => (kind === "project" ? "work" : "note");
+
 export const ALL_DESTINATIONS = [...PRIMARY_DESTINATIONS, ...SECONDARY_DESTINATIONS];
 
 /**

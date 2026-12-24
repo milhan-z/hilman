@@ -42,7 +42,7 @@ export function FoldingList<Row>({ label, labelHidden = false, hint, itemLabel, 
 
   return (
     <section aria-label={label}>
-      {!labelHidden && <h3 className="text-sm font-medium text-ink">{label}</h3>}
+      {!labelHidden && <p className="text-sm font-medium text-ink">{label}</p>}
       {hint && <p className={cn("text-sm text-soft", !labelHidden && "mt-1")}>{hint}</p>}
 
       {rows.length === 0 ? (

@@ -6,6 +6,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ContentDirectory, type DirectoryItem } from "../components/admin/content-directory";
+import { BLOCK_TEMPLATES } from "../lib/block-templates";
 import { ALL_DESTINATIONS } from "../lib/studio-nav";
 import { orderChanges } from "../lib/works-order";
 
@@ -128,7 +129,16 @@ test("Studio calls them what the site calls them", () => {
     const quoted = [...shown.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].map((match) => match[1]).filter((text) => /\bProjects?\b|\bprojects? | projects?\b/.test(text) && !text.includes("/"));
     const words = [...between, ...quoted];
     assert.deepEqual(words, [], file);
+    // And not by way of the word the database uses: `New ${kind}` said "New project".
+    assert.doesNotMatch(shown, /(?:New|Untitled|this|This) (?:\$?\{(?:kind|[a-z]+\.entity)\})/, file);
   }
+  assert.ok(BLOCK_TEMPLATES.every((template) => !/project/i.test(template.name)));
+});
+
+test("a work can be dragged further than the screen reaches", () => {
+  assert.match(read("components/admin/arrange-works.tsx"), /useDragEdgeScroll\(\{ active: lifted !== null, /);
+  // `scroll-behavior: smooth` on the page would start a new glide every frame.
+  assert.match(read("components/admin/mobile/use-drag-edge-scroll.ts"), /window\.scrollBy\(\{ top: velocity, behavior: "instant" \}\)/);
 });
 
 test("deleting several at once asks first", () => {

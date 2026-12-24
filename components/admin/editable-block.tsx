@@ -629,7 +629,7 @@ function BlockControls({
   canMoveDown,
 }: BlockControlsProps) {
   const button =
-    "flex min-h-11 min-w-11 items-center justify-center rounded text-faint transition-colors lg:min-h-0 lg:min-w-0 lg:p-1";
+    "flex min-h-11 min-w-11 items-center justify-center rounded text-soft transition-colors lg:min-h-9 lg:min-w-9";
 
   const stop = (run: () => void) => (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -746,7 +746,8 @@ function BlockControls({
   // Pointer: the familiar floating pill, on hover or while selected.
   return (
     <div
-      className={`absolute -top-3.5 right-2 z-20 items-center gap-1 rounded-full border border-line bg-raise px-2 py-0.5 shadow-card backdrop-blur transition-all ${
+      // Over the end of the block before it, never over the words of this one.
+      className={`absolute bottom-full right-0 z-20 -mb-1.5 items-center gap-1 rounded-md border border-line-strong bg-raise px-1.5 py-0.5 shadow-card ${
         active ? "hidden lg:flex" : "hidden lg:group-hover/block:flex"
       }`}
     >

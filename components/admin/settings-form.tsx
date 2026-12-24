@@ -125,7 +125,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         )}
       </FoldingList>
 
-      <h2 className="mb-1 mt-10 font-display text-lg font-semibold">The site&apos;s menu</h2>
+      <h2 className="mb-1 mt-10 font-display text-lg font-semibold">The site’s menu</h2>
       <FoldingList
         label="The site's menu"
         labelHidden

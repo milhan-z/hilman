@@ -56,6 +56,7 @@ import {
 import { describeEditor, type EditorAction, type FailureKind } from "@/lib/studio-editor-state";
 import { describePosition, normalisePositions } from "@/lib/studio-gestures";
 import { useMediaSelector } from "./media-library-context";
+import { nounFor } from "@/lib/studio-nav";
 import { cn, slugify, uid } from "@/lib/utils";
 import type { Block, BlockType, JournalPost, Project, TagRow } from "@/lib/types";
 
@@ -210,6 +211,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
   const [baseUpdatedAt, setBaseUpdatedAt] = useState<string | null>(initial?.updated_at ?? null);
   const [localId] = useState(() => `${kind}:${initial?.id ?? `new-${uid()}`}`);
   const draftKey = `${kind}:${initial?.id ?? "new"}`;
+  const noun = nounFor(kind);
 
   /* ── the three snapshots ──
      `kept` is what has been written down on this device. `synced` is what the
@@ -385,7 +387,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
       value: { snapshot, savedAt: new Date().toISOString() },
       baseUpdatedAt: initial?.updated_at ?? null,
       editedAt: new Date().toISOString(),
-      label: doc.title.trim() || `Untitled ${kind}`,
+      label: doc.title.trim() || `Untitled ${noun}`,
       writtenBy: senderId(),
     }),
     [draftKey, kind, initial?.id, initial?.updated_at, snapshot, doc.title]
@@ -1005,7 +1007,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
             id: "delete",
             label: "Delete",
             tone: "danger" as const,
-            confirm: `Delete “${doc.title || `this ${kind}`}” for good? This can't be undone.`,
+            confirm: `Delete “${doc.title || `this ${noun}`}” for good? This can't be undone.`,
             onSelect: () => {
               // The result is read now that a delete can be refused. It
               // succeeds by redirecting and only ever returns when something
@@ -1061,7 +1063,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
               </Link>
 
               <div className="min-w-0 flex-1">
-                <h1 className="truncate text-sm font-semibold leading-5">{doc.title.trim() || `New ${kind}`}</h1>
+                <h1 className="truncate text-sm font-semibold leading-5">{doc.title.trim() || `New ${noun}`}</h1>
                 {/* Tapping the status is how you ask "where is this, exactly?":
                     the sheet answers in three lines. The full sync panel stays
                     for the queue itself, which is a different question. The
@@ -1125,7 +1127,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
         {recovered && (
           <div className="mb-4 rounded-md border border-hl bg-hl-soft p-3.5">
             <p className="text-sm font-semibold text-ink">
-              There's a newer version of this {kind} saved on {device}.
+              There's a newer version of this {noun} saved on {device}.
             </p>
             <p className="mt-1 text-sm text-soft">
               It never reached the site. Restoring only refills the editor. You still choose what
@@ -1451,7 +1453,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
       <ActionSheet
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
-        title={doc.title.trim() || `New ${kind}`}
+        title={doc.title.trim() || `New ${noun}`}
         subtitle={status.statusLine}
         items={menuItems}
       />

@@ -20,6 +20,7 @@ import {
   type PendingMedia,
 } from "@/lib/studio-local/media";
 import { PendingClip, PendingPhoto, PendingRecording } from "./pending-media";
+import { nounFor } from "@/lib/studio-nav";
 import { cn } from "@/lib/utils";
 
 /**
@@ -213,7 +214,7 @@ export function SyncDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     {String(conflict.server.fields.title ?? "Untitled")}
                   </p>
                   <p className="mt-1 text-sm text-soft">
-                    This {conflict.entity} changed somewhere else while your version was waiting.{" "}
+                    This {nounFor(conflict.entity)} changed somewhere else while your version was waiting.{" "}
                     {conflict.differences.length > 0
                       ? `You disagree about ${conflict.differences.join(", ")}.`
                       : "The two versions are hard to tell apart."}
@@ -327,7 +328,7 @@ export function SyncDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       {titleOf(mutation)}
                     </p>
                     <span className="shrink-0 text-sm text-soft">
-                      {mutation.entity}
+                      {mutation.entity === "project" ? "Work" : "Note"}
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs text-faint">
