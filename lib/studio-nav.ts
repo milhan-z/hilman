@@ -54,7 +54,7 @@ export const PRIMARY_DESTINATIONS: StudioDestination[] = [
 export const SECONDARY_DESTINATIONS: StudioDestination[] = [
   { id: "pages", label: "Pages", href: "/admin/pages", icon: "pages", detail: "Home, About and Connect" },
   { id: "media", label: "Media library", href: "/admin/media", icon: "media" },
-  { id: "taxonomy", label: "Tags & categories", href: "/admin/taxonomy", icon: "taxonomy" },
+  { id: "taxonomy", label: "Tags", href: "/admin/taxonomy", icon: "taxonomy" },
   { id: "messages", label: "Messages", href: "/admin/messages", icon: "messages" },
   { id: "settings", label: "Settings", href: "/admin/settings", icon: "settings" },
 ];

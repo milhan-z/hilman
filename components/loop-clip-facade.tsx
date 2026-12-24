@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BrowserFrame, PhoneFrame } from "./blocks/media-frames";
+import { useReducedMotion } from "./use-reduced-motion";
 import { cn } from "@/lib/utils";
 import type { LoopClipLayout } from "@/lib/media-layouts";
 import { resolveLoopClipSrc } from "@/lib/loop-clip";
@@ -26,6 +27,11 @@ import { resolveLoopClipSrc } from "@/lib/loop-clip";
  * simplification `<YouTubeFacade />` already makes — most clips captured for
  * a case study are landscape UI recordings, and a fixed box means nothing
  * jumps when the real element mounts.
+ *
+ * It loops for as long as it is on the page, so it comes with a way to stop
+ * it: somebody reading the paragraph beside it should not have to scroll the
+ * picture away first. With reduced motion it waits, and the same button
+ * plays it.
  */
 export function LoopClipFacade({
   src,
@@ -40,7 +46,10 @@ export function LoopClipFacade({
   layout?: LoopClipLayout;
 }) {
   const [visible, setVisible] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (visible) return;
@@ -75,21 +84,44 @@ export function LoopClipFacade({
    */
   const resolvedSrc = resolveLoopClipSrc(src);
 
+  function toggle() {
+    const node = videoRef.current;
+    if (!node) return;
+    if (node.paused) void node.play().catch(() => {});
+    else node.pause();
+  }
+
   const screen = (aspect: string) => (
     <div ref={boxRef} className={cn("relative overflow-hidden bg-n-900", aspect)}>
       {visible && (
-        <video
-          src={resolvedSrc}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className={cn(
-            "absolute inset-0 h-full w-full",
-            fit === "contain" ? "object-contain" : "object-cover"
-          )}
-        />
+        <>
+          <video
+            ref={videoRef}
+            src={resolvedSrc}
+            autoPlay={!reduced}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={caption || undefined}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            className={cn(
+              "absolute inset-0 h-full w-full",
+              fit === "contain" ? "object-contain" : "object-cover"
+            )}
+          />
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={playing ? "Pause this clip" : "Play this clip"}
+            className="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-md bg-black/70 text-white transition-colors hover:bg-black"
+          >
+            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              {playing ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}
+            </svg>
+          </button>
+        </>
       )}
     </div>
   );

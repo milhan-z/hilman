@@ -31,6 +31,13 @@ const SORTS: { key: SortKey; label: string }[] = [
 ];
 
 /**
+ * From how many works searching, sorting and filtering are worth their space.
+ * Under it the list is its own index: with four works on a phone, six rows of
+ * controls stood between the title and the first one.
+ */
+const ENOUGH_TO_BROWSE = 8;
+
+/**
  * Client-side Works explorer — search + stream + tag + sort all filter the
  * in-memory list instantly (no navigation, no loading) and animate the grid
  * with shared-layout transitions. Built to stay usable as the archive grows.
@@ -110,9 +117,14 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
   };
 
   const anyFilter = stream || tag || query.trim();
+  const browsable = projects.length >= ENOUGH_TO_BROWSE;
+  // A tab for a stream with nothing in it leads to an empty page.
+  const streams = streamKeys.filter((key) => projects.some((project) => project.stream === key));
 
   return (
     <div>
+      {browsable && (
+        <>
       {/* search + sort */}
       <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="relative flex-1">
@@ -168,7 +180,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
           "sm:flex-wrap sm:overflow-x-visible"
         )}
       >
-        {[undefined, ...streamKeys].map((s) => {
+        {[undefined, ...streams].map((s) => {
           const active = stream === s;
           return (
             <button
@@ -190,7 +202,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
 
       {/* tag chips */}
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <span className="font-hand text-lg text-faint">filter:</span>
+        {tags.length > 0 && <span className="font-hand text-lg text-faint">filter:</span>}
         {tags.map((t) => {
           const active = tag === t.slug;
           return (
@@ -214,9 +226,20 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
           </button>
         )}
       </div>
+        </>
+      )}
+      {/* A link can still arrive with a filter in it (a tag on a work's page). */}
+      {!browsable && anyFilter && (
+        <p className="mt-10 flex flex-wrap items-center gap-x-4">
+          <span className="text-soft">
+            Showing {[stream && STREAMS[stream].name, tag && (tags.find((t) => t.slug === tag)?.name ?? tag)].filter(Boolean).join(", ")}.
+          </span>
+          <button type="button" onClick={reset} className="min-h-11 text-sm font-medium text-pen underline underline-offset-4">Show everything</button>
+        </p>
+      )}
 
       <p className="sr-only" role="status" aria-live="polite">{filtered.length} {filtered.length === 1 ? "project" : "projects"} found.</p>
-      <EntryMeta
+      {browsable && <EntryMeta
         className="mt-6"
         items={[
           `${filtered.length} ${filtered.length === 1 ? "entry" : "entries"}`,
@@ -224,10 +247,10 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
           tag ? `#${tag}` : null,
           query.trim() ? `“${query.trim()}”` : null,
         ]}
-      />
+      />}
 
       {/* animated grid */}
-      <div className="mt-6">
+      <div className={browsable ? "mt-6" : "mt-10"}>
         {/* An empty archive and an empty filter result are different facts. */}
         {projects.length === 0 ? (
           <div className="dotgrid rounded-lg border border-dashed border-line-strong p-12 text-center">
@@ -252,7 +275,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                   a wider screen handed you a smaller project. They now keep
                   growing through the tablet range and go three-up at 1280,
                   where there is genuinely room for three. */}
-              <m.div layout={!reduced} className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <m.div layout={!reduced} className={cn("grid gap-6 sm:grid-cols-2", browsable ? "xl:grid-cols-3" : "lg:gap-8")}>
                 {/* Not animated on the first render: the cards the server sends
                     are drawn where they belong. Letting each one animate in
                     from opacity 0 meant the HTML shipped an invisible grid, and
@@ -268,7 +291,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                       exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
                       transition={{ duration: 0.4, ease: EASE }}
                     >
-                      <ProjectCard project={p} index={i} priority={i < 3} />
+                      <ProjectCard project={p} first={i === 0} />
                     </m.div>
                   ))}
                 </AnimatePresence>

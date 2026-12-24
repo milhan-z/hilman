@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Works",
-  description: "Design, film, photography, and code by Hilman — with the process and thinking behind each project.",
+  description: "Design, film, photography, and code by Hilman, with the process and thinking behind each project.",
   // ?stream= and ?tag= are views of this one page, not pages of their own.
   alternates: { canonical: "/works" },
 };

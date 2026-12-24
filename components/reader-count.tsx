@@ -5,6 +5,7 @@ import { Tally } from "./bits/tally";
 import {
   browserStorage,
   formatReaders,
+  publicReaders,
   READ_DWELL_MS,
   READ_WINDOW_MS,
   readStorageKey,
@@ -142,7 +143,7 @@ export function ReaderCount({
     };
   }, [kind, id]);
 
-  const label = ready ? formatReaders(count) : null;
+  const label = ready ? publicReaders(count) : null;
   if (!label || count === null) return null;
   return (
     <span className="flex items-center gap-2.5">

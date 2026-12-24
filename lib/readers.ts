@@ -110,6 +110,20 @@ export function formatReaders(count: number | null | undefined): string | null {
 }
 
 /**
+ * From how many readers the public pages print the number.
+ *
+ * "3 readers" under a prize-winning project does not say three people cared;
+ * it says nobody came. The count keeps running, Studio shows every number,
+ * and the day an entry has a real audience the page says so by itself.
+ */
+export const READERS_SHOWN_FROM = 20;
+
+/** The count as a visitor sees it: formatReaders(), once there is something to show. */
+export function publicReaders(count: number | null | undefined): string | null {
+  return typeof count === "number" && count >= READERS_SHOWN_FROM ? formatReaders(count) : null;
+}
+
+/**
  * Crawlers, link unfurlers, uptime checks and automated browsers.
  *
  * Not exhaustive and not meant to be: anything that runs JavaScript and waits

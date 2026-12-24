@@ -26,6 +26,7 @@ const config: Config = {
         "pen-deep": "var(--pen-deep)",
         "pen-soft": "var(--pen-soft)",
         red: "var(--red)",
+        "red-ink": "var(--red-ink)",
         "red-soft": "var(--red-soft)",
         cyan: "var(--cyan)",
         "cyan-soft": "var(--cyan-soft)",

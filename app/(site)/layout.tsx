@@ -29,7 +29,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           role="alert"
           className="border-b border-red bg-red-soft px-5 py-2 text-center text-sm text-red sm:px-8"
         >
-          Some site data couldn&apos;t be loaded right now — parts of this page may be missing.
+          Some site data couldn&apos;t be loaded right now, so parts of this page may be missing.
         </p>
       )}
       <main id="main" className="flex-1">

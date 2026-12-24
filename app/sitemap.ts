@@ -3,14 +3,21 @@ import { getAllSlugs, type PublishedEntry } from "@/lib/data";
 import { siteUrl } from "@/lib/site";
 
 /**
- * Published content only, regenerated on the same cadence as the pages.
+ * Published content only, read when it is asked for.
+ *
+ * It used to be `revalidate = 3600`, like the pages. The pages do refresh on
+ * Vercel; the sitemap did not: it was served as a plain file from the day of
+ * the deploy (12 October, still there on 24 December, with three published
+ * works missing), whatever `revalidatePath("/sitemap.xml")` was told on every
+ * save. Crawlers ask for it a few times a day, so reading it live costs next
+ * to nothing.
  *
  * The previous version silently fell back to whatever slugs it could get —
  * including the development mock set — so the sitemap advertised URLs that
  * returned 404. Now a failed read produces a sitemap of the static pages
  * only: fewer entries, but no promises the site cannot keep.
  */
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();

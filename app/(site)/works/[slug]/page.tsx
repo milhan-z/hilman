@@ -6,10 +6,11 @@ import { PrevNext } from "@/components/prev-next";
 import { EditorialReveal } from "@/components/bits/editorial-reveal";
 import { WorkTransition, workHeaderStyle, workPhotoName } from "@/components/bits/work-transition";
 import { ReaderCount } from "@/components/reader-count";
-import { ArrowLink, Button, EntryMeta, Stamp, Tag } from "@/components/ui";
+import { ArrowLink, Button, EntryMeta, Tag } from "@/components/ui";
 import { getProjectBySlug, getProjects, load } from "@/lib/data";
 import { ContentUnavailablePage } from "@/components/content-unavailable";
 import { mediaSrc } from "@/lib/cloudinary";
+import { sayOnce } from "@/lib/say-once";
 import { DEFAULT_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 import { STREAMS } from "@/lib/types";
 
@@ -79,87 +80,86 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
   const toItem = (p: typeof prevP) =>
     p ? { href: `/works/${p.slug}`, title: p.title, kicker: STREAMS[p.stream].name, image: p.thumbnail_public_id } : null;
 
+  // The card on Works says the subtitle; here it opens the page, and the
+  // excerpt and the brief add only what has not been said.
+  const lead = project.subtitle || project.excerpt || "";
+  const more = project.subtitle ? sayOnce(project.excerpt, project.subtitle) : "";
+  const links = (meta.links ?? []).filter((link) => link.label?.trim() && link.url?.trim());
+  const facts = [
+    { label: "My part", value: meta.role },
+    { label: "Tools", value: meta.tools?.join(", ") },
+    { label: "For", value: sayOnce(meta.client, lead, more) },
+  ].filter((fact) => fact.value);
+
   return (
     <article className="pb-20">
-      {/* cover */}
-      {project.cover_public_id && (
-        <div className="relative h-[42vh] min-h-[280px] w-full overflow-hidden border-b-2 border-ink sm:h-[56vh]">
-          {/* Where the card's photograph lands when the card is opened. */}
-          <WorkTransition name={workPhotoName(project.id)}>
-            <Pic src={project.cover_public_id} alt={`${project.title} — cover`} fill priority sizes="100vw" />
-          </WorkTransition>
-        </div>
-      )}
-
-      <div className="mx-auto max-w-wide px-5 sm:px-8">
-        {/* entry header — an overlapping filed card, which the travelling
-            photograph lands under */}
-        <header
-          className={`relative z-10 mx-auto max-w-3xl rounded-md border border-line-strong bg-surface p-7 shadow-lift sm:p-10 ${
-            project.cover_public_id ? "-mt-16 sm:-mt-20" : "mt-12"
-          }`}
-          style={workHeaderStyle}
-        >
+      <div className="mx-auto max-w-wide px-5 sm:px-8 lg:px-12">
+        {/* What it is, before what it looks like. The photograph that travels
+            from the card lands under this, so it is named (workHeaderStyle). */}
+        <header className="relative z-10 pt-10 sm:pt-16" style={workHeaderStyle}>
           {/* The title is there from the first paint; what surrounds it
               arrives. The title itself never moves: it is the page's largest
               text, and often what the first paint is measured by. */}
-          <EditorialReveal className="flex flex-wrap items-center justify-between gap-3">
+          <EditorialReveal className="flex flex-wrap items-center gap-3">
             <EntryMeta
               items={[STREAMS[project.stream].name, project.year ? String(project.year) : null]}
               trailing={<ReaderCount kind="project" id={project.id} initial={project.reads} separator />}
             />
-            {project.featured && <Stamp tone="hl">pinned</Stamp>}
           </EditorialReveal>
-          <h1 className="mt-4 font-display text-[clamp(2rem,7.2vw,3.815rem)] font-bold leading-[1.14] tracking-tight sm:leading-[1.06]">
+          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.4rem,8.5vw,4.77rem)] font-bold leading-[1.05] tracking-tight text-balance">
             {project.title}
           </h1>
           <EditorialReveal stagger={60}>
-            {project.subtitle && <p className="mt-3 text-lg leading-relaxed text-soft">{project.subtitle}</p>}
-            {project.excerpt && project.excerpt !== project.subtitle && <p className="mt-4 leading-relaxed text-soft">{project.excerpt}</p>}
+            {lead && <p className="mt-5 max-w-3xl text-xl leading-snug text-pretty sm:text-2xl">{lead}</p>}
+            {more && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-soft">{more}</p>}
+            {links.length > 0 && (
+              <div className="mt-7 flex flex-wrap gap-3">
+                {links.map((l) => (
+                  <Button key={l.url} arrow href={l.url} variant="ghost">
+                    {l.label}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </EditorialReveal>
+        </header>
 
-            <dl className="mt-7 grid gap-x-8 gap-y-4 border-t border-dashed border-line-strong pt-6 text-sm sm:grid-cols-3">
-              {meta.role && (
-                <div>
-                  <dt className="font-mono text-2xs uppercase tracking-widest text-faint">My contribution</dt>
-                  <dd className="mt-1">{meta.role}</dd>
+        {/* The whole cover, mounted on the notebook's cream paper, not a strip
+            cut out of its middle. Any shape fits: a wide screen, a poster, a
+            phone. The paper keeps its own shape, so nothing below moves when
+            the picture arrives. */}
+        {project.cover_public_id && (
+          <div className="mt-10 aspect-[4/3] rounded-md bg-n-200 p-3 dark:bg-cream sm:mt-14 sm:aspect-[16/10] sm:p-8 lg:p-12">
+            <div className="relative h-full w-full">
+              {/* Where the card's photograph lands when the card is opened. */}
+              <WorkTransition name={workPhotoName(project.id)}>
+                <Pic src={project.cover_public_id} alt={`${project.title}, the whole picture`} fill priority sizes="(max-width: 1344px) 92vw, 1152px" className="!object-contain" />
+              </WorkTransition>
+            </div>
+          </div>
+        )}
+
+        {(facts.length > 0 || Boolean(project.tags?.length)) && (
+          <div className="mt-8 sm:mt-10">
+            <dl className="grid gap-x-16 gap-y-6 sm:grid-cols-3">
+              {facts.map((fact) => (
+                <div key={fact.label}>
+                  <dt className="text-sm text-soft">{fact.label}</dt>
+                  <dd className="mt-1 whitespace-pre-line leading-relaxed">{fact.value}</dd>
                 </div>
-              )}
-              {meta.tools && meta.tools.length > 0 && (
-                <div>
-                  <dt className="font-mono text-2xs uppercase tracking-widest text-faint">Tools</dt>
-                  <dd className="mt-1">{meta.tools.join(", ")}</dd>
-                </div>
-              )}
-              {meta.client && (
-                <div>
-                  <dt className="font-mono text-2xs uppercase tracking-widest text-faint">For</dt>
-                  <dd className="mt-1">{meta.client}</dd>
-                </div>
-              )}
+              ))}
             </dl>
-
-            {project.tags?.length || meta.links?.length ? (
-              <div className="mt-6 flex flex-wrap items-center gap-2">
+            {Boolean(project.tags?.length) && (
+              <div className="mt-7 flex flex-wrap items-center gap-x-2 gap-y-5">
                 {project.tags?.map((t) => (
                   <Tag key={t.id} href={`/works?tag=${t.slug}`}>
                     {t.name}
                   </Tag>
                 ))}
-                {meta.links?.map((l) => (
-                  <a
-                    key={l.url}
-                    href={l.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ml-auto text-sm font-medium text-pen underline-offset-4 hover:underline"
-                  >
-                    {l.label} ↗
-                  </a>
-                ))}
               </div>
-            ) : null}
-          </EditorialReveal>
-        </header>
+            )}
+          </div>
+        )}
 
         {chapters.length > 1 && <nav aria-label="In this project" className="mx-auto mt-8 max-w-3xl rounded-md border border-line px-5 py-4"><p className="mb-3 font-mono text-xs uppercase tracking-wider text-soft">Inside this project</p><ul className="flex flex-wrap gap-x-6 gap-y-2">{chapters.map((chapter) => <li key={chapter.id}><a href={`#block-${chapter.id}`} className="inline-flex min-h-11 items-center text-sm text-pen underline-offset-4 hover:underline">{chapter.data.text}<span aria-hidden className="ml-2">↓</span></a></li>)}</ul></nav>}
 

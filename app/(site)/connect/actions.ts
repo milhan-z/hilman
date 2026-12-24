@@ -31,7 +31,7 @@ export async function sendMessage(
   const body = String(formData.get("body") ?? "").trim().slice(0, 5000);
 
   if (!name || !email || !body) {
-    return { status: "error", message: "All three fields matter — mind filling them in?" };
+    return { status: "error", message: "All three fields matter. Mind filling them in?" };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { status: "error", message: "That email looks a little off." };
@@ -61,7 +61,7 @@ export async function sendMessage(
     if (error.code === "53400") {
       return {
         status: "error",
-        message: "That's a few messages in a short while — try again in an hour?",
+        message: "That's a few messages in a short while. Try again in an hour?",
       };
     }
     return { status: "error", message: "Couldn't save your message. Try again in a moment?" };

@@ -297,19 +297,31 @@ function mapTags(row: any): TagRow[] {
 export type Loaded<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /**
- * Runs a read and reports failure as a value instead of an exception.
+ * Runs a read, and decides what a failure means.
  *
- * Pages use this so a database outage renders a visible "couldn't load"
- * state. Throwing all the way up also worked, but it failed the production
- * build during static generation — a transient network blip would have broken
- * the deploy rather than one page render.
+ * On the live site it is an exception. These pages are kept and refreshed in
+ * the background (ISR), and a refresh that throws leaves the last good page
+ * where it is and tries again on the next visit. Returning the failure as a
+ * value instead made the refresh a success: for a minute at a time, the page
+ * everybody got was "Couldn't load the work", in place of a perfectly good
+ * copy from the minute before (17 December, while the database was asleep).
+ *
+ * While the site is being built there is no earlier page to fall back on, and
+ * throwing would fail the whole deploy over one blip. There, and while
+ * developing, the page gets the failure as a value and says so.
  */
 export async function load<T>(read: () => Promise<T>): Promise<Loaded<T>> {
   try {
     return { ok: true, value: await read() };
   } catch (e: any) {
+    if (keepsLastGoodPage()) throw e;
     return { ok: false, error: e?.message ?? "Unknown error" };
   }
+}
+
+/** True on the running production site, false during `next build`, in development and in tests. */
+function keepsLastGoodPage(): boolean {
+  return process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
 }
 
 /** Falls back to a default value, but still says whether the read failed. */

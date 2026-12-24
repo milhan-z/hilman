@@ -131,9 +131,9 @@ export default async function JournalEntryPage(props: { params: Promise<{ slug: 
       {related.length > 0 && (
         <aside
           className="mx-auto mt-20 max-w-3xl border-t border-dashed border-line px-5 pt-10 sm:px-8"
-          aria-label="Related entries"
+          aria-labelledby="related-heading"
         >
-          <p className="mb-5 font-hand text-xl text-faint">grows in the same corner —</p>
+          <h2 id="related-heading" className="mb-5 font-display text-2xl font-semibold tracking-tight">More notes like this</h2>
           <div className="space-y-4">
             {related.map((r) => (
               <JournalCard key={r.id} post={r} />

@@ -9,7 +9,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Journal",
-  description: "Hilman's digital garden — notes on design, media, code, and the space between.",
+  description: "Hilman's digital garden: notes on design, media, code, and the space between.",
 };
 
 export default async function JournalPage() {

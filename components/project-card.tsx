@@ -18,17 +18,17 @@ const STREAM_COLOR: Record<string, string> = {
   "digital-lab": "text-cyan",
 };
 
-export function ProjectCard({
-  project,
-  priority = false,
-  index,
-}: {
-  project: Project;
-  priority?: boolean;
-  index?: number;
-}) {
-  const cat = index != null ? String(index + 1).padStart(2, "0") : String(project.sort_order).padStart(2, "0");
+/**
+ * `first`: this card's photograph is the largest thing on the first screen, so
+ * the browser asks for it ahead of everything else. The others wait until they
+ * are near, the second one too: on a phone it is a whole screen further down.
+ */
+export function ProjectCard({ project, first = false }: { project: Project; first?: boolean }) {
   const tags = project.tags ?? [];
+  // An interface is recognised by its top left corner: its name, its menu,
+  // its first heading. Cropped from the middle it was a grid of grey boxes.
+  // A poster or a photograph keeps its middle.
+  const crop = project.stream === "digital-lab" ? "object-left-top" : undefined;
   return (
     <PaperCard
       href={`/works/${project.slug}`}
@@ -47,7 +47,7 @@ export function ProjectCard({
         >
           {STREAM_SHORT[project.stream] ?? STREAMS[project.stream].name}
         </span>
-        <span className="font-mono text-2xs text-faint tnum">No.{cat}</span>
+        {project.year && <span className="font-mono text-2xs text-soft tnum">{project.year}</span>}
       </div>
 
       <div className="relative aspect-[4/3] overflow-hidden bg-n-100">
@@ -55,10 +55,12 @@ export function ProjectCard({
         <WorkTransition name={workPhotoName(project.id)}>
           <Pic
             src={project.thumbnail_public_id}
-            alt={`${project.title} — ${project.subtitle ?? STREAMS[project.stream].name}`}
+            alt={`${project.title}: ${project.subtitle ?? STREAMS[project.stream].name}`}
             fill
-            priority={priority}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            loading={first ? "eager" : "lazy"}
+            fetchPriority={first ? "high" : undefined}
+            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 620px"
+            className={crop}
           />
         </WorkTransition>
         {project.featured && (
@@ -69,18 +71,11 @@ export function ProjectCard({
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="font-display text-lg font-semibold leading-snug tracking-tight transition-colors duration-fast group-hover:text-pen">
-            {project.title}
-          </h3>
-          {project.year && (
-            <span className="shrink-0 font-mono text-2xs text-faint tnum">
-              ’{String(project.year).slice(2)}
-            </span>
-          )}
-        </div>
-        {(project.subtitle || project.excerpt) && <p className="mt-1.5 text-sm leading-relaxed text-soft">{project.subtitle || project.excerpt}</p>}
-        {project.meta?.role && <p className="mt-3 text-xs text-soft"><span className="text-ink">My part:</span> {project.meta.role}</p>}
+        <h2 className="font-display text-xl font-semibold leading-snug tracking-tight transition-colors duration-fast group-hover:text-pen sm:text-2xl">
+          {project.title}
+        </h2>
+        {(project.subtitle || project.excerpt) && <p className="mt-2 leading-relaxed text-soft">{project.subtitle || project.excerpt}</p>}
+        {project.meta?.role && <p className="mt-3 text-sm text-soft"><span className="text-ink">My part:</span> {project.meta.role}</p>}
         {/* Always there, and gone while it holds nothing: the count may only be
             known once this browser has looked in its memory. */}
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-4 empty:hidden">
