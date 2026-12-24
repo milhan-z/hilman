@@ -250,14 +250,18 @@
   z-index: 1;
   display: flex;
   height: var(--story-tab);
-  align-items: flex-end;
+  align-items: flex-start;
   pointer-events: none;
 }
+/* It reaches a corner's height down onto its sheet, in the sheet's own colour:
+   the first tab, and the last one on a phone, stand on a rounded corner and
+   would show the paper behind it. */
 .story-tab {
   --tab: min(calc(100% / var(--n)), 8.5rem);
   display: flex;
   width: var(--tab);
-  height: 100%;
+  height: calc(100% + 0.6rem);
+  padding-bottom: 0.6rem;
   margin-left: calc(var(--i) * var(--tab));
   align-items: center;
   justify-content: center;
@@ -281,9 +285,6 @@
   background: var(--sheet);
   color: var(--sheet-ink);
   box-shadow: 0 -12px 32px -20px rgb(0 0 0 / 0.55);
-}
-.story-page:first-of-type .story-sheet {
-  border-top-left-radius: 0;
 }
 .story-copy {
   position: relative;
