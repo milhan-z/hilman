@@ -1,0 +1,158 @@
+import type { JournalPost } from "./types";
+import { slugify } from "./utils";
+
+/**
+ * Home's one long scroll, as data.
+ *
+ * Home is a notebook you scroll through: a hello, a sentence, and then a few
+ * pages laid one on top of the other, each saying one thing about Hilman and
+ * pointing at the full page behind it. Everything on those pages is edited in
+ * Studio → Pages → Home. This file is the only place that knows how the form's
+ * plain strings become a page, so the form, the defaults in lib/profile.ts and
+ * the public page cannot disagree about it.
+ */
+
+/**
+ * What lies on the page, which also decides its paper.
+ *
+ *   fan     up to three phone screens, spread like prints — cream paper
+ *   screen  one wide screenshot with a small print dropped on it — black paper
+ *   film    a short muted clip, or a wide still — yellow paper
+ *   stamps  up to three stamps, pressed on as you read — cream paper
+ *   note    the latest Journal entry, by hand — ruled paper
+ */
+export const STORY_LOOKS = ["fan", "screen", "film", "stamps", "note"] as const;
+export type StoryLook = (typeof STORY_LOOKS)[number];
+
+/** How Studio names each look, and what to put on it. */
+export const STORY_LOOK_CHOICES: Record<StoryLook, { label: string; hint: string }> = {
+  fan: {
+    label: "Up to three upright pictures, fanned out",
+    hint: "Phone screens or upright photos. The first one lies on top.",
+  },
+  screen: {
+    label: "A wide screenshot with a photo on it",
+    hint: "The first picture is the screenshot, the second is the photo on its corner.",
+  },
+  film: {
+    label: "A short video, or one wide picture",
+    hint: "The first video plays on wide screens, with the first picture shown before it starts. A second video and picture are used on phones.",
+  },
+  stamps: {
+    label: "Up to three stamps",
+    hint: "Pictures with a transparent background. They land one after the other.",
+  },
+  note: {
+    label: "The newest Journal entry",
+    hint: "Leave the title, the story and the link empty: the entry fills them in.",
+  },
+};
+
+export interface StoryPhoto {
+  src: string;
+  alt: string;
+}
+
+export interface StoryPage {
+  /** The address of this page on Home (`/#design`), and its React key. */
+  id: string;
+  /** The word on the index tab. */
+  tab: string;
+  title: string;
+  text: string;
+  /** One line worth its own row: a prize, a number, a date. */
+  result: string;
+  link: string;
+  linkLabel: string;
+  look: StoryLook;
+  photos: StoryPhoto[];
+}
+
+/**
+ * One picture per line, `address | description`: what the photo field in
+ * Studio reads and writes. A description is handed back exactly as typed (the
+ * field is controlled, and trimming it would eat the space between two words
+ * while they are being written); the public page trims it.
+ */
+export function parseStoryPhotos(value: unknown): StoryPhoto[] {
+  if (typeof value !== "string") return [];
+  return value
+    .split("\n")
+    .map((line) => {
+      const bar = line.indexOf("|");
+      return bar < 0
+        ? { src: line.trim(), alt: "" }
+        : { src: line.slice(0, bar).trim(), alt: line.slice(bar + 1).replace(/^ /, "") };
+    })
+    .filter((photo) => photo.src);
+}
+
+export function formatStoryPhotos(photos: StoryPhoto[]): string {
+  return photos
+    // A bar or a line break inside a description would be read back as a new field.
+    .map(({ src, alt }) => (alt ? `${src.trim()} | ${alt.replace(/[|\r\n]+/g, " ")}` : src.trim()))
+    .filter(Boolean)
+    .join("\n");
+}
+
+export interface InkPart {
+  text: string;
+  ink: boolean;
+  /** Punctuation that belongs to an inked word: it must not start the next line. */
+  tail?: string;
+}
+
+/** `between *design*, *code*` → the words, and which of them the pen goes under. */
+export function parseInk(value: string): InkPart[] {
+  const parts: InkPart[] = value.split(/\*([^*\n]+)\*/g).map((text, index) => ({ text, ink: index % 2 === 1 }));
+  parts.forEach((part, index) => {
+    const tail = part.ink ? parts[index + 1]?.text.match(/^[.,;:!?’”)]+/)?.[0] : undefined;
+    if (!tail) return;
+    part.tail = tail;
+    parts[index + 1].text = parts[index + 1].text.slice(tail.length);
+  });
+  return parts.filter((part) => part.text);
+}
+
+const string = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+/**
+ * The form's rows as pages. A row with no title says nothing and is left out;
+ * a `note` row borrows the newest entry's words for whatever it leaves blank,
+ * and is left out while the Journal is empty.
+ */
+export function storyPages(rows: unknown, note?: JournalPost | null): StoryPage[] {
+  if (!Array.isArray(rows)) return [];
+  const used = new Set<string>();
+  return rows.flatMap((row): StoryPage[] => {
+    if (!row || typeof row !== "object") return [];
+    const look = STORY_LOOKS.find((name) => name === row.look) ?? "screen";
+    const borrowed = look === "note" ? note : null;
+    if (look === "note" && !borrowed) return [];
+
+    const title = string(row.title) || borrowed?.title || "";
+    if (!title) return [];
+    const tab = string(row.tab) || title.split(/\s+/)[0];
+
+    // `main` is the page's own landmark, and an address can only mean one thing.
+    const base = slugify(tab).replace(/^main$/, "main-page") || "page";
+    let id = base;
+    for (let copy = 2; used.has(id); copy++) id = `${base}-${copy}`;
+    used.add(id);
+
+    return [{
+      id,
+      tab,
+      title,
+      text: string(row.text) || borrowed?.excerpt || "",
+      result: string(row.result),
+      link: string(row.link) || (borrowed ? `/journal/${borrowed.slug}` : ""),
+      linkLabel: string(row.link_label) || (borrowed ? "Read this note" : "See more"),
+      look,
+      photos: parseStoryPhotos(row.pictures).map((photo) => ({ src: photo.src, alt: photo.alt.trim() })),
+    }];
+  });
+}
+
+/** A short film, stored the way a Loop Clip is (lib/loop-clip.ts) or as a plain address. */
+export const isClip = (src: string) => /\.mp4($|\?)/i.test(src);

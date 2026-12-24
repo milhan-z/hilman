@@ -3,26 +3,27 @@ import Link from "next/link";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
 import { CustomBlock } from "@/components/lab/registry";
 import { SectionReveal } from "@/components/motion";
+import { NotebookPlay } from "@/components/notebook-play";
 import { Kicker, Marginalia } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Lab",
-  description: "Hilman's playground — small interactive experiments you can actually play with.",
+  description: "Hilman's playground: small interactive experiments you can actually play with.",
 };
 
 const experiments = [
   {
     component: "ink-field",
     title: "Ink Field",
-    note: "A flow field drawn like ink soaking into paper. Your cursor stirs it.",
+    note: "A flow field drawn like ink soaking into paper. A cursor or a finger stirs it.",
     marginalia: "no two runs look the same",
     // What the exhibit demonstrates, and how to actually use it. A canvas that
     // only responds to a mouse needs to say so rather than look broken.
     shows: "Canvas rendering, particle simulation, and reduced-motion handling.",
     controls: [
       "Mouse or trackpad: move the pointer across the field to stir it.",
-      "Touch: drag a finger across the canvas.",
-      "Keyboard: nothing to operate — the field animates on its own, and holds still if you have reduced motion enabled.",
+      "Touch: drag a finger sideways across the canvas. Up and down still scrolls the page.",
+      "Keyboard: nothing to operate. The field animates on its own, and holds still if you have reduced motion enabled.",
     ],
   },
   {
@@ -51,11 +52,8 @@ export default function LabPage() {
         </div>
         <p className="mt-4 text-lg text-pretty leading-relaxed text-soft">
           Little ideas you can play with. A place to follow my curiosity, try something,
-          and see what happens. You’ll find finished projects in{" "}
-          <Link href="/works?stream=digital-lab" className="text-pen underline underline-offset-4">
-            Code
-          </Link>{" "}
-          . Everything here is an experiment.
+          and see what happens. Everything here is an experiment; the finished projects are in{" "}
+          <Link href="/works" className="text-pen underline underline-offset-4">Works</Link>.
         </p>
       </header>
 
@@ -81,11 +79,11 @@ export default function LabPage() {
                   <span className="font-medium text-ink">What it shows: </span>
                   {exp.shows}
                 </p>
-                <details className="group mt-3 max-w-xl">
-                  <summary className="cursor-pointer text-sm text-pen underline-offset-4 hover:underline">
+                <details className="group mt-1 max-w-xl">
+                  <summary className="cursor-pointer py-3 text-sm text-pen underline-offset-4 hover:underline">
                     How to use it
                   </summary>
-                  <ul className="mt-2 space-y-1.5 text-sm text-soft">
+                  <ul className="space-y-1.5 text-sm text-soft">
                     {exp.controls.map((c) => (
                       <li key={c} className="flex gap-2">
                         <span aria-hidden className="text-pen">
@@ -96,13 +94,24 @@ export default function LabPage() {
                     ))}
                   </ul>
                 </details>
-                <div className="mt-4">
+                <div className="mt-2">
                   <CustomBlock component={exp.component} />
                 </div>
               </div>
             </section>
           </SectionReveal>
         ))}
+        {/* Three small drawings, one for each thing Hilman does. They lived on
+            Home until Home became one scroll; this is where things to press are. */}
+        <SectionReveal>
+          <section aria-labelledby="exp-doodles" className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
+            <div>
+              <h2 id="exp-doodles" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Three small drawings</h2>
+              <p className="mt-3 max-w-md text-soft">One for each thing I do. Press a word and it draws itself.</p>
+            </div>
+            <NotebookPlay />
+          </section>
+        </SectionReveal>
       </div>
     </div>
   );

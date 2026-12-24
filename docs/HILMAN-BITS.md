@@ -41,11 +41,11 @@ primitives per page. Every page is inside it.
 
 | Page | What moves | Primitives |
 |---|---|---|
-| Home | HandDrawnReveal (name brush), EditorialReveal (intro details), NotebookMoment (Play drawings and invitation; one finite illustration per section). Project proofs and Journal are static; no card lift/peek or count animation on Home. | 3 |
+| Home | HandDrawnReveal twice (the brush under the name, the red pen under the words of the yellow page), and the sheets, moved by the scrollbar (see "Home, as one scroll"). The contents page and the closing are still. | 1, and the scroll |
 | Works, Journal | The line under the title; the cards (on Journal, an entry's cover peeks out from behind its card as you point at it) | 2–3 |
 | A work, a journal entry | The details around the title (never the title); the reader count; previous and next, lifted cards with the page they lead to peeking out from behind them; a Stack gallery's prints settling onto the desk as it comes into view, when the author chose a Stack | 2–3, and the pile |
 | About | The pen under the signed "Hilman." on the card as the page opens; the marker behind the page's two headings as they come into view; the moments, a pile dropped on the desk as it comes into view, and a print put back underneath when you ask (only when there are moments) | 1–2 |
-| Lab | The line under the title | 1 |
+| Lab | The line under the title; NotebookMoment (the three small drawings, one at a time, when a word is pressed) | 2 |
 | Connect | The line under the title; a small SVG response inside the transparent send button | 1 primitive + action feedback |
 | 404 | The card pulled from the drawer (Lottie) | 1 |
 | Studio | Nothing — feedback only, 150 ms or less. (It downloads bits.css with the rest of the stylesheet; nothing there uses it.) | 0 |
@@ -73,24 +73,41 @@ not do, on purpose or by measurement:
   opened from far down the list glided up from there for over half a second
   (on master too) and the photograph landed on a cover still on its way up.
 
-## Home contract after the October audit
+## Home, as one scroll
 
-The project proof and Journal sections are server-rendered, already in their
-finished state. They add no scroll triggers, timelines or continuous loops.
-Their links navigate normally; repeated input and interruption belong to the
-browser/router rather than an animation queue. With reduced motion or no
-JavaScript, the same media, context and links remain. Missing real media is
-omitted, not replaced with an invented proof.
+Since December 2026 Home is one page read downwards (`components/story/`): a
+hello, a yellow page with one sentence, then a few sheets laid on top of each
+other, each with an index tab, then the contents page and the invitation. Every
+sheet says one thing and has one link further in. What is on them is edited in
+Studio, Pages, Home; how a sheet's pictures lie is its *look* (`fan`, `screen`,
+`film`, `stamps`, `note` in `lib/home-story.ts`).
 
-The name brush and intro EditorialReveal still play once. NotebookPlay now
-uses three original transparent Lottie drawings instead of glyph entrances.
-Choosing Design/Motion/Code updates caption and pressed state immediately;
-rapid choices cancel the previous drawing and leave the latest mode selected.
-Selecting the same mode does nothing; the separate **Play again** button is an
-explicit replay. Reduced motion shows the matching static SVG and makes replay unavailable without removing keyboard focus.
-The invitation's former animated underline is now static, accompanied by the
-existing `filed-idea` drawing. No extra sensor experiment or dependency is added.
-The existing light Lottie runtime is shared by these placements and the 404.
+It is the one place where something follows the scrollbar, and it is allowed to
+because of how it does it:
+
+- **The page scrolls the way the browser scrolls.** Sheets stack with
+  `position: sticky`. Nothing listens to the wheel, moves the page, or snaps.
+- **What moves is tied to the scrollbar with CSS timelines**, so it stops when
+  the finger stops and goes back when the finger does. No JavaScript runs while
+  scrolling, and only `translate`, `rotate`, `scale`, `opacity` and a stroke
+  offset change.
+- **One moving thing per sheet, and it is always the work**: the pictures
+  spread, the prize photo lands, the clip comes closer, the stamps are pressed.
+- **The plain page comes first.** Reduced motion, print, a window under 34rem
+  tall, and words that do not fit one screen (large system text, a long title;
+  `StoryGuard` measures it) get an ordinary page in the same order. A browser
+  without scroll timelines (Firefox, Safari before 26) gets the sheets stacked,
+  and nothing on them moves. With JavaScript off only the film stays a still.
+- **Nothing covered can hold the focus.** A covered sheet still counts as on
+  screen for the browser, so when the keyboard reaches a link in one,
+  `StoryGuard` goes to that sheet.
+- **The film plays once**, when it is properly in view, and its button pauses
+  it and plays it again. It never starts by itself with reduced motion.
+
+The numbers behind it, for whoever changes it: the yellow page is there after
+about a quarter of a screen of scrolling, a sheet lies still for about a third of a screen
+before the next one comes, and all of Home is ten screens on a phone. Apple's
+AirPods Pro page is 36.
 
 ## Local verification of decorative moments — 12 October 2026
 
@@ -127,7 +144,7 @@ introduces no schema or dependency changes.
    `(hover: hover) and (pointer: fine)`. Nothing is only visible on hover.
 7. **Scroll.** Entrances play once, through `InView`. No scroll-jacking, no
    smooth-scroll library, nothing scrubbed to the scroll position except a
-   progress indicator.
+   progress indicator and Home's sheets, on the terms above.
 8. **Reduced motion is not an option you can turn off.** There is no
    `respectReducedMotion` prop. Movement is written inside
    `prefers-reduced-motion: no-preference` blocks, so reduced motion gets the
@@ -216,8 +233,7 @@ illustrations. These are decorative, transparent shape drawings played by
 
 | Where | Drawing | Trigger / final state |
 |---|---|---|
-| Home / Play | A design sketch and pencil, a folded paper plane, a little code window (`play-design`, `play-motion`, `play-code`, each 2.4 s) | Once on view or mode change; rests on the finished drawing. Explicit replay button. |
-| Home / invitation | Three loose ideas gather into a signed note (`filed-idea`, 2.4 s) | Once on view, then the finished note. Replaces the animated underline in this section. |
+| Lab / Three small drawings | A design sketch and pencil, a folded paper plane, a little code window (`play-design`, `play-motion`, `play-code`, each 2.4 s) | Once on view or mode change; rests on the finished drawing. Explicit replay button. |
 | 404 | A drawer searched and a card marked “?” (`page-not-filed`, 1.8 s) | Once on view, then its last frame. |
 
 - **No automatic loops or hover replays.** Repeated mode input stays settled;
@@ -226,7 +242,7 @@ illustrations. These are decorative, transparent shape drawings played by
   that playback, and a completed drawing stays completed.
 - **Deferred player.** Both the JSON and dynamic import of the existing
   lottie-web light SVG player (5.13.0) wait until the illustration is visible.
-  Reduced motion does not load them. Home uses the shared player; Connect,
+  Reduced motion does not load them. The Lab uses the shared player; Home, Connect,
   navigation, footer and the site shell do not import it. No new dependency.
 - **Static first.** Each asset has a local SVG still, visible before hydration,
   without JavaScript, on load failure and with reduced motion. Preference
@@ -240,7 +256,8 @@ illustrations. These are decorative, transparent shape drawings played by
   cream, ink, yellow and red. They use no external art, fonts or images. Paper
   shapes are cream but the surrounding canvas is transparent in Night/Paper.
 
-`sent-note` and `page-not-filed-loop` remain unused assets. Connect retains its
+`filed-idea` (Home's invitation until December 2026), `sent-note` and
+`page-not-filed-loop` remain unused assets. Connect retains its
 small transparent send-button feedback; the earlier success panel does not
 return. The 404 still uses its cream sheet. See `public/lottie/README.md` for
 asset details and original timelines.

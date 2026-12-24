@@ -61,7 +61,7 @@ export default async function AboutPage() {
         <div data-theme="light" className="px-6 pb-10 text-ink sm:px-10 sm:pb-12 lg:px-12 lg:pb-14">
           {d.community_story && (
             <SectionReveal>
-              <section id="people" className="mt-8 scroll-mt-24 border-t border-dashed border-line-strong pt-12 sm:mt-10 sm:pt-14" aria-labelledby={d.community_heading ? "community-heading" : undefined} aria-label={d.community_heading ? undefined : "People and community"}>
+              <section id="people" className="mt-8 scroll-mt-6 border-t border-dashed border-line-strong pt-12 sm:mt-10 sm:pt-14" aria-labelledby={d.community_heading ? "community-heading" : undefined} aria-label={d.community_heading ? undefined : "People and community"}>
                 <div className="grid gap-7 lg:grid-cols-[0.85fr_1.3fr] lg:gap-20">
                   <div>
                     {/* Not "the people are part of the story": the note that

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -85,12 +85,14 @@ test("the card: the photo on its yellow block, the greeting signed in red, and t
   assert.ok(!sheet(live, { photo: null }).includes("<img"), "and with no photo the card is words alone");
   assert.equal(aboutPhoto({ portrait_cutout: "https://images.example/c.png", portrait: "https://images.example/p.jpg" })?.cutout, true);
   assert.equal(aboutPhoto({}), null);
+  const shipped = aboutPhoto(about)?.src ?? "";
+  assert.ok(shipped.startsWith("/") && existsSync(new URL(`../public${shipped}`, import.meta.url)), "the starting portrait needs no second connection");
 
   assert.match(out, /<h2 id="about-hello"[^>]*>Hi, I&#x27;m <span class="[^"]*font-hand[^"]*text-cream-red[^"]*">Hilman\.<span aria-hidden="true"[^>]*><svg[^>]*class="bits-draw text-hl"/, "Hilman. signed in red, the pen drawing under it");
   assert.match(out, /<p class="[^"]*text-cream-soft[^"]*">An Informatics student at ITS, with a soft spot for the creative side of things\.<\/p>/);
   assert.match(out, /<h3[^>]*>A few things I gravitate towards<\/h3><ul[^>]*>(<li[^>]*><span aria-hidden="true" class="text-cream-red">✦<\/span>[^<]+<\/li>){5}<\/ul>/, "the interests, in the old page's boxed style");
-  assert.match(out, /<a class="[^"]*bg-hl text-hl-ink[^"]*" href="\/connect">Let&#x27;s make something<\/a>/);
-  assert.match(out, /<a class="[^"]*border-cream-ink text-cream-ink[^"]*" href="\/works">Explore my work<\/a>/, "a ghost button drawn for the paper");
+  assert.match(out, /<a class="[^"]*bg-hl text-hl-ink[^"]*" data-tone="pen" href="\/connect">Let&#x27;s make something<\/a>/);
+  assert.match(out, /<a class="[^"]*border-cream-ink text-cream-ink[^"]*" data-tone="paper" href="\/works">See my work<\/a>/, "a ghost button drawn for the paper");
 });
 
 test("on the paper: the story in handwriting, the note in red, curiosity and experience beside them", () => {
@@ -158,7 +160,7 @@ test("the Studio edits every part of it", () => {
   for (const key of ["portrait_cutout", "lede", "interests", "story", "personal_note", "focus", "timeline", "community_story", "moments"]) {
     assert.ok(fields.has(key), key);
   }
-  assert.match(fields.get("lede")?.hint ?? "", /no need to say your name again/);
+  assert.match(fields.get("lede")?.hint ?? "", /no need to say your name again/i);
   const timeline = fields.get("timeline");
   assert.deepEqual(timeline?.kind === "objectList" && timeline.columns.map((c) => c.key), ["year", "text", "place"]);
   assert.ok(!fields.has("currently"));

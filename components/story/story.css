@@ -1,0 +1,806 @@
+/* ═══════════════════════════════════════════════════════════
+   Home's one long scroll (components/story/home-story.tsx).
+
+   A hello, a yellow page with one sentence on it, then a few sheets of
+   paper laid on top of each other, each with an index tab. The rules it
+   keeps, and tests/home-story.test.ts checks:
+
+   - The page scrolls the way the browser scrolls. Nothing here listens to
+     the wheel or moves the page: sheets stack with `position: sticky`, and
+     what moves is tied to the scrollbar with CSS timelines, so it stops
+     when the finger stops and goes back when the finger does.
+   - The plain page comes first. Everything above "stacking" is an ordinary,
+     finished document, and it is what reduced motion, print, a very short
+     window and words too long for one screen get. A browser without scroll
+     timelines gets the sheets stacked, and nothing on them moves. None of it
+     waits for JavaScript: what is left for a script is in story-guard.tsx.
+   - One moving thing per sheet, and it is always the work.
+
+   Imported by app/layout.tsx next to bits.css, so it ships in the one
+   stylesheet every page already loads (measured for bits.css: a sheet of
+   its own is a second render-blocking request).
+   ═══════════════════════════════════════════════════════════ */
+
+.story {
+  /* The site header, with its hairline. The story lies directly under it. */
+  --story-nav: calc(4rem + 1px);
+  --story-tab: 2.75rem;
+  --story-pad: 1.25rem;
+  --story-edge: 0.5rem;
+  --story-ink: #1a1713;
+}
+@media (min-width: 640px) {
+  .story {
+    --story-nav: calc(5rem + 1px);
+    --story-pad: 2rem;
+    --story-edge: 1rem;
+  }
+}
+@media (min-width: 1024px) {
+  .story {
+    --story-pad: max(3rem, calc((100vw - 84rem) / 2 + 3rem));
+    --story-edge: max(1.5rem, calc((100vw - 84rem) / 2));
+  }
+}
+
+/* ── the opening: hello, and the yellow page ───────────────────────── */
+
+.story-stage {
+  position: relative;
+  display: grid;
+  overflow: clip;
+}
+.story-hello {
+  position: relative;
+  z-index: 1;
+  padding: 1.75rem var(--story-pad) 0;
+}
+.story-hello h1 {
+  font-size: clamp(2.9rem, 13.6vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.story-lead {
+  margin-top: 1.25rem;
+  max-width: 20rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.story-intro {
+  margin-top: 0.4rem;
+  max-width: 28rem;
+}
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.story-cue {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  font-size: 1.3rem;
+}
+.story-figure {
+  position: relative;
+  height: min(78vw, 26rem);
+  margin: 1.25rem var(--story-pad) 0;
+}
+/* Above the greeting, on purpose: when the yellow grows, it covers the words
+   it passes, the way a brush would. */
+.story-yellow {
+  position: absolute;
+  z-index: 2;
+  /* A little past the bottom, where it is cut off anyway: scaled up, its edge
+     landed a pixel short of the window's and let the paper show through. */
+  inset: 14% 0 -0.5rem;
+  background: var(--hl);
+}
+.story-portrait {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.story-figure[data-photo="framed"] .story-portrait {
+  inset: 14% 0 0;
+  height: 86%;
+  object-fit: cover;
+}
+.story-signature {
+  position: absolute;
+  z-index: 3;
+  inset: 14% 0 0;
+  display: grid;
+  place-items: center;
+  color: var(--story-ink);
+  font-size: clamp(3.5rem, 18vw, 7rem);
+}
+.story-statement {
+  position: relative;
+  z-index: 4;
+  padding: 3rem var(--story-pad) 3.5rem;
+  background: var(--hl);
+  color: var(--story-ink);
+}
+.story-sentence {
+  max-width: 13ch;
+  font-size: clamp(2.5rem, 11.6vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.story-inked {
+  position: relative;
+  display: inline-block;
+}
+.story-pen {
+  position: absolute;
+  right: 0;
+  bottom: -0.1em;
+  left: 0;
+  color: var(--cream-red);
+}
+.story-pen svg {
+  color: inherit;
+}
+.story-aside {
+  margin-top: 1.5rem;
+  max-width: 22rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+@media (min-width: 1024px) {
+  .story-stage {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .story-hello {
+    align-self: center;
+    padding: 3rem 0 3rem var(--story-pad);
+  }
+  .story-hello h1 {
+    font-size: clamp(4.4rem, 7.2vw, 7rem);
+  }
+  .story-lead {
+    margin-top: 1.75rem;
+    max-width: 26rem;
+    font-size: 1.563rem;
+  }
+  .story-intro {
+    margin-top: 0.6rem;
+    font-size: 1.125rem;
+  }
+  .story-actions {
+    margin-top: 2rem;
+  }
+  .story-cue {
+    margin-top: 1.25rem;
+    font-size: 1.5rem;
+  }
+  .story-figure {
+    height: min(46vw, 40rem);
+    margin: 3rem var(--story-pad) 0 2rem;
+  }
+  .story-statement {
+    grid-column: 1 / -1;
+    padding-block: 6rem;
+  }
+  .story-sentence {
+    max-width: 12ch;
+    font-size: clamp(3.8rem, 6.2vw, 6rem);
+  }
+  .story-aside {
+    margin-top: 2rem;
+    font-size: 1.25rem;
+  }
+}
+
+/* ── the sheets ────────────────────────────────────────────────────── */
+
+.story-pages {
+  position: relative;
+  z-index: 5;
+  background: var(--paper);
+  padding-top: 1.5rem;
+}
+.story-target {
+  display: block;
+  /* Exactly under the header: the page leaves a little more (globals.css). */
+  scroll-margin-top: -0.5rem;
+}
+.story-page {
+  position: relative;
+  margin: 0 var(--story-edge) 1.5rem;
+  --sheet: var(--cream);
+  --sheet-ink: var(--cream-ink);
+  --sheet-soft: var(--cream-soft);
+  --sheet-link: var(--cream-ink);
+}
+.story-page[data-look="screen"] {
+  --sheet: #1b1a18;
+  --sheet-ink: #f2efe9;
+  --sheet-soft: #b9b5ab;
+  --sheet-link: #f5c518;
+}
+.story-page[data-look="film"] {
+  --sheet: var(--hl);
+  --sheet-ink: var(--story-ink);
+  --sheet-soft: #40380f;
+}
+.story-page[data-look="note"] {
+  --sheet: #fffdf7;
+  --sheet-ink: #1f1b15;
+  --sheet-soft: #4a4337;
+  --sheet-link: #1f1b15;
+}
+
+/* The tabs line up in one row because every sheet leaves the others' places
+   empty. The strip itself is not there to be touched. */
+.story-strip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: var(--story-tab);
+  align-items: flex-end;
+  pointer-events: none;
+}
+.story-tab {
+  --tab: min(calc(100% / var(--n)), 8.5rem);
+  display: flex;
+  width: var(--tab);
+  height: 100%;
+  margin-left: calc(var(--i) * var(--tab));
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6rem 0.6rem 0 0;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  pointer-events: auto;
+}
+.story-tab:focus-visible {
+  outline-color: var(--sheet-ink);
+  outline-offset: -5px;
+}
+.story-sheet {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(17rem, 1fr);
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  box-shadow: 0 -12px 32px -20px rgb(0 0 0 / 0.55);
+}
+.story-page:first-of-type .story-sheet {
+  border-top-left-radius: 0;
+}
+.story-copy {
+  position: relative;
+  z-index: 2;
+  padding: 1.5rem 1.25rem 0;
+}
+.story-copy h2 {
+  max-width: 16ch;
+  font-size: clamp(1.75rem, 7.6vw, 2.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.story-text {
+  margin-top: 0.75rem;
+  max-width: 30rem;
+  color: var(--sheet-soft);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.story-result {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+.story-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  color: var(--sheet-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+.story-link:focus-visible {
+  outline-color: var(--sheet-ink);
+}
+.story-object {
+  position: relative;
+  min-height: 0;
+}
+
+/* fan: up to three pictures, spread like prints */
+.story-fan img {
+  position: absolute;
+  top: 1.25rem;
+  left: 50%;
+  width: min(46%, 12.5rem);
+  height: auto;
+  margin-left: calc(min(46%, 12.5rem) / -2);
+  border-radius: 1rem;
+  box-shadow: 0 0 0 5px #fff, 0 18px 40px -16px rgb(0 0 0 / 0.5);
+}
+.story-fan img:nth-child(1) {
+  z-index: 2;
+}
+.story-fan img:nth-child(2) {
+  translate: -52% 8%;
+  rotate: -8deg;
+}
+.story-fan img:nth-child(3) {
+  translate: 52% 8%;
+  rotate: 7deg;
+}
+
+/* screen: one wide screenshot, and a print dropped on its corner. The print
+   is sized by the space there is, so on a short phone it stays off the words. */
+.story-screen {
+  container-type: size;
+}
+.story-shot {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  width: max(38rem, 100%);
+  max-width: none;
+  height: auto;
+  border-radius: 0.6rem;
+}
+.story-print {
+  position: absolute;
+  right: 1rem;
+  bottom: 1.25rem;
+  width: min(62cqw, 118cqh, 16rem);
+  height: auto;
+  rotate: 4deg;
+  border: 6px solid #fff;
+  box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.75);
+}
+
+/* film: a clip, or one wide still */
+.story-film {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 1rem 1.25rem 1.25rem;
+}
+.story-screenframe {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: #0b0707;
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 1023px) {
+  .story-screenframe[data-tall] {
+    width: min(100%, 20rem);
+    aspect-ratio: 3 / 4;
+  }
+}
+.story-screenframe :is(img, video) {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.story-replay {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border-radius: 0.5rem;
+  background: rgb(11 7 7 / 0.82);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* stamps: pressed on, never quite straight. Sized by the space there is, so
+   three of them fit a short sheet as well as a tall one. */
+.story-stamps {
+  container-type: size;
+}
+.story-stamp {
+  position: absolute;
+  width: min(44cqw, 48cqh);
+  mix-blend-mode: multiply;
+}
+.story-stamp img {
+  height: auto;
+  width: 100%;
+}
+.story-stamp:nth-child(1) {
+  top: 3%;
+  left: 4%;
+  rotate: -11deg;
+}
+.story-stamp:nth-child(2) {
+  top: 12%;
+  right: 4%;
+  rotate: 7deg;
+}
+.story-stamp:nth-child(3) {
+  bottom: 4%;
+  left: 17%;
+  rotate: -3deg;
+}
+.story-stamps figcaption {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.1rem;
+  max-width: 6.5rem;
+  color: var(--cream-red);
+  font-size: 1.2rem;
+  line-height: 1.15;
+  text-align: right;
+  text-wrap: balance;
+}
+
+/* note: the newest Journal entry on ruled paper */
+.story-page[data-look="note"] .story-sheet {
+  --rule: 2.25rem;
+  --margin: 2.4rem;
+  grid-template-rows: 1fr;
+  background:
+    linear-gradient(90deg, transparent var(--margin), rgb(181 22 43 / 0.35) var(--margin) calc(var(--margin) + 1.5px), transparent calc(var(--margin) + 1.5px)),
+    repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), rgb(70 100 160 / 0.2) calc(var(--rule) - 1px) var(--rule)),
+    var(--sheet);
+}
+.story-page[data-look="note"] .story-copy {
+  padding: 2.25rem 1.25rem 2.25rem 3.4rem;
+}
+.story-page[data-look="note"] .story-text {
+  margin-top: 1rem;
+  max-width: 36rem;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.6rem;
+  line-height: var(--rule);
+}
+
+@media (min-width: 1024px) {
+  .story-tab {
+    font-size: 1rem;
+  }
+  .story-sheet {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: minmax(34rem, 1fr);
+  }
+  .story-copy {
+    align-self: center;
+    padding: 3rem 0 3rem 4rem;
+  }
+  .story-copy h2 {
+    font-size: clamp(2.6rem, 3.9vw, 3.6rem);
+  }
+  .story-text {
+    margin-top: 1.25rem;
+    max-width: 26rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+  .story-result {
+    margin-top: 1.25rem;
+    font-size: 1.125rem;
+  }
+  .story-link {
+    margin-top: 1rem;
+    font-size: 1.125rem;
+  }
+  .story-fan img {
+    top: 12%;
+    width: min(38%, 19rem);
+    margin-left: calc(min(38%, 19rem) / -2);
+  }
+  /* The wide screen changes sides, and is wide enough here to be seen whole. */
+  .story-page[data-look="screen"] .story-sheet {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .story-page[data-look="screen"] .story-copy {
+    order: 2;
+    padding: 3rem 4rem 3rem 0;
+  }
+  .story-screen {
+    display: grid;
+    align-content: center;
+    padding: 3rem 4.5rem 3rem 3rem;
+  }
+  .story-shot {
+    position: static;
+    width: 100%;
+  }
+  .story-print {
+    right: 3rem;
+    bottom: 8%;
+    width: min(40cqw, 19rem);
+    border-width: 9px;
+  }
+  .story-page[data-look="film"] .story-sheet {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  }
+  .story-film {
+    padding: 3rem 3rem 3rem 2.5rem;
+  }
+  .story-stamp:nth-child(3) {
+    left: 24%;
+  }
+  .story-stamps figcaption {
+    right: 2.5rem;
+    bottom: 2rem;
+    max-width: 9rem;
+    font-size: 1.6rem;
+  }
+  .story-page[data-look="note"] .story-sheet {
+    --rule: 3rem;
+    --margin: 7rem;
+    grid-template-columns: 1fr;
+  }
+  .story-page[data-look="note"] .story-copy {
+    padding: 3rem 4rem 3rem 10rem;
+  }
+  .story-page[data-look="note"] .story-text {
+    max-width: 44rem;
+    margin-top: 1.5rem;
+    font-size: 2.1rem;
+  }
+}
+
+/* ── the contents page (components/story/home-index.tsx) ───────────── */
+
+.story-row {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: baseline;
+  /* A title on two lines has its dots at the end of the second. */
+  align-items: last baseline;
+  gap: 0.6rem;
+  padding-block: 0.5rem;
+}
+.story-dots {
+  min-width: 1.5rem;
+  flex: 1;
+  border-bottom: 2px dotted var(--line-strong);
+}
+
+/* ── stacking ──────────────────────────────────────────────────────────
+   Plain `position: sticky`: each sheet comes up with the finger, stops under
+   the header and waits there while the next one covers it. Only in a window
+   tall enough to hold a whole sheet: one taller than the window would have
+   its last lines covered before anyone could reach them. That is what the
+   height query is for, and <StoryGuard> checks the real thing (long words,
+   large system text) and sets data-story="plain" when it does not fit. */
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+  .story[data-story="stacked"] .story-pages {
+    padding-top: 0;
+  }
+  .story[data-story="stacked"] .story-page {
+    position: sticky;
+    top: var(--story-nav);
+    margin-bottom: 0;
+  }
+  .story[data-story="stacked"] .story-sheet {
+    height: calc(100svh - var(--story-nav) - var(--story-tab) - var(--story-edge));
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .story[data-story="stacked"] .story-page[data-look="note"] .story-sheet {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  @media (max-width: 1023px) {
+    .story[data-story="stacked"] .story-screenframe[data-tall] {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 30rem;
+    }
+  }
+  /* How long a sheet lies still before the next one starts to come. */
+  .story[data-story="stacked"] .story-hold {
+    height: 34svh;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 1024px) {
+  .story[data-story="stacked"] .story-sheet {
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+/* ── what the scrollbar moves ──────────────────────────────────────────
+   Named timelines, one per part. --story-open runs from the top of the page
+   to the moment the first sheet has covered the yellow one. Each sheet has
+   its own, --story-<n>, carried by an invisible ruler beside it and not by
+   the sheet: a sticky element has no scroll position of its own to measure.
+   `entry` is the sheet on its way up; `contain` is it lying still. */
+@supports (animation-timeline: view()) and (timeline-scope: --story-open) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+    .story[data-story="stacked"] .story-open {
+      height: calc(2 * (100lvh - var(--story-nav)) + 85svh);
+      view-timeline: --story-open block;
+      view-timeline-inset: var(--story-nav) 0px;
+    }
+    .story[data-story="stacked"] .story-stage {
+      position: sticky;
+      top: var(--story-nav);
+      height: calc(100lvh - var(--story-nav));
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .story[data-story="stacked"] .story-figure {
+      height: auto;
+    }
+    .story[data-story="stacked"] .story-statement {
+      position: absolute;
+      inset: 0 0 auto;
+      padding-top: 2.25rem;
+      background: none;
+      /* It lies over the greeting, unseen until the yellow has come up, and
+         would take every tap meant for the two buttons under it. */
+      pointer-events: none;
+    }
+    .story[data-story="stacked"] .story-pages {
+      margin-top: calc(-1 * (100lvh - var(--story-nav)));
+      timeline-scope: var(--story-lines);
+    }
+    .story[data-story="stacked"] .story-target {
+      position: relative;
+    }
+    .story[data-story="stacked"] .story-ruler {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 1px;
+      height: calc(134lvh - var(--story-nav));
+      visibility: hidden;
+      view-timeline: var(--story-line) block;
+      view-timeline-inset: var(--story-nav) 0px;
+    }
+
+    /* The yellow behind him becomes the page. */
+    .story[data-story="stacked"] .story-yellow {
+      transform-origin: 50% 100%;
+      animation: story-grow linear both;
+      animation-timeline: --story-open;
+      animation-range: contain 0% contain 26%;
+    }
+    .story[data-story="stacked"] .story-statement {
+      animation: story-arrive linear both;
+      animation-timeline: --story-open;
+      animation-range: contain 14% contain 25%;
+    }
+    .story[data-story="stacked"] .story-pen .bits-draw-ink {
+      animation: story-ink linear both;
+      animation-timeline: --story-open;
+      animation-range: contain calc(25% + var(--pen) * 5%) contain calc(31% + var(--pen) * 5%);
+    }
+
+    /* Each sheet's one thing. */
+    .story[data-story="stacked"] .story-fan img:nth-child(n + 2) {
+      animation: story-fan linear both;
+      animation-timeline: var(--story-line);
+      animation-range: entry 45% contain 20%;
+    }
+    .story[data-story="stacked"] .story-print {
+      animation: story-drop linear both;
+      animation-timeline: var(--story-line);
+      animation-range: entry 80% contain 45%;
+    }
+    .story[data-story="stacked"] .story-screenframe {
+      animation: story-near linear both;
+      animation-timeline: var(--story-line);
+      animation-range: entry 35% entry 100%;
+    }
+    .story[data-story="stacked"] .story-stamp {
+      animation: story-stamp linear both;
+      animation-timeline: var(--story-line);
+      animation-range: contain calc(-8% + var(--s) * 28%) contain calc(4% + var(--s) * 28%);
+    }
+
+    @keyframes story-grow {
+      to {
+        scale: 1.25 4;
+      }
+    }
+    @keyframes story-arrive {
+      from {
+        opacity: 0;
+        translate: 0 1.75rem;
+      }
+    }
+    @keyframes story-ink {
+      from {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+      }
+    }
+    @keyframes story-fan {
+      from {
+        translate: 0 2%;
+        rotate: 0deg;
+      }
+    }
+    @keyframes story-drop {
+      from {
+        opacity: 0;
+        translate: 12% -55%;
+        rotate: 15deg;
+      }
+      45% {
+        opacity: 1;
+      }
+    }
+    @keyframes story-near {
+      from {
+        scale: 0.84;
+      }
+    }
+    @keyframes story-stamp {
+      from {
+        opacity: 0;
+        scale: 1.45;
+      }
+    }
+  }
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 1024px) {
+    .story[data-story="stacked"] .story-stage {
+      grid-template-rows: minmax(0, 1fr);
+      align-items: stretch;
+    }
+    .story[data-story="stacked"] .story-hello {
+      align-self: center;
+    }
+    .story[data-story="stacked"] .story-statement {
+      inset: 0 auto 0 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: 2rem 4rem;
+    }
+    .story[data-story="stacked"] .story-yellow {
+      animation-name: story-grow-wide;
+    }
+    @keyframes story-grow-wide {
+      to {
+        scale: 6 1.6;
+      }
+    }
+  }
+}
+
+/* ── a pointer ─────────────────────────────────────────────────────── */
+@media (hover: hover) and (pointer: fine) {
+  .story-link:hover {
+    text-decoration-thickness: 3px;
+  }
+  .story-tab:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .story-cue:hover {
+    color: var(--pen);
+  }
+  .story-replay:hover {
+    background: #0b0707;
+  }
+}

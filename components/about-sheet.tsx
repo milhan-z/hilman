@@ -3,6 +3,7 @@ import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
 import { Pic } from "@/components/cld-image";
 import { Button } from "@/components/ui";
 import { mediaSrc } from "@/lib/cloudinary";
+import { PROFILE_DEFAULTS } from "@/lib/profile";
 
 /**
  * About's first screen, in the style of Hilman's old About Me page and filled
@@ -102,7 +103,7 @@ export function AboutSheet({
               )}
               <div className="mt-5 flex flex-wrap gap-3">
                 <Button href="/connect">Let&apos;s make something</Button>
-                <Button href="/works" variant="paper">Explore my work</Button>
+                <Button href="/works" variant="paper">See my work</Button>
               </div>
             </div>
           </div>
@@ -202,9 +203,19 @@ function Paperclip({ className }: { className?: string }) {
   );
 }
 
-/** What the page hands the sheet for its photo, or null when there is none. */
+/**
+ * The portrait this site starts with, on the site's own address. The one on
+ * Cloudinary is the same picture, but it is the largest thing on Home's first
+ * screen, and there it has to wait for a second connection (largest paint on
+ * Lighthouse's slow phone: 3.1 s from Cloudinary, 1.2 s from here). A portrait
+ * chosen in Studio still comes from where Studio put it.
+ */
+const SHIPPED_PORTRAIT = "/story/hilman.webp";
+
+/** The photo on the About card and Home's first screen, or null when there is none. */
 export function aboutPhoto(d: Record<string, any>): { src: string; alt: string; cutout: boolean } | null {
   const alt = typeof d.portrait_alt === "string" && d.portrait_alt.trim() ? d.portrait_alt : "Hilman";
+  if (d.portrait_cutout === PROFILE_DEFAULTS.about.portrait_cutout) return { src: SHIPPED_PORTRAIT, alt, cutout: true };
   if (mediaSrc(d.portrait_cutout)) return { src: d.portrait_cutout, alt, cutout: true };
   if (mediaSrc(d.portrait)) return { src: d.portrait, alt, cutout: false };
   return null;
