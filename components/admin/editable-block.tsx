@@ -1,13 +1,14 @@
 "use client";
 
-import { memo, Suspense, useRef, useEffect, useState } from "react";
+import { memo, Suspense, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Reorder, useDragControls } from "framer-motion";
 import { BlockDragGrip } from "./mobile/block-drag-grip";
 import { collectPendingRefs } from "@/lib/studio-media-refs";
 import { PendingClip, PendingPhoto } from "./pending-media";
 import { DeferredUnavailable, useLoadedOr } from "./deferred";
-import { BLOCK_TYPES } from "./block-editors";
+import { BLOCK_TYPES, blockSummary } from "./block-editors";
+import { GrowingText } from "./growing-text";
 import type { Block, BlockType } from "@/lib/types";
 
 type RendererPreview = typeof import("./block-preview").BlockPreview;
@@ -87,53 +88,6 @@ interface EditableBlockProps {
   /** Disabled at the ends of the list rather than silently doing nothing. */
   canMoveUp?: boolean;
   canMoveDown?: boolean;
-}
-
-// Auto-resizing textarea for paragraphs/quotes
-function AutoResizingTextarea({
-  value,
-  onChange,
-  className,
-  placeholder,
-  active,
-  onKeyDown,
-}: {
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-  className: string;
-  placeholder?: string;
-  active?: boolean;
-  onKeyDown?: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
-}) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (ref.current) {
-      ref.current.style.height = "auto";
-      ref.current.style.height = `${ref.current.scrollHeight}px`;
-    }
-  }, [value]);
-
-  useEffect(() => {
-    if (active && ref.current) {
-      ref.current.focus();
-      const len = ref.current.value.length;
-      ref.current.setSelectionRange(len, len);
-    }
-  }, [active]);
-
-  return (
-    <textarea
-      ref={ref}
-      value={value}
-      onChange={onChange}
-      onKeyDown={onKeyDown}
-      className={className}
-      placeholder={placeholder}
-      rows={1}
-      style={{ overflow: "hidden" }}
-    />
-  );
 }
 
 function getBlockIcon(type: BlockType) {
@@ -236,6 +190,9 @@ function getBlockIcon(type: BlockType) {
   }
 }
 
+/** These are changed where they stand; the others in their settings. */
+const EDITS_IN_PLACE: BlockType[] = ["heading", "paragraph", "quote", "button", "image"];
+
 export function EditableBlock({
   block,
   active,
@@ -273,6 +230,14 @@ export function EditableBlock({
   }, [active]);
 
   const hasDrawerConfig = !["paragraph", "divider"].includes(block.type);
+
+  // What the page shows of this block, and what Studio calls it.
+  const shown = useMemo(
+    () => (active && block.type === "image" ? { ...block.data, caption: "" } : block.data),
+    [active, block.type, block.data]
+  );
+  const name = BLOCK_TYPES.find((entry) => entry.type === block.type)?.label ?? block.type;
+  const words = block.data?.caption || blockSummary(block.type, block.data ?? {});
 
   const handleTextChange = (text: string) => {
     onChange({ ...(block.data ?? {}), text });
@@ -321,19 +286,21 @@ export function EditableBlock({
       case "heading": {
         const level = data.level === 4 ? "h4" : data.level === 3 ? "h3" : "h2";
         const cls = {
-          h2: "font-display text-2xl font-semibold mt-12 w-full bg-transparent border-0 border-b border-dashed border-line focus:border-pen outline-none p-0 resize-none text-ink",
-          h3: "font-display text-xl font-semibold mt-10 w-full bg-transparent border-0 border-b border-dashed border-line focus:border-pen outline-none p-0 resize-none text-ink",
-          h4: "text-lg font-semibold mt-8 w-full bg-transparent border-0 border-b border-dashed border-line focus:border-pen outline-none p-0 resize-none text-ink",
+          h2: "mt-12 border-line font-display text-2xl font-semibold text-ink",
+          h3: "mt-10 border-line font-display text-xl font-semibold text-ink",
+          h4: "mt-8 border-line text-lg font-semibold text-ink",
         }[level];
 
         return (
           <div className="relative w-full">
-            <AutoResizingTextarea
+            <GrowingText
+              large
               value={data.text ?? ""}
+              aria-label="Heading"
               placeholder="Type your heading..."
-              onChange={(e) => handleTextChange(e.target.value)}
+              onChange={handleTextChange}
               onKeyDown={handleTextKeyDown}
-              active={active}
+              focusAtEnd={active}
               className={cls}
             />
             {showSlashMenu && renderSlashMenu()}
@@ -344,13 +311,15 @@ export function EditableBlock({
       case "paragraph": {
         return (
           <div className="relative w-full">
-            <AutoResizingTextarea
+            <GrowingText
+              large
               value={data.text ?? ""}
-              placeholder="Write a paragraph. Inline markdown is supported..."
-              onChange={(e) => handleTextChange(e.target.value)}
+              aria-label="Text"
+              placeholder="Write something. Put *asterisks* around a word to make it italic."
+              onChange={handleTextChange}
               onKeyDown={handleTextKeyDown}
-              active={active}
-              className="w-full bg-transparent border-0 border-b border-dashed border-line focus:border-pen outline-none p-0 font-body text-base text-ink resize-none leading-relaxed"
+              focusAtEnd={active}
+              className="prose-h border-line"
             />
             {showSlashMenu && renderSlashMenu()}
           </div>
@@ -359,48 +328,53 @@ export function EditableBlock({
 
       case "quote": {
         return (
-          <div className="my-2 border-l-[3px] border-hl py-1 pl-5 space-y-2 relative">
-            <AutoResizingTextarea
+          <div className="relative my-2 border-l-[3px] border-hl py-1 pl-5">
+            <GrowingText
+              large
               value={data.text ?? ""}
-              placeholder="Enter quote..."
-              onChange={(e) => handleTextChange(e.target.value)}
+              aria-label="Quote"
+              placeholder="What was said"
+              onChange={handleTextChange}
               onKeyDown={handleTextKeyDown}
-              active={active}
-              className="w-full bg-transparent border-0 border-b border-dashed border-line focus:border-pen outline-none p-0 font-display text-lg italic leading-relaxed text-ink resize-none"
+              focusAtEnd={active}
+              className="border-line font-display text-xl italic leading-relaxed text-ink"
             />
             {showSlashMenu && renderSlashMenu()}
-            <input
-              type="text"
+            <GrowingText
+              large
+              oneLine
               value={data.source ?? ""}
-              placeholder="— Source / Attribution"
-              onChange={(e) => onChange({ ...data, source: e.target.value })}
-              className="w-full bg-transparent border-0 border-b border-dashed border-line focus:border-pen outline-none p-0 font-hand text-lg text-faint"
+              aria-label="Who said it"
+              placeholder="Who said it"
+              onChange={(source) => onChange({ ...data, source })}
+              className="mt-2 block border-line font-hand text-lg text-soft"
             />
           </div>
         );
       }
 
       case "image": {
-        // The picture is already on screen via the renderer above; what is
-        // missing once it lands is the two lines that describe it. Offered
-        // here rather than only behind the settings button, because "add a
-        // caption" should not require finding a gear icon.
+        // The caption is written where the page will show it, and the renderer
+        // above leaves it out meanwhile, so it is not on screen twice.
         return (
-          <div className="mt-3 space-y-2 border-t border-dashed border-line pt-3">
-            <input
-              type="text"
+          <div className="space-y-3">
+            <GrowingText
+              large
               value={data.caption ?? ""}
-              onChange={(e) => onChange({ ...data, caption: e.target.value })}
-              placeholder="Add caption"
-              className="w-full border-0 border-b border-dashed border-line bg-transparent p-0 pb-1 text-base text-ink outline-none transition-colors focus:border-pen"
+              aria-label="Caption"
+              placeholder="Add a caption"
+              onChange={(caption) => onChange({ ...data, caption })}
+              className="mt-2.5 block border-line font-hand text-xl leading-snug text-soft"
             />
-            <input
-              type="text"
-              value={data.alt ?? ""}
-              onChange={(e) => onChange({ ...data, alt: e.target.value })}
-              placeholder="Add description (for screen readers)"
-              className="w-full border-0 border-b border-dashed border-line bg-transparent p-0 pb-1 text-base text-soft outline-none transition-colors focus:border-pen"
-            />
+            <label className="block">
+              <span className="block text-sm text-soft">What is in it, for people who can’t see it</span>
+              <GrowingText
+                value={data.alt ?? ""}
+                placeholder="Two friends on stage, holding a prize board"
+                onChange={(alt) => onChange({ ...data, alt })}
+                className="mt-1 block border-line text-base leading-relaxed text-ink"
+              />
+            </label>
           </div>
         );
       }
@@ -411,7 +385,8 @@ export function EditableBlock({
             <input
               type="text"
               value={data.label ?? ""}
-              placeholder="Button Label"
+              aria-label="Words on the button"
+              placeholder="Words on it"
               onChange={(e) => onChange({ ...data, label: e.target.value })}
               className="bg-transparent border-0 border-b border-dashed border-hl-ink focus:border-hl-ink outline-none p-0 text-sm font-medium text-hl-ink placeholder:text-hl-ink w-28 text-center"
             />
@@ -501,7 +476,10 @@ export function EditableBlock({
       <div
         onClick={(e) => {
           e.stopPropagation();
-          onActivate();
+          // The first tap picks a block up. A second one, on a block that has
+          // no words of its own to put a cursor in, opens what can be changed.
+          if (active && hasDrawerConfig && !EDITS_IN_PLACE.includes(block.type)) onOpenDrawer();
+          else onActivate();
         }}
         /*
           A block is the writing, not a card containing the writing.
@@ -569,7 +547,24 @@ export function EditableBlock({
             )}
           </div>
         ) : (
-          <BlockPreview type={block.type} data={block.data} />
+          /* Inert: the page's own links, pictures and players are drawn here
+             by the public renderer, and used to work here too. A tap on a
+             link left the editor, and a tap on a photo opened it full screen,
+             when both meant "I want to change this". Now the tap goes through
+             to the block. */
+          <div inert>
+            <BlockPreview type={block.type} data={shown} />
+          </div>
+        )}
+
+        {/* The same thing for a keyboard and for a screen reader: one stop per
+            block, over the whole of it. Its click is the block's click. */}
+        {!active && (
+          <button
+            type="button"
+            aria-label={`Edit ${name.toLowerCase()}: ${words}`}
+            className="absolute inset-0 z-[1] cursor-pointer rounded-md"
+          />
         )}
 
         {active && block.type === "image" && (

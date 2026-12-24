@@ -11,6 +11,7 @@ import { InlineAdd } from "./insert-zone";
 import { EditableBlock, prefetchBlockPreview } from "./editable-block";
 import { PropertyDrawer } from "./property-drawer";
 import { MetaBar } from "./meta-bar";
+import { GrowingText } from "./growing-text";
 import { MetaPair } from "./meta-pair";
 import { DEFAULT_DATA, prefetchHtmlBlockEditor } from "./block-editors";
 import { templatesFor } from "@/lib/block-templates";
@@ -1253,28 +1254,33 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                           )}
                         </div>
 
-                        <InlineTextarea
+                        <GrowingText
+                          large
+                          oneLine
                           value={doc.title}
                           onChange={(title) => patch({ title })}
+                          aria-label="Project title"
                           placeholder="Project title"
-                          className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl"
+                          className="mt-2 border-transparent font-display text-3xl font-bold leading-tight tracking-tight text-ink hover:border-line sm:text-4xl"
                         />
-                        <InlineTextarea
+                        <GrowingText
+                          oneLine
                           value={doc.subtitle}
                           onChange={(subtitle) => patch({ subtitle })}
+                          aria-label="One line about it"
                           placeholder="One line about it"
-                          className="mt-1.5 text-base text-soft"
+                          className="mt-1.5 border-transparent text-base leading-relaxed text-soft hover:border-line"
                         />
 
                         <dl className="mt-4 grid gap-x-4 gap-y-2 border-t border-dashed border-line pt-4 sm:grid-cols-3">
                           <MetaPair
-                            label="my role"
+                            label="My part"
                             value={String(meta.role ?? "")}
                             placeholder="Art direction"
                             onChange={(role) => patch({ rawMeta: JSON.stringify({ ...meta, role }, null, 2) })}
                           />
                           <MetaPair
-                            label="tools"
+                            label="Tools"
                             value={Array.isArray(meta.tools) ? meta.tools.join(", ") : String(meta.tools ?? "")}
                             placeholder="Figma, Riso"
                             onChange={(value) =>
@@ -1288,7 +1294,7 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                             }
                           />
                           <MetaPair
-                            label="for"
+                            label="For"
                             value={String(meta.client ?? "")}
                             placeholder="Client"
                             onChange={(client) => patch({ rawMeta: JSON.stringify({ ...meta, client }, null, 2) })}
@@ -1300,17 +1306,21 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
                     <header className="mb-6 border-b border-dashed border-line-strong pb-5">
                       {/* On a phone the line above has just said it. */}
                       <p className="hidden text-xs text-soft lg:block">{readTimeLabel(readingMinutes)}</p>
-                      <InlineTextarea
+                      <GrowingText
+                        large
+                        oneLine
                         value={doc.title}
                         onChange={(title) => patch({ title })}
+                        aria-label="What are you writing about?"
                         placeholder="What are you writing about?"
-                        className="mt-2 font-display text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl"
+                        className="mt-2 border-transparent font-display text-3xl font-bold leading-tight tracking-tight text-ink hover:border-line sm:text-4xl"
                       />
-                      <InlineTextarea
+                      <GrowingText
                         value={doc.excerpt}
                         onChange={(excerpt) => patch({ excerpt })}
+                        aria-label="A line to show on the card"
                         placeholder="A line to show on the card"
-                        className="mt-2.5 text-base italic text-soft"
+                        className="mt-2.5 border-transparent text-base leading-relaxed text-soft hover:border-line"
                       />
                     </header>
                   )}
@@ -1547,42 +1557,3 @@ export function LiveEditor({ kind, initial, allTags, readingMinutes: counted = 1
     </>
   );
 }
-
-/* ── small inline fields ───────────────────────────────── */
-
-function InlineTextarea({
-  value,
-  onChange,
-  className,
-  placeholder,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  className: string;
-  placeholder?: string;
-}) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    ref.current.style.height = "auto";
-    ref.current.style.height = `${ref.current.scrollHeight}px`;
-  }, [value]);
-
-  return (
-    <textarea
-      ref={ref}
-      value={value}
-      aria-label={placeholder}
-      onChange={(event) => onChange(event.target.value)}
-      className={cn(
-        "w-full resize-none border-0 border-b border-dashed border-transparent bg-transparent p-0 font-inherit outline-none transition-colors hover:border-line focus:border-pen",
-        className
-      )}
-      placeholder={placeholder}
-      rows={1}
-      style={{ overflow: "hidden" }}
-    />
-  );
-}
-

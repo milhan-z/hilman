@@ -847,13 +847,18 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
 
    It is deliberately narrow. Coarse pointers only, so dense desktop
    layouts are untouched; real editable controls only, so buttons, labels
-   and checkboxes keep their own sizes; and max(), so a field that was
-   deliberately made larger stays larger. */
+   and checkboxes keep their own sizes.
+
+   And it leaves out `data-large`. This used to say max(16px, 1em) and claim
+   that a larger field stays larger, but 1em in a font-size is the size of the
+   parent: every title and heading was cut down to 16px the moment a phone
+   edited it. A stylesheet cannot ask how large a field was meant to be, so a
+   field that is larger says so itself (see growing-text.tsx). */
 @media (pointer: coarse) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
-  textarea,
+  input:not([data-large]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  textarea:not([data-large]),
   select,
   [contenteditable="true"] {
-    font-size: max(16px, 1em) !important;
+    font-size: 16px !important;
   }
 }

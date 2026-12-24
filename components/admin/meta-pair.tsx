@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { GrowingText } from "./growing-text";
 
 /**
- * One editable line of a project's metadata.
+ * One editable line of a project's metadata, set the way its page sets it.
  *
  * ── why this keeps its own copy of the text ──
  *
@@ -34,23 +35,19 @@ export function MetaPair({
   const [draft, setDraft] = useState<string | null>(null);
 
   return (
-    <div>
-      <dt className="font-hand text-sm text-faint">{label}</dt>
-      <dd className="mt-0.5">
-        <input
-          type="text"
-          value={draft ?? value}
-          aria-label={label}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            onChange(event.target.value);
-          }}
-          onBlur={() => setDraft(null)}
-          placeholder={placeholder}
-          // 16px floor: Safari zooms the whole page into any smaller field.
-          className="min-h-11 w-full border-0 border-b border-dashed border-transparent bg-transparent p-0 text-base font-medium text-ink outline-none transition-colors hover:border-line focus:border-pen sm:min-h-0 sm:text-xs"
-        />
-      </dd>
-    </div>
+    <label className="block cursor-text">
+      <span className="block text-sm text-soft">{label}</span>
+      <GrowingText
+        oneLine
+        value={draft ?? value}
+        onChange={(next) => {
+          setDraft(next);
+          onChange(next);
+        }}
+        onBlur={() => setDraft(null)}
+        placeholder={placeholder}
+        className="mt-1 block border-transparent text-base leading-relaxed text-ink hover:border-line"
+      />
+    </label>
   );
 }
