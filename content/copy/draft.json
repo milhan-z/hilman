@@ -169,7 +169,7 @@
      "id": "536fa34f-cb61-4a69-8ec1-e3c7b53381d8",
      "type": "paragraph",
      "data": {
-      "text": "The final file is called v19c. I finished it at five in the morning, on the day of the farewell."
+      "text": "The final file is called v19c. I finished it at five in the morning, on the day of the farewell. That’s what you get for making a film in the weeks of your final exams."
      }
     },
     {
@@ -498,7 +498,7 @@
   },
   "2112": {
    "subtitle": "One year of us, in eight minutes",
-   "excerpt": "The main film of our farewell. It was the first idea I had for that night, and the last thing I finished.",
+   "excerpt": "The main film of our farewell. It was the first idea I had, and I made it in the weeks of my final exams.",
    "blocks": [
     {
      "id": "7ab9d162-ce03-44d3-be2f-ba2f481f7ad7",
@@ -527,7 +527,7 @@
      "id": "55fe25db-b1d0-434e-b956-e5a19997ecee",
      "type": "heading",
      "data": {
-      "text": "The first idea, finished last",
+      "text": "The first idea, finished just in time",
       "level": 2
      }
     },
@@ -665,6 +665,28 @@
      "type": "paragraph",
      "data": {
       "text": "For the silly part alone I had more than 200 clips, and room for 37 of them. Somebody’s favourite moment is probably not in there."
+     }
+    },
+    {
+     "id": null,
+     "type": "heading",
+     "data": {
+      "text": "And then it was quiet",
+      "level": 2
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "On 21 December I showed it to my friends from Season 16, the management and the staff. It made me really happy to give them this."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "When it was over, nobody said anything. It stayed quiet for what felt like minutes, and everybody was somewhere in their own memories."
      }
     },
     {
