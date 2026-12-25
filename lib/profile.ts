@@ -6,12 +6,12 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
   home: {
     // Words between asterisks lead to that kind of work (lib/works-fields.ts).
     headline: "I *design interfaces*, *build them*, and *edit videos*.",
-    intro: "I study Informatics at ITS in Surabaya, and I’m on the media team of ITS Global Engagement.",
+    intro: "I study Informatics at ITS in Surabaya, and spent the past year on the media team of ITS Global Engagement.",
     note: "Made of ideas, experiments & people.",
     // The sentence on the yellow page. Words between asterisks get the pen.
     // The three words are the three sheets that follow it.
-    statement: "An idea might become an *invitation*, an *app* or a *film*.",
-    statement_note: "Here is one of each, then the people and the notes in between.",
+    statement: "I like making things. Sometimes it’s an *invitation*, sometimes an *app*, sometimes a *film*.",
+    statement_note: "Here’s one of each. The people come right after.",
     // The pages laid on top of each other as you scroll (lib/home-story.ts).
     // Every fact here is Hilman's own: his projects, his case study, his roles.
     story: [
@@ -19,7 +19,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         tab: "Design",
         look: "fan",
         title: "A farewell you could play.",
-        text: "See You Soon is the farewell party for international students at ITS. For Fall 2026 I made the invitation feel like a life-sim game, with the rundown, the venue and the RSVP inside.",
+        text: "See You Soon is how we say goodbye to our international students. For Fall 2026 I turned the invitation into a little life-sim game, with the rundown, the venue and the RSVP inside.",
         result: "",
         link: "https://sys-fall-2026.vercel.app",
         link_label: "Open the invitation",
@@ -33,7 +33,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         tab: "Build",
         look: "screen",
         title: "Where is this batch right now?",
-        text: "A maker of essential oils brought that question to CyberHack 2026. Our team answered with BatchNexus. I redesigned the interface, then built the access rules so six roles each see what their job needs.",
+        text: "A maker of essential oils brought that question to CyberHack 2026. Our answer was BatchNexus. I redesigned the interface and built the access rules, so each of the six roles sees what their job needs.",
         result: "3rd place and Most Enterprise-Ready Solution",
         link: "/works/batchnexus",
         link_label: "Read the case study",
@@ -46,10 +46,10 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         tab: "Film",
         look: "film",
         title: "One last walk through the office.",
-        text: "For our volunteers’ farewell I scanned our office with my phone and turned it into a cloud of points. The camera walks out backwards, and at the front door the points become the real room again.",
+        text: "For our volunteer farewell I scanned our office with my phone and turned it into a cloud of points. The film walks you out backwards, so you keep looking at the place while you’re leaving it.",
         result: "",
         link: "/works/bundle-of-joy",
-        link_label: "See how it was made",
+        link_label: "Read the story",
         pictures: [
           "/works/bundle-of-joy/room.mp4 | The camera moves backwards through an office made of points and glowing bubbles, until the points turn into the real front office",
           "/works/bundle-of-joy/room-poster.webp",
@@ -62,7 +62,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         tab: "Share",
         look: "stamps",
         title: "The people are part of the story, too.",
-        text: "Since February I have been on the media team of ITS Global Engagement, and this fall I am a buddy for international students, too. Those connections matter to me just as much as the things we make.",
+        text: "As a volunteer at ITS Global Engagement I met a lot of people this year, and in the fall I was a buddy for international students, too. Those connections matter to me just as much as the things we make.",
         result: "three stamps from FS², our student booth event",
         link: "/about#people",
         link_label: "More about me",
@@ -88,10 +88,13 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
     // instead of saying the name again.
     lede: "An Informatics student at ITS, with a soft spot for the creative side of things.",
     interests: ["Design", "Film & photo", "Motion", "Code", "Meeting people"],
-    // Handwritten on the sheet, under the card.
+    // Handwritten on the sheet, under the card. In short what his first
+    // Journal entry tells at length: media came first, code came later, and
+    // he does not have to choose.
     story: [
-      "My days move between graphic design, video editing, motion, photography, and code. I like exploring how they can work together: an idea might become an image, a moving story, or something you can actually interact with.",
-      "This notebook brings those parts of me together. The things I make, the thinking behind them, and the little discoveries I want to keep.",
+      "I was making posters and videos long before I wrote any code. At my boarding school I worked in the media team, and later I ran it. When I started Informatics at ITS in 2024, I had basically no programming experience.",
+      "But that older part of me never disappeared. The two just started mixing. An invitation became a small game, and our office became a film.",
+      "So am I a designer or a programmer? I don’t think I have to choose. This notebook is for everything in between.",
     ],
     // In red at the end of the story, just above the people section — whose
     // kicker therefore no longer says the same thing.
@@ -129,13 +132,13 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
       { year: "June 2021 – June 2023", text: "Graphic Design and Editing", place: "Daarul Rahman III Media" },
     ],
     focus: ["Graphic design & visual communication", "Video editing & motion", "Photography & storytelling", "Web & creative coding"],
-    community_heading: "Good things happen together.",
-    community_story: "Through organisations and ITS Global Engagement, I get to meet people, collaborate, and share experiences. Those connections matter to me just as much as the things we make.",
+    community_heading: "I didn’t make most of this alone.",
+    community_story: "There was almost always a teammate, a committee or a whole volunteer season behind it. And I enjoy collecting those stories. The ones I’ve written down so far are in the Journal.",
   },
   connect: {
     lede: "Have an idea in mind, a role that sounds like me, or something you’d love to make together? I’d like to hear about it.",
-    availability: "Let’s talk about creative projects, tech, and collaborations, or simply get to know each other.",
-    note: "A small hello is a good place to start.",
+    availability: "Right now I’m looking for an internship, remote work or a small project, in web, design or video.",
+    note: "English or Indonesian, both work.",
   },
   lab: {
     intro: "Wild ideas I want to make. When a first version works, you can try it right here. If it gives you one of your own, even better.",
@@ -178,9 +181,16 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
 const RETIRED_DEFAULTS: Record<string, Record<string, unknown[]>> = {
   home: {
     headline: ["A curious mind.\nA little bit of everything.", "I design interfaces, build them, and edit videos."],
-    statement: ["My days move between *design*, *code* and *video*."],
-    statement_note: ["Here is one page of each, then the people and the notes in between."],
-    intro: ["Informatics student at ITS in Surabaya.", "Hi, I’m Hilman. I study Informatics at ITS and explore ideas through design, film, photography, motion, and code. This is my little corner of the internet — come have a look around."],
+    statement: ["My days move between *design*, *code* and *video*.", "An idea might become an *invitation*, an *app* or a *film*."],
+    statement_note: ["Here is one page of each, then the people and the notes in between.", "Here is one of each, then the people and the notes in between."],
+    story: [[
+      { tab: "Design", look: "fan", title: "A farewell you could play.", text: "See You Soon is the farewell party for international students at ITS. For Fall 2026 I made the invitation feel like a life-sim game, with the rundown, the venue and the RSVP inside.", result: "", link: "https://sys-fall-2026.vercel.app", link_label: "Open the invitation", pictures: "/story/see-you-soon-farewell.webp | The See You Soon invitation: five animated friends waving goodbye above an Open invitation button\n/story/see-you-soon-oweek.webp | Its loading screen, a flashback to orientation week\n/story/see-you-soon-global-night.webp | Another flashback, to Global Night" },
+      { tab: "Build", look: "screen", title: "Where is this batch right now?", text: "A maker of essential oils brought that question to CyberHack 2026. Our team answered with BatchNexus. I redesigned the interface, then built the access rules so six roles each see what their job needs.", result: "3rd place and Most Enterprise-Ready Solution", link: "/works/batchnexus", link_label: "Read the case study", pictures: "/story/batchnexus.webp | BatchNexus dashboard with today's shipments, a cold-chain alert and a throughput chart\n/story/cyberhack-2026.webp | Two teammates on stage at CyberHack 2026 holding the prize boards for 3rd Place and Most Enterprise-Ready Solution" },
+      { tab: "Film", look: "film", title: "One last walk through the office.", text: "For our volunteers’ farewell I scanned our office with my phone and turned it into a cloud of points. The camera walks out backwards, and at the front door the points become the real room again.", result: "", link: "/works/bundle-of-joy", link_label: "See how it was made", pictures: "/works/bundle-of-joy/room.mp4 | The camera moves backwards through an office made of points and glowing bubbles, until the points turn into the real front office\n/works/bundle-of-joy/room-poster.webp\n/works/bundle-of-joy/room-tall.mp4\n/works/bundle-of-joy/room-tall-poster.webp" },
+      { tab: "Share", look: "stamps", title: "The people are part of the story, too.", text: "Since February I have been on the media team of ITS Global Engagement, and this fall I am a buddy for international students, too. Those connections matter to me just as much as the things we make.", result: "three stamps from FS², our student booth event", link: "/about#people", link_label: "More about me", pictures: "/story/stamp-korea.webp | Red stamp of a Korean pavilion\n/story/stamp-taiwan.webp | Red stamp of Taipei 101\n/story/stamp-germany.webp | Red stamp of a Hanseatic town in Germany" },
+      { tab: "Write", look: "note", title: "", text: "", result: "", link: "", link_label: "", pictures: "" },
+    ]],
+    intro: ["Informatics student at ITS in Surabaya.", "I study Informatics at ITS in Surabaya, and I’m on the media team of ITS Global Engagement.", "Hi, I’m Hilman. I study Informatics at ITS and explore ideas through design, film, photography, motion, and code. This is my little corner of the internet — come have a look around."],
   },
   about: {
     timeline: [[
@@ -191,10 +201,16 @@ const RETIRED_DEFAULTS: Record<string, Record<string, unknown[]>> = {
     story: [[
       "My days move between graphic design, video editing, motion, photography, and code. I like exploring how they can work together — an idea might become an image, a moving story, or something you can actually interact with.",
       "This notebook brings those parts of me together. The things I make, the thinking behind them, and the little discoveries I want to keep.",
+    ], [
+      "My days move between graphic design, video editing, motion, photography, and code. I like exploring how they can work together: an idea might become an image, a moving story, or something you can actually interact with.",
+      "This notebook brings those parts of me together. The things I make, the thinking behind them, and the little discoveries I want to keep.",
     ]],
+    community_heading: ["Good things happen together."],
+    community_story: ["Through organisations and ITS Global Engagement, I get to meet people, collaborate, and share experiences. Those connections matter to me just as much as the things we make."],
   },
   connect: {
-    availability: ["Let’s talk about creative projects, tech, and collaborations — or simply get to know each other."],
+    availability: ["Let’s talk about creative projects, tech, and collaborations — or simply get to know each other.", "Let’s talk about creative projects, tech, and collaborations, or simply get to know each other."],
+    note: ["A small hello is a good place to start."],
   },
 };
 

@@ -9,7 +9,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Journal",
-  description: "Hilman's digital garden: notes on design, media, code, and the space between.",
+  description: "The stories behind the work, people I’ve met, and things I’m still learning. The journal of Hilman, a student in Surabaya.",
 };
 
 export default async function JournalPage() {
@@ -27,8 +27,9 @@ export default async function JournalPage() {
           </div>
         </div>
         <p className="mt-5 text-lg text-pretty leading-relaxed text-soft">
-          Moments with people, creative detours, and things I’m learning.
-          A little space to think out loud and keep the stories behind the work.
+          Not everything I want to keep is a project. This is where the rest goes:
+          people I met, things I learned, and small moments that might mean
+          something a few years from now.
         </p>
       </header>
 
