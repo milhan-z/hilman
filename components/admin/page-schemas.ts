@@ -225,9 +225,10 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
   connect: {
     slug: "connect",
     title: "Connect",
-    blurb: "How people reach you, and what you're open to.",
+    blurb: "How people reach you, and what you're open to. LinkedIn and GitHub come from Settings, your CV from the About page.",
     line: "What you are open to, and how to write to you",
     fields: [
+      { kind: "text", key: "email", label: "Your email, for everybody", hint: "Everybody can read it on the page, with a button to copy it. Leave it empty and there is only the postcard.", placeholder: "you@example.com" },
       { kind: "longtext", key: "lede", label: "Introduction", rows: 3 },
       {
         kind: "longtext",

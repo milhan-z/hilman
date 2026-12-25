@@ -179,31 +179,6 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
 /* With reduced motion, state styles above apply instantly, including the X.
    No entrance animation and no persistent motion in either preference. */
 
-/* Connect: feedback belongs to the send action. No illustrated panel, opaque
-   tile or looping loader. State comes from the server, never an animation. */
-.connect-send[data-state="idle"]:is(:focus-visible, :active) { border-color: var(--pen); }
-@media (hover: hover) and (pointer: fine) {
-  .connect-send[data-state="idle"]:hover { border-color: var(--pen); }
-}
-.connect-send[data-state="sending"] { cursor: progress; }
-.connect-send[data-state="sent"] { cursor: default; }
-.connect-send-plane { transform-origin: center; }
-@media (prefers-reduced-motion: no-preference) {
-  .connect-send { transition: border-color 150ms ease; }
-  .connect-send[data-state="sending"] .connect-send-plane {
-    animation: connect-send-nudge 420ms var(--motion-ease-out) both;
-  }
-  .connect-send-check { animation: connect-send-check 240ms ease-out both; }
-}
-@keyframes connect-send-nudge {
-  0%, 100% { transform: none; }
-  45% { transform: translate(2px, -2px) rotate(-8deg); }
-}
-@keyframes connect-send-check {
-  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
-}
-
 /* Studio tab bar: the hint that a destination is genuinely still loading.
    It starts invisible, so a prefetched route — the normal case — never shows
    it. A flicker on every fast navigation reads as jank, not as feedback. */

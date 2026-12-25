@@ -42,7 +42,7 @@ export async function sendMessage(
       console.error("[connect] refused: Supabase is not configured in this deployment.");
       return {
         status: "error",
-        message: "The contact form is temporarily unavailable. Please email me instead.",
+        message: "This card can’t be sent right now, and that’s on me.",
       };
     }
     // Development only, and it says so on screen.
