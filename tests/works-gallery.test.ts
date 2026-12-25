@@ -108,7 +108,8 @@ test("a full shelf shows its front and says how many there are, until somebody a
   assert.equal(few.match(/href="\/works\/w\d+"/g)?.length, 11, "two more are not worth a button");
   assert.doesNotMatch(few, /See all/);
   const explorer = read("components/works-explorer.tsx");
-  assert.match(explorer, /const seeAll = [\s\S]*?pushState\(/, "Back leads to where the button was");
+  assert.match(explorer, /const pick = [\s\S]*?pushState\(/, "choosing a field is a step: Back leads to where it was chosen");
+  assert.doesNotMatch(explorer, /replaceState/);
   assert.match(explorer, /const seeAll = [\s\S]*?\.focus\(/, "the button is gone after it, so the keyboard goes to the field's tab");
 });
 

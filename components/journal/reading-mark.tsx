@@ -68,7 +68,7 @@ export function ReadingMark({ slug }: { slug: string }) {
           <span aria-hidden><HandDrawnReveal variant="underline2" tone="red" trigger="view" fluid strokeWidth={3.5} /></span>
         </p>
         <p className="journal-thanks">
-          You read all of it. Thank you. If it reminded you of something, <Link href="/connect">write me a card</Link>.
+          You read all of it. Thank you. If it reminded you of something, <Link href="/connect#card">write me a card</Link>.
         </p>
       </div>
       <ReadStamp day={read === null ? "" : stampDay(read)} />

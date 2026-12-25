@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
 import { formatDateParts, yearOf } from "@/lib/dates";
+import { firstWords } from "@/lib/first-words";
 import type { JournalPost } from "@/lib/types";
 import { publicVoiceNote } from "@/lib/voice-note";
 import { JournalContents, type ContentsLine } from "./journal-contents";
@@ -35,7 +36,7 @@ export function JournalBook({ posts }: { posts: JournalPost[] }) {
           <dl className="journal-plate">
             <div>
               <dt>In case of loss, please return to</dt>
-              <dd><Link href="/connect">Surabaya, by postcard</Link></dd>
+              <dd><Link href="/connect#card">Surabaya, by postcard</Link></dd>
             </div>
             <div>
               <dt>As a reward</dt>
@@ -65,13 +66,13 @@ function toLine(post: JournalPost): ContentsLine {
     id: post.id,
     slug: post.slug,
     title: post.title,
-    first: post.excerpt ?? "",
+    first: firstWords(post.excerpt),
     date: `${Number(day) || day} ${month.charAt(0)}${month.slice(1).toLowerCase()}`,
     iso: post.published_at,
     year: yearOf(post.published_at) ?? "Undated",
     minutes: post.reading_minutes,
     reads: post.reads ?? null,
     spoken: publicVoiceNote(post.voice_note) !== null,
-    topics: (post.tags ?? []).map((tag) => tag.name),
+    about: [post.title, post.excerpt ?? "", ...(post.tags ?? []).map((tag) => tag.name)].join(" ").toLowerCase(),
   };
 }

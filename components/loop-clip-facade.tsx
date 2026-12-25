@@ -52,6 +52,8 @@ export function LoopClipFacade({
   const [playing, setPlaying] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  /** It shows one picture and has not been played yet. */
+  const still = useRef(false);
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -90,8 +92,10 @@ export function LoopClipFacade({
   function toggle() {
     const node = videoRef.current;
     if (!node) return;
-    if (node.paused) void node.play().catch(() => {});
-    else node.pause();
+    if (!node.paused) return node.pause();
+    if (still.current) node.currentTime = 0;
+    still.current = false;
+    void node.play().catch(() => {});
   }
 
   const screen = (aspect: string) => (
@@ -107,6 +111,13 @@ export function LoopClipFacade({
             playsInline
             preload="metadata"
             aria-label={caption || label || undefined}
+            // With less motion a clip waits to be asked. Its first picture
+            // is often an empty page or the dark, so it waits further on.
+            onLoadedMetadata={(event) => {
+              if (!reduced) return;
+              still.current = true;
+              event.currentTarget.currentTime = event.currentTarget.duration * 0.6;
+            }}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             className={cn(

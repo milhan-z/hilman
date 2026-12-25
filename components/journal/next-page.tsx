@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { diaryDate } from "@/lib/dates";
+import { firstWords } from "@/lib/first-words";
 import type { JournalPost } from "@/lib/types";
 
 /**
@@ -24,7 +25,7 @@ function Beginning({ of, cue }: { of: JournalPost; cue: string }) {
       <span className="journal-next-cue">{cue}</span>
       <span className="journal-day">{diaryDate(of.published_at)}</span>
       <span className="journal-title">{of.title}</span>
-      {of.excerpt && <span className="journal-next-text">{of.excerpt}</span>}
+      {of.excerpt && <span className="journal-next-text">{firstWords(of.excerpt)}</span>}
     </Link>
   );
 }

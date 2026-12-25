@@ -140,7 +140,7 @@ const book = render(h(JournalBook, { posts }));
 test("the Journal opens like a book: whose it is, and what is in it", () => {
   assert.equal(book.match(/<h1\b/g)?.length, 1);
   assert.match(words(book), /In case of loss, please return to/);
-  assert.match(book, /href="\/connect"/, "which is an address that works");
+  assert.match(book, /href="\/connect#card"/, "which is an address that works");
   for (const item of posts) {
     assert.equal(book.split(`href="/journal/${item.slug}"`).length - 1, 1, item.slug);
     assert.ok(words(book).includes(item.title), item.title);
@@ -155,6 +155,21 @@ const years = (count: number) =>
     const day = new Date(Date.UTC(2028, 10, 20) - index * 14 * 86_400_000);
     return post({ id: `id-${index}`, slug: `entry-${index}`, title: `Entry ${index}`, excerpt: `The first words of ${index}.`, published_at: day.toISOString() });
   });
+
+test("the contents say how an entry begins, and the entry itself does not say it all again", () => {
+  const long = post({ excerpt: "My first portfolio was a PDF I sent everywhere. This is how it turned into a place that finally feels like me." });
+  const list = words(render(h(JournalBook, { posts: [long] })));
+  assert.match(list, /My first portfolio was a PDF I sent everywhere\./);
+  assert.doesNotMatch(list, /This is how it turned/, "the rest of it is waiting inside");
+  assert.match(words(render(h(JournalSheets, { post: long }))), /This is how it turned into a place/);
+});
+
+test("where the Journal asks for a card, it leads to the card", () => {
+  const book = render(h(JournalBook, { posts: [post({})] }));
+  assert.match(book, /href="\/connect#card"/);
+  assert.match(readFileSync(new URL("../components/journal/reading-mark.tsx", import.meta.url), "utf8"), /href="\/connect#card">write me a card/);
+  assert.match(readFileSync(new URL("../components/connect/connect-form.tsx", import.meta.url), "utf8"), /id="card"/);
+});
 
 test("and once there is a lot in it, it can be searched", () => {
   assert.match(render(h(JournalBook, { posts: years(14) })), /<input[^>]*type="search"/);

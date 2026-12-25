@@ -24,6 +24,7 @@ const TAP = 260;
  */
 export function Wall() {
   const frame = useRef<HTMLDivElement>(null);
+  const filler = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<ReturnType<typeof startWall>>(null);
   const down = useRef<{ id: number; at: number; x: number; y: number; rests: ReturnType<typeof setTimeout> | undefined } | null>(null);
@@ -40,7 +41,11 @@ export function Wall() {
     setFills(Boolean(wall) && document.fullscreenEnabled);
     const change = () => {
       const on = document.fullscreenElement === frame.current;
-      setProjected(on);
+      setProjected((before) => {
+        // Whoever came in with the keyboard goes on from the button they pressed.
+        if (before && !on) requestAnimationFrame(() => filler.current?.focus({ preventScroll: true }));
+        return on;
+      });
       wall?.project(on);
     };
     document.addEventListener("fullscreenchange", change);
@@ -127,7 +132,10 @@ export function Wall() {
         {state === "awake" && (
           <div className="flex gap-2">
             <button type="button" className={button} onClick={() => engine.current?.knock({ x: 0.42 + Math.random() * 0.1, y: 0.5 })}>Knock</button>
-            {fills && <button type="button" className={button} onClick={() => frame.current?.requestFullscreen().catch(() => setFills(false))}>Fill the screen</button>}
+            {fills && <button ref={filler} type="button" className={button} onClick={() => frame.current?.requestFullscreen().catch(() => {
+              setFills(false);
+              setAnswer("This browser won’t let me fill the screen.");
+            })}>Fill the screen</button>}
           </div>
         )}
       </div>

@@ -10,7 +10,6 @@ import { sanitizeStudioHtml } from "@/lib/studio-html";
 import { blockLayoutClasses, pixelDimension } from "@/lib/block-layout";
 import { safeBlocks } from "@/lib/block-contract";
 import {
-  LEGACY_GALLERY_LAYOUT,
   resolveGalleryLayout,
   resolveImageLayout,
   resolveLoopClipLayout,
@@ -61,14 +60,14 @@ const ImageBlock: BlockFC = ({ data }) => (
 );
 
 /**
- * Four presentations of the same list of photographs.
+ * Five presentations of the same list of photographs.
  *
  * Each one is its own component rather than a branch inside this function:
  * the carousel owns a scroll position, the accordion owns a selection, and
  * neither of those belongs in a switch statement next to a static grid.
  *
- * `"columns"` is the legacy two-up value, still in the database and still
- * meaning what it meant. Anything unrecognised becomes a grid.
+ * `"columns"` is two across with nothing cut off. Anything unrecognised
+ * becomes a grid.
  */
 const GalleryBlock: BlockFC = ({ data }) => {
   const items = galleryItems(data);
@@ -81,7 +80,7 @@ const GalleryBlock: BlockFC = ({ data }) => {
       return <GalleryStack items={items} />;
     case "accordion":
       return <GalleryAccordion items={items} />;
-    case LEGACY_GALLERY_LAYOUT:
+    case "columns":
       return <GalleryGrid items={items} columns />;
     case "grid":
     default:

@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { WorksExplorer } from "../components/works-explorer";
 import type { Project } from "../lib/types";
-import { fieldAddress, fieldFrom, shelves, toolsIn } from "../lib/works-fields";
+import { fieldAddress, fieldFrom, inShelfOrder, shelves, toolsIn } from "../lib/works-fields";
 
 /**
  * Somebody opens Works looking for one thing: the code, the films, or the
@@ -61,6 +61,15 @@ test("a picked field has an address a person can read, and the old ones still wo
   }
   assert.equal(fieldFrom("cooking"), undefined);
   assert.equal(fieldFrom(null), undefined);
+});
+
+test("after a film comes a film", () => {
+  const order = inShelfOrder([
+    work("app", "digital-lab", { sort_order: 1 }), work("film", "visual-stories", { sort_order: 2 }),
+    work("site", "digital-lab", { sort_order: 3 }), work("other-film", "visual-stories", { sort_order: 4 }),
+  ]);
+  assert.deepEqual(order.map((project) => project.slug), ["app", "site", "film", "other-film"], "shelf by shelf, as Works lays them out");
+  assert.match(readFileSync(new URL("../app/(site)/works/[slug]/page.tsx", import.meta.url), "utf8"), /inShelfOrder\(allRes\.value\)/);
 });
 
 test("the tools of a field are read off its works, most used first, each named once", () => {

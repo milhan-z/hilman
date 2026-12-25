@@ -88,14 +88,6 @@ export function LayoutPicker({
                 value={choice.value}
                 checked={isSelected}
                 onChange={() => onChange({ ...data, layout: choice.value })}
-                // `onChange` alone is not enough for one case. A gallery still
-                // holding the legacy `"columns"` shows Grid as selected —
-                // because it is one — so clicking Grid changes nothing and
-                // fires nothing, leaving the author unable to reach the
-                // three-up grid the tile is describing. Writing the value on
-                // click as well fixes that; for every other tile it sets the
-                // key to what it already is.
-                onClick={() => onChange({ ...data, layout: choice.value })}
                 className="sr-only"
               />
               <LayoutGlyph type={type} value={choice.value} active={isSelected} />
@@ -204,6 +196,15 @@ function glyph(key: string, fill: string, frame: string) {
         <span className="grid w-[38px] grid-cols-3 gap-[3px]">
           {Array.from({ length: 6 }, (_, i) => (
             <span key={i} className={cn("h-[9px] rounded-[1px]", fill)} />
+          ))}
+        </span>
+      );
+
+    case "gallery:columns":
+      return (
+        <span className="grid w-[38px] grid-cols-2 gap-[4px]">
+          {Array.from({ length: 4 }, (_, i) => (
+            <span key={i} className={cn("h-[11px] rounded-[1px]", fill)} />
           ))}
         </span>
       );

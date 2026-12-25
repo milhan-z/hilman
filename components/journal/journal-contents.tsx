@@ -12,7 +12,7 @@ export interface ContentsLine {
   id: string;
   slug: string;
   title: string;
-  /** Its first words, as he sums it up. */
+  /** How it begins; the entry itself has the rest. */
   first: string;
   date: string;
   iso: string | null;
@@ -21,7 +21,8 @@ export interface ContentsLine {
   reads: number | null;
   /** He reads this one aloud. */
   spoken: boolean;
-  topics: string[];
+  /** Everything a search looks through, in small letters. */
+  about: string;
 }
 
 /** Fewer entries than this are read faster than they are searched. */
@@ -46,7 +47,7 @@ export function JournalContents({ lines }: { lines: ContentsLine[] }) {
   useEffect(() => setMarks(marksFrom(browserStorage()?.getItem(JOURNAL_MARKS_KEY) ?? null)), []);
 
   const wanted = query.trim().toLowerCase();
-  const found = wanted ? lines.filter((line) => [line.title, line.first, ...line.topics].join(" ").toLowerCase().includes(wanted)) : lines;
+  const found = wanted ? lines.filter((line) => line.about.includes(wanted)) : lines;
   const severalYears = new Set(lines.map((line) => line.year)).size > 1;
   const fresh = wanted || found.length <= FRESH + 2 ? found : found.slice(0, FRESH);
   const older = found.slice(fresh.length);

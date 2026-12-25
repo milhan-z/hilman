@@ -42,7 +42,7 @@ export default async function WorksPage() {
           <div className="relative mt-3 inline-block">
             <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Works</h1>
             <div className="absolute -bottom-1 left-0">
-              <HandDrawnReveal variant="underline" width={150} strokeWidth={4} />
+              <HandDrawnReveal variant="underline" tone="hl" width={150} strokeWidth={4} />
             </div>
           </div>
         </div>

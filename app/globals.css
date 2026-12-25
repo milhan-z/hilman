@@ -125,9 +125,9 @@
   position: absolute;
   inset-inline: 0;
   bottom: -0.32em;
-  height: 1px;
+  height: 2px;
   border-radius: 1px;
-  background: currentColor;
+  background: var(--hl);
   opacity: 0;
 }
 .notebook-nav-link[aria-current="page"] .notebook-nav-label::after,
@@ -135,6 +135,11 @@
 .notebook-nav-link:active .notebook-nav-label::after { opacity: 1; }
 .notebook-nav-link:focus-visible,
 .notebook-nav-link:active { color: var(--pen); }
+/* On paper the yellow that can be read is brown, so there the page you are on
+   is in ink, with the highlighter under it. */
+html[data-theme="light"] .notebook-nav-link[aria-current="page"] { color: var(--ink); }
+.about-title { color: var(--pen); }
+html[data-theme="light"] .about-title { color: var(--ink); }
 .notebook-icon-button { border: 1px solid transparent; }
 .notebook-icon-button:focus-visible,
 .notebook-icon-button:active {
@@ -219,6 +224,8 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   font-weight: 600;
 }
 .lost-back:hover { background: #322c18; }
+/* Its own letters are yellow, and so is the page around it. */
+.lost .lost-back:focus-visible { outline: 3px solid #17140b; outline-offset: 3px; }
 @media (min-width: 64rem) {
   .lost {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -585,6 +592,12 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
      took a fifth of a phone's width away from the words. */
   .work-body > div > div {
     padding-inline: 0;
+  }
+  /* The line he puts before a new chapter has room of its own already, and the
+     chapter's heading brings some: together it was a third of a laptop's
+     screen with nothing on it. */
+  .work-body > div > div:has(> hr) {
+    padding-block: 0;
   }
   /* From a wide laptop up its chapters stay at the left, and everything else
      starts on one line beside them. */

@@ -20,11 +20,12 @@ import type { BlockType } from "./types";
  *   "grid" / "columns" → what those already mean for a gallery, unchanged
  *
  * That last line is the one worth being careful about. `gallery.data.layout`
- * is not a new field: live rows hold `"grid"` and `"columns"` right now, and
- * `"columns"` means a two-up grid rather than the three-up default. It stays a
- * valid value and stays rendering the way it does today. It is simply not
- * offered in the picker any more — the four V1 presentations are the menu, and
- * `"columns"` is a grid either way.
+ * is not a new field: live rows hold `"grid"` and `"columns"` right now.
+ * `"columns"` is two across. For a while it was a smaller grid that the picker
+ * no longer offered, and it cropped like one; every gallery that has it holds
+ * screenshots, and a screenshot without its left edge is a mistake to whoever
+ * looks at it. So it is on the menu again, for what it is used for: two
+ * across, nothing cut off.
  *
  * Resolution is total: every one of these functions returns a real layout for
  * any input, including `null`, `undefined`, a number, or a string from a
@@ -40,17 +41,9 @@ export const DEFAULT_IMAGE_LAYOUT: ImageLayout = "default";
 
 /* ── gallery ──────────────────────────────────────────────── */
 
-/** The four offered in the picker. */
-export const GALLERY_LAYOUTS = ["grid", "carousel", "stack", "accordion"] as const;
+export const GALLERY_LAYOUTS = ["grid", "columns", "carousel", "stack", "accordion"] as const;
 export type GalleryLayout = (typeof GALLERY_LAYOUTS)[number];
 export const DEFAULT_GALLERY_LAYOUT: GalleryLayout = "grid";
-
-/**
- * `"columns"` predates this whole feature and is still in the database.
- * Accepted and rendered, never offered.
- */
-export const LEGACY_GALLERY_LAYOUT = "columns";
-export type GalleryLayoutResolved = GalleryLayout | typeof LEGACY_GALLERY_LAYOUT;
 
 /* ── loop clip ────────────────────────────────────────────── */
 
@@ -76,11 +69,8 @@ const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback:
 export const resolveImageLayout = (data: Data): ImageLayout =>
   pick(data?.layout, IMAGE_LAYOUTS, DEFAULT_IMAGE_LAYOUT);
 
-/** Returns `"columns"` for the legacy value, so the grid can keep honouring it. */
-export function resolveGalleryLayout(data: Data): GalleryLayoutResolved {
-  if (data?.layout === LEGACY_GALLERY_LAYOUT) return LEGACY_GALLERY_LAYOUT;
-  return pick(data?.layout, GALLERY_LAYOUTS, DEFAULT_GALLERY_LAYOUT);
-}
+export const resolveGalleryLayout = (data: Data): GalleryLayout =>
+  pick(data?.layout, GALLERY_LAYOUTS, DEFAULT_GALLERY_LAYOUT);
 
 export const resolveLoopClipLayout = (data: Data): LoopClipLayout =>
   pick(data?.layout, LOOP_CLIP_LAYOUTS, DEFAULT_LOOP_CLIP_LAYOUT);
@@ -116,7 +106,8 @@ export const LAYOUT_CHOICES: Partial<Record<BlockType, LayoutChoice[]>> = {
     { value: "polaroid", label: "Polaroid", detail: "A printed photo — events, journals" },
   ],
   gallery: [
-    { value: "grid", label: "Grid", detail: "Everything visible at once" },
+    { value: "grid", label: "Grid", detail: "Everything visible at once, cropped to one shape" },
+    { value: "columns", label: "Side by side", detail: "Two across, nothing cut off: for screenshots" },
     { value: "carousel", label: "Carousel", detail: "Swipe through a series, one at a time" },
     { value: "stack", label: "Stack", detail: "Overlapping shots — chats, process, moments" },
     { value: "accordion", label: "Accordion", detail: "Panels that open one at a time" },
@@ -137,22 +128,15 @@ export const LAYOUT_CHOICES: Partial<Record<BlockType, LayoutChoice[]>> = {
 export const hasLayoutChoices = (type: BlockType): boolean => Boolean(LAYOUT_CHOICES[type]);
 
 /**
- * The value the picker should show as selected.
- *
- * A gallery still holding the legacy `"columns"` reads as Grid, because that
- * is what it is. Choosing Grid from the picker then writes `"grid"` — an
- * author-initiated change from a two-up to a three-up grid, visible
- * immediately in the canvas, rather than something that happened to their
- * content while they were not looking.
+ * The value the picker should show as selected: what the page really draws,
+ * also for a block that names no layout or one that does not exist.
  */
 export function selectedLayoutValue(type: BlockType, data: Data): string {
   switch (type) {
     case "image":
       return resolveImageLayout(data);
-    case "gallery": {
-      const resolved = resolveGalleryLayout(data);
-      return resolved === LEGACY_GALLERY_LAYOUT ? DEFAULT_GALLERY_LAYOUT : resolved;
-    }
+    case "gallery":
+      return resolveGalleryLayout(data);
     case "loop-clip":
       return resolveLoopClipLayout(data);
     case "youtube":
