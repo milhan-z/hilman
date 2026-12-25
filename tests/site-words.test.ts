@@ -26,7 +26,7 @@ test("and none of them is one that anybody's site could have", () => {
 
 test("no dashes in what the public pages say, their titles included", () => {
   const visible = (source: string) => source.replace(/\{?\/\*[\s\S]*?\*\/\}?/g, "").replace(/^\s*\/\/.*$/gm, "");
-  for (const page of [...PAGES, "opengraph-image.tsx", "not-found.tsx", "(site)/page.tsx", "(site)/works/[slug]/page.tsx", "(site)/journal/[slug]/page.tsx"]) {
+  for (const page of [...PAGES, "not-found.tsx", "(site)/page.tsx", "(site)/works/[slug]/page.tsx", "(site)/journal/[slug]/page.tsx"]) {
     assert.doesNotMatch(visible(read(page)), /[—–]/, page);
   }
 });

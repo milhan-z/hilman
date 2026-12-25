@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { ContentUnavailable } from "@/components/content-unavailable";
 import { JournalBook } from "@/components/journal/journal-book";
 import { getJournalPosts, load } from "@/lib/data";
+import { JOURNAL_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Journal",
   description: "The stories behind the work, people I’ve met, and things I’m still learning. The journal of Hilman, a student in Surabaya.",
+  openGraph: { siteName: SITE_NAME, type: "website", url: "/journal", images: [JOURNAL_SHARE_IMAGE] },
 };
 
 export default async function JournalPage() {

@@ -9,8 +9,8 @@ import { ReaderCount } from "@/components/reader-count";
 import { ArrowLink, Button, EntryMeta, Tag } from "@/components/ui";
 import { getProjectBySlug, getProjects, load } from "@/lib/data";
 import { ContentUnavailablePage } from "@/components/content-unavailable";
-import { mediaSrc } from "@/lib/cloudinary";
 import { sayOnce } from "@/lib/say-once";
+import { shareImage } from "@/lib/share";
 import { DEFAULT_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 import { STREAMS } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,6 @@ export async function generateMetadata(
   const res = await load(() => getProjectBySlug(params.slug));
   const project = res.ok ? res.value : null;
   if (!project) return {};
-  const og = mediaSrc(project.cover_public_id ?? project.thumbnail_public_id, { width: 1200 });
   const description = project.excerpt ?? project.subtitle ?? undefined;
   const path = `/works/${project.slug}`;
   return {
@@ -54,7 +53,7 @@ export async function generateMetadata(
       url: path,
       title: project.title,
       description,
-      images: og ? [{ url: og, alt: project.title }] : [DEFAULT_SHARE_IMAGE],
+      images: [shareImage(project.thumbnail_public_id ?? project.cover_public_id, project.title) ?? DEFAULT_SHARE_IMAGE],
     },
   };
 }
