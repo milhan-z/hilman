@@ -1,4 +1,9 @@
 {
+ "pages": {
+  "connect": {
+   "email": "hilman@example.com"
+  }
+ },
  "works": {
   "studio": {
    "thumbnail_public_id": "/works/studio/card.webp",

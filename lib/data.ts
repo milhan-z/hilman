@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { mockJournal, mockPages, mockProjects, mockSettings, mockTags } from "./mock";
 import { isPublicJournalPost, isPublicProject, sanitizePublicSettings } from "./content-quality";
-import { withDraft } from "./draft-copy";
+import { withDraft, withDraftPage } from "./draft-copy";
 import { curatedOrder } from "./works-order";
 import { resolveProfileData } from "./profile";
 import { createPublicClient } from "./supabase/public";
@@ -247,7 +247,7 @@ export const getPage = cache(async (slug: string): Promise<PageRow | null> => {
   const res = await sb.from("pages").select("*").eq("slug", slug).maybeSingle();
   const data = unwrap(`the ${slug} page`, res);
   if (!data) return null;
-  return { ...(data as any), data: resolveProfileData(slug, (data as any).data) };
+  return { ...(data as any), data: resolveProfileData(slug, withDraftPage(slug, (data as any).data)) };
 });
 
 /* ── Tags ──────────────────────────────────────────────── */

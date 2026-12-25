@@ -14,7 +14,7 @@ type Change = Partial<Pick<Project, "title" | "subtitle" | "excerpt" | "thumbnai
   insert?: (Omit<Block, "position"> & { after: string })[];
 };
 
-const DRAFT = draft as unknown as { works: Record<string, Change>; added: (Project & { blocks: Block[] })[] };
+const DRAFT = draft as unknown as { pages: Record<string, Record<string, unknown>>; works: Record<string, Change>; added: (Project & { blocks: Block[] })[] };
 
 export const showsDraft = (env: Record<string, string | undefined> = process.env): boolean => env.VERCEL_ENV === "preview";
 
@@ -34,3 +34,7 @@ export function withDraft(rows: Project[], shown = showsDraft()): Project[] {
     ...DRAFT.added.filter((row) => !known.has(row.slug)),
   ];
 }
+
+/** A page's own fields, the ones he still has to give (his public email) filled with an example. */
+export const withDraftPage = (slug: string, data: Record<string, unknown>, shown = showsDraft()): Record<string, unknown> =>
+  shown ? { ...DRAFT.pages[slug], ...data } : data;
