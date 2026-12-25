@@ -71,6 +71,7 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
   if (!project) notFound();
 
   const meta = project.meta ?? {};
+  const award = meta.award?.trim();
   const chapters = (project.blocks ?? []).filter((block) => block.type === "heading" && block.data?.text).sort((a, b) => a.position - b.position);
 
   const chaptered = chapters.length > 1;
@@ -111,6 +112,7 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
                 items={[STREAMS[project.stream].name, project.year ? String(project.year) : null]}
                 trailing={<ReaderCount kind="project" id={project.id} initial={project.reads} separator />}
               />
+              {award && <span><span className="work-award">{award}</span></span>}
             </EditorialReveal>
             <h1 className={cn("mt-4 max-w-4xl font-display text-[clamp(2.4rem,8.5vw,4.77rem)] font-bold leading-[1.05] tracking-tight text-balance", project.cover_public_id && "lg:text-[clamp(2.4rem,min(3.9vw,8.4svh),3.9rem)]")}>
               {project.title}

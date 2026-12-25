@@ -594,6 +594,17 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
     }
   }
 
+  /* What a work won: a marker run over the words. */
+  .work-award {
+    padding: 0.05em 0.4em 0.1em;
+    border-radius: 2px;
+    background: var(--hl);
+    color: var(--hl-ink);
+    font-weight: 600;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
   .prose-h {
     @apply text-ink;
     font-size: 1.0625rem;

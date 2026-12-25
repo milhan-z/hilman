@@ -138,6 +138,12 @@ export function parsedMeta(doc: EditorDoc): Record<string, unknown> {
   }
 }
 
+/** `rawMeta` with one of its lines rewritten, or gone when it is empty, and everything else as it was. */
+export function metaWith(doc: EditorDoc, key: string, value: string): string {
+  const { [key]: _old, ...rest } = parsedMeta(doc);
+  return JSON.stringify(value.trim() ? { ...parsedMeta(doc), [key]: value } : rest, null, 2);
+}
+
 export function metaIsValid(doc: EditorDoc): boolean {
   if (!doc.rawMeta.trim()) return true;
   try {

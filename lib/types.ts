@@ -104,6 +104,8 @@ export interface Project {
     role?: string;
     tools?: string[];
     client?: string;
+    /** What it won, in a few words: "1st place, Nufian Creative League". */
+    award?: string;
     links?: { label: string; url: string }[];
   };
   created_at?: string;
