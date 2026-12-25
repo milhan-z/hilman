@@ -31,6 +31,25 @@
   },
   "patungapp": {
    "sort_order": 50,
+   "insert": [
+    {
+     "after": "3b836dc5-8dc0-4083-913c-e6eb5e9e4e4b",
+     "id": "5ee50000-0000-4000-8000-0000000a0005",
+     "type": "paragraph",
+     "data": {
+      "text": "The leftover rupiah takes these few lines. Rp100,000 between three people becomes 33,334, 33,333 and 33,333, so the shares always add up to the bill."
+     }
+    },
+    {
+     "after": "3b836dc5-8dc0-4083-913c-e6eb5e9e4e4b",
+     "id": "5ee50000-0000-4000-8000-0000000a0006",
+     "type": "code",
+     "data": {
+      "language": "php",
+      "code": "$count = count($userIds);\n$base = intdiv($amount, $count);\n$remainder = $amount % $count;\n\n$shares = [];\nforeach ($userIds as $index => $userId) {\n    $shares[$userId] = $base + ($index < $remainder ? 1 : 0);\n}"
+     }
+    }
+   ],
    "text": {
     "18f2be9e-d0b2-4520-8876-b6acffad13c6": "The theme of our final project in Framework-Based Programming was *split bill*. Wildan and I didn’t have to look far. Every *kos*, a house full of students, already has one. I designed the app and wrote most of the code, and Wildan set up Docker and the deployment."
    },
@@ -62,12 +81,16 @@
       "items": [
        {
         "src": "/works/batchnexus/qc-before.webp",
-        "alt": "The QC release station of the prototype: beige and dark green, a list of receipts, details, storage requirements and an analysis in one long column, without any button to decide in sight",
-        "caption": "before: the decision is further down"
+        "width": 1200,
+        "height": 2032,
+        "alt": "The QC release station of the prototype in full length: the details, the analysis, three scores and an upload box, and only at the very end the buttons Approve Release, Recheck and Block. A red line halfway down shows where the laptop’s screen ended",
+        "caption": "before: the buttons are at the very end"
        },
        {
         "src": "/works/batchnexus/qc-after.webp",
-        "alt": "The same station after the redesign: the receipt with its picture on top, five scores under it, and the buttons Approve, Recheck and Block at the bottom of the same screen",
+        "width": 1200,
+        "height": 1020,
+        "alt": "The same station after the redesign, half as long: the receipt with a place for its picture, five scores, and right under them the buttons Approve, Recheck and Block",
         "caption": "after: everything on one screen"
        }
       ]
@@ -82,7 +105,25 @@
    "cover_public_id": "/works/batchnexus/cover.webp",
    "subtitle": "Finds any batch in a factory, whoever is asking",
    "meta": {
-    "award": "3rd place, CyberHack 2026"
+    "award": "3rd place, CyberHack 2026",
+    "links": [
+     {
+      "label": "Source code",
+      "url": "https://github.com/Arkanzahir/batchnexus"
+     },
+     {
+      "label": "My commits",
+      "url": "https://github.com/Arkanzahir/batchnexus/commits/main/?author=milhan-z"
+     },
+     {
+      "label": "Demo video",
+      "url": "https://drive.google.com/file/d/1TTIkyxckptVJMiJfl1JBM6_qfTg5Xw-b/view?usp=drive_link"
+     },
+     {
+      "label": "Pitch deck",
+      "url": "https://drive.google.com/file/d/11fcIdT7om3cR-50LKPJ_t0gKqQpdLx5f/view?usp=drive_link"
+     }
+    ]
    }
   },
   "bundle-of-joy": {
