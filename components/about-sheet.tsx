@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
 import { Pic } from "@/components/cld-image";
 import { Button } from "@/components/ui";
-import type { AboutRole } from "@/lib/about-roles";
+import type { AboutPrize, AboutRole } from "@/lib/about-roles";
 import { mediaSrc } from "@/lib/cloudinary";
 import { PROFILE_DEFAULTS } from "@/lib/profile";
 
@@ -16,7 +16,8 @@ import { PROFILE_DEFAULTS } from "@/lib/profile";
  * On the left, a card clipped over the sheet's top-left corner: the photo (cut out, on a yellow
  * block), the greeting with "Hilman." signed in red, the introduction, the
  * things he gravitates towards in the old page's boxed style, and the way
- * on. Under it, his story in handwriting, ending on his note in red. On the
+ * on. Under it, his story in handwriting, ending on his note in red, and what
+ * he won. On the
  * right, where his curiosity goes and his work experience, each under a
  * marker; a role can say what he did there and lead to it.
  *
@@ -33,6 +34,7 @@ export function AboutSheet({
   interests,
   story,
   note,
+  prizes = [],
   focus,
   roles,
 }: {
@@ -43,6 +45,7 @@ export function AboutSheet({
   interests: string[];
   story: string[];
   note?: string;
+  prizes?: AboutPrize[];
   focus: string[];
   roles: AboutRole[];
 }) {
@@ -119,6 +122,24 @@ export function AboutSheet({
             {note && (
               <p className={`${story.length ? "mt-6" : ""} max-w-[36rem] font-hand text-[1.5rem] font-semibold leading-snug text-cream-red sm:text-[1.6rem]`}>{note}</p>
             )}
+          </div>
+        )}
+
+        {prizes.length > 0 && (
+          <div className="px-6 pb-4 pt-8 sm:px-10 lg:pb-6 lg:pl-12 lg:pr-4 lg:pt-10">
+            <Marked id="about-awards">Awards</Marked>
+            <ul aria-labelledby="about-awards" className="mt-6 max-w-[36rem] space-y-5">
+              {prizes.map((prize, index) => (
+                <li key={index} className="flex gap-4 sm:gap-5">
+                  <span className="w-[3.4rem] shrink-0 -rotate-6 font-hand text-[2.75rem] font-bold leading-[0.8] text-cream-red sm:w-16 sm:text-5xl sm:leading-[0.8]">{prize.rank || "✦"}</span>
+                  <div className="min-w-0">
+                    <p className="text-lg font-bold leading-[1.35] tracking-tight">{prize.text}</p>
+                    {prize.place && <p className="mt-0.5 text-[0.95rem] leading-snug text-cream-soft">{prize.place}</p>}
+                    {prize.link && <RoleLink href={prize.link}>{prize.link_label?.trim() || "See more"}</RoleLink>}
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>

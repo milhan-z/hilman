@@ -31,7 +31,7 @@ export default async function AboutPage() {
     return <ContentUnavailablePage what="the About page" detail={pageRes.error} />;
   }
   const d = resolveProfileData("about", pageRes.value?.data);
-  const roles = rolesWithOpenLinks(d.timeline, projectsRes.ok ? projectsRes.value.map((project) => project.slug) : undefined);
+  const works = projectsRes.ok ? projectsRes.value.map((project) => project.slug) : undefined;
 
   return (
     <div className="mx-auto max-w-wide px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">
@@ -51,8 +51,9 @@ export default async function AboutPage() {
           interests={strings(d.interests)}
           story={strings(d.story)}
           note={text(d.personal_note)}
+          prizes={rolesWithOpenLinks(d.prizes, works)}
           focus={strings(d.focus)}
-          roles={roles}
+          roles={rolesWithOpenLinks(d.timeline, works)}
         />
 
         {/* The rest of the sheet is written in the light theme, so the

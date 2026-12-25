@@ -11,14 +11,25 @@ export interface AboutRole {
   link_label?: string;
 }
 
+/** One row of "Awards": the place first, then what it was for. */
+export interface AboutPrize {
+  /** "1st". An award that is not a place has none. */
+  rank?: string;
+  text: string;
+  /** What won it, or who with. */
+  place?: string;
+  link?: string;
+  link_label?: string;
+}
+
 /**
- * The rows that name a role. One that leads to a work that is not on the site
- * says what it says without the link. While the works cannot be read, nothing
- * is known about any of them, and every link stays.
+ * The rows that say something. One that leads to a work that is not on the
+ * site says it without the link. While the works cannot be read, nothing is
+ * known about any of them, and every link stays.
  */
-export function rolesWithOpenLinks(rows: unknown, works?: string[]): AboutRole[] {
+export function rolesWithOpenLinks<Row extends { text: string; link?: string } = AboutRole>(rows: unknown, works?: string[]): Row[] {
   if (!Array.isArray(rows)) return [];
   return rows
-    .filter((row): row is AboutRole => Boolean(row) && typeof row.text === "string" && Boolean(row.text.trim()))
+    .filter((row): row is Row => Boolean(row) && typeof row.text === "string" && Boolean(row.text.trim()))
     .map((row) => (row.link && works && !opens(row.link, works) ? { ...row, link: undefined } : row));
 }
