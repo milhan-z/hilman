@@ -147,7 +147,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                 onClick={() => pick(field)}
                 aria-pressed={active}
                 className={cn(
-                  "notebook-choice min-h-12 shrink-0 translate-y-[2px] rounded-t-md border-2 border-b-0 px-[0.7rem] text-base font-medium focus-visible:!-outline-offset-4 sm:px-5",
+                  "notebook-choice min-h-12 shrink-0 translate-y-[2px] rounded-t-md border-2 border-b-0 px-[0.7rem] text-base font-medium after:hidden focus-visible:!-outline-offset-4 sm:px-5",
                   active ? "border-line-strong bg-paper text-ink" : "border-transparent text-soft"
                 )}
                 style={active ? { boxShadow: `inset 0 3px 0 ${field ? STREAM_ACCENT[field] : "var(--hl)"}` } : undefined}

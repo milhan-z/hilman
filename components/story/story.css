@@ -156,7 +156,6 @@
    has been read. Each leads down to its own sheet. */
 .story-desk {
   position: absolute;
-  z-index: 2;
   inset: 0;
   margin: 0;
   padding: 0;
@@ -165,6 +164,7 @@
 .story-spot {
   --away: -70%;
   position: absolute;
+  z-index: 2;
   /* By the height there is as well: two of them share the right side. */
   width: min(33%, 9rem, 40cqh);
 }
@@ -203,8 +203,16 @@
 .story-spot[data-spot="0"] .story-pinned span {
   text-align: left;
 }
+/* Whoever comes with the keyboard sees all of the card they are on: it steps
+   out from behind him, and its yellow ring lies between two dark ones, so it
+   shows on the black page and on the yellow behind him. */
+.story-spot:has(:focus-visible) {
+  z-index: 4;
+}
 .story-pinned:focus-visible {
-  outline-color: var(--story-ink);
+  outline: 3px solid var(--hl);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px #0c0b0a;
 }
 .story-pinned-photo {
   aspect-ratio: 4 / 3;
@@ -681,16 +689,24 @@
 .story-page[data-look="note"] .story-copy {
   padding: 2.25rem 1.25rem 2.25rem 3.4rem;
 }
+/* Set like the entry it leads to: the title by hand, the words to be read. */
+.story-page[data-look="note"] .story-copy h2 {
+  font-family: var(--font-hand), cursive;
+  font-size: clamp(2.4rem, 11vw, 4.75rem);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 0.96;
+}
 .story-page[data-look="note"] .story-text {
   margin-top: 1rem;
   max-width: 36rem;
-  font-family: var(--font-hand), cursive;
-  font-size: 1.6rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.125rem;
   line-height: var(--rule);
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 9;
+  -webkit-line-clamp: 10;
   /* The rules begin where the writing does and go on to the end of the paper,
      so that every line of it stands on one. Drawn as the outside of a border:
      that takes up no room, so the sheet is not measured as taller than its
@@ -703,6 +719,11 @@
 }
 
 /* A short phone gets fewer lines of the entry, not a page without its sheets. */
+@media (max-height: 42rem) {
+  .story-page[data-look="note"] .story-text {
+    -webkit-line-clamp: 9;
+  }
+}
 @media (max-height: 39rem) {
   .story-page[data-look="note"] .story-text {
     -webkit-line-clamp: 8;
@@ -790,7 +811,7 @@
     font-size: 1.6rem;
   }
   .story-page[data-look="note"] .story-sheet {
-    --rule: 3rem;
+    --rule: 2.6rem;
     --margin: 7rem;
     grid-template-columns: 1fr;
   }
@@ -798,9 +819,9 @@
     padding: var(--air) 4rem var(--air) 10rem;
   }
   .story-page[data-look="note"] .story-text {
-    max-width: 44rem;
+    max-width: 42rem;
     margin-top: 1.5rem;
-    font-size: 2.1rem;
+    font-size: 1.5rem;
   }
 }
 
@@ -940,18 +961,20 @@
       animation-range: contain calc(25% + var(--pen) * 5%) contain calc(31% + var(--pen) * 5%);
     }
 
-    /* The words of a sheet go quiet as the next one comes up. Cut through by
-       its edge they looked like a mistake; the pictures only look covered.
+    /* The words of a sheet go quiet when the next one is about to reach them.
+       Cut through by its edge they looked like a mistake, and pale before it
+       was near, like a page that had not loaded; the pictures only look
+       covered. On a laptop the words stand in the middle, so it starts sooner.
        Not the last sheet's: nothing comes over it, and without a timeline the
        animation would simply be over, and its words quiet for good. */
     .story[data-story="stacked"] .story-page:not(:last-child) .story-copy {
       animation: story-quiet linear both;
       animation-timeline: var(--story-next);
-      animation-range: entry 24% entry 50%;
+      animation-range: entry 48% entry 70%;
     }
     @media (min-width: 1024px) {
       .story[data-story="stacked"] .story-page:not(:last-child) .story-copy {
-        animation-range: entry 10% entry 36%;
+        animation-range: entry 28% entry 46%;
       }
     }
 
@@ -974,7 +997,9 @@
     .story[data-story="stacked"] .story-stamp {
       animation: story-stamp linear both;
       animation-timeline: var(--story-line);
-      animation-range: contain calc(-8% + var(--s) * 28%) contain calc(4% + var(--s) * 28%);
+      /* One after the other, and all three before the sheet stands: whoever
+         stops there reads about three. */
+      animation-range: entry calc(70% + var(--s) * 12%) entry calc(80% + var(--s) * 12%);
     }
 
     @keyframes story-quiet {

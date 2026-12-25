@@ -577,18 +577,6 @@ html[data-theme="light"] .journal-sheet {
 .journal-end[data-read] .read-stamp {
   opacity: 1;
 }
-/* It goes on below, so its words fade and the paper does not. */
-.journal-next {
-  max-height: 24rem;
-  overflow: hidden;
-}
-.journal-next::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 7rem;
-  background: linear-gradient(transparent, var(--page) 85%);
-}
 .journal-next > span {
   display: block;
 }
@@ -601,7 +589,9 @@ html[data-theme="light"] .journal-sheet {
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
 }
+/* It goes on below, so its last words pale. Its title never does. */
 .journal-next-text {
+  mask-image: linear-gradient(#000 40%, rgb(0 0 0 / 0.68));
   max-width: 35rem;
   margin-top: 1.25rem;
   font-family: var(--font-display), Georgia, serif;

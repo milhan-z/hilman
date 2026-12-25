@@ -42,8 +42,8 @@ export function GalleryGrid({
             <Pic
               src={item.src}
               alt={item.alt}
-              width={columns ? 1200 : 900}
-              height={columns ? 750 : 1200}
+              width={columns ? item.width ?? 1200 : 900}
+              height={columns ? item.height ?? 750 : 1200}
               sizes={columns ? "(max-width: 640px) 92vw, 460px" : "(max-width: 640px) 50vw, 33vw"}
               className={columns ? "h-auto w-full" : "aspect-[4/3] w-full object-cover"}
             />

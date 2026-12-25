@@ -12,6 +12,9 @@ export interface GalleryItem {
   src: string;
   alt: string;
   caption?: string;
+  /** Its size, when it was saved with one: the page keeps the room free. */
+  width?: number;
+  height?: number;
 }
 
 export function galleryItems(data: Record<string, any> | null | undefined): GalleryItem[] {
@@ -21,6 +24,7 @@ export function galleryItems(data: Record<string, any> | null | undefined): Gall
       src: String(item?.public_id ?? item?.src ?? ""),
       alt: typeof item?.alt === "string" ? item.alt : "",
       caption: typeof item?.caption === "string" && item.caption.trim() ? item.caption : undefined,
+      ...(item?.width > 0 && item?.height > 0 ? { width: Number(item.width), height: Number(item.height) } : {}),
     }))
     .filter((item: GalleryItem) => item.src.length > 0);
 }

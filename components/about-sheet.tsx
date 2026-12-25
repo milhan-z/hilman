@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
 import { Pic } from "@/components/cld-image";
 import { Button } from "@/components/ui";
-import type { AboutPrize, AboutRole } from "@/lib/about-roles";
+import type { AboutPrize, AboutRole, AboutTools } from "@/lib/about-roles";
 import { mediaSrc } from "@/lib/cloudinary";
 import { PROFILE_DEFAULTS } from "@/lib/profile";
 import { fieldAddress, fieldNamed } from "@/lib/works-fields";
@@ -19,7 +19,7 @@ import { fieldAddress, fieldNamed } from "@/lib/works-fields";
  * introduction, what he gravitates towards, and the way on. Under it, his
  * story, ending on his note in red, what he won and where his curiosity goes.
  * On the right, his work experience; a role can say what he did there and
- * lead to it.
+ * lead to it. Under it, what he works with.
  *
  * The clip, the marker and the red pen are the old page's. Its other habits
  * (a story in handwriting, boxes, stars, headings in a letter of their own)
@@ -45,6 +45,7 @@ export function AboutSheet({
   prizes = [],
   focus,
   roles,
+  tools = [],
 }: {
   /** A cut-out stands on the yellow block; a plain portrait fills it. */
   photo: { src: string; alt: string; cutout: boolean } | null;
@@ -60,6 +61,8 @@ export function AboutSheet({
   prizes?: AboutPrize[];
   focus: string[];
   roles: AboutRole[];
+  /** What he works with, one line per field. How well, the works say. */
+  tools?: AboutTools[];
 }) {
   const intro = lede ? afterGreeting(lede) : "";
 
@@ -152,27 +155,44 @@ export function AboutSheet({
         )}
       </div>
 
-      {roles.length > 0 && (
+      {(roles.length > 0 || tools.length > 0) && (
         <div className="min-w-0 px-6 pb-4 pt-10 sm:px-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pb-6 lg:pl-6 lg:pr-12 lg:pt-16">
-          <Marked id="about-experience">Work experience</Marked>
-          <ol aria-labelledby="about-experience" className="relative mt-7 space-y-6 pl-8 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:border-l-2 before:border-dashed before:border-cream-soft before:opacity-40">
-            {roles.map((role, index) => (
-              <li key={index}>
-                {role.year && <p className="text-sm italic text-cream-soft">{role.year}</p>}
-                <p className="relative mt-0.5 text-lg font-bold leading-[1.35] tracking-tight">
-                  <span aria-hidden className="absolute -left-8 top-[0.675em] h-4 w-4 -translate-y-1/2 rounded-full border-[3px] border-cream-soft bg-cream" />
-                  {role.text}
-                </p>
-                {role.place && <p className="mt-0.5 text-[0.95rem] text-cream-soft">{role.place}</p>}
-                {things(role.did).length > 0 && (
-                  <ul className="mt-2 max-w-[34rem] list-disc space-y-1 pl-4 text-base leading-snug marker:text-cream-red">
-                    {things(role.did).map((thing, at) => <li key={at}>{thing}</li>)}
-                  </ul>
-                )}
-                {role.link && <RoleLink href={role.link}>{role.link_label?.trim() || "See more"}</RoleLink>}
-              </li>
-            ))}
-          </ol>
+          {roles.length > 0 && (
+            <>
+              <Marked id="about-experience">Work experience</Marked>
+              <ol aria-labelledby="about-experience" className="relative mt-7 space-y-6 pl-8 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:border-l-2 before:border-dashed before:border-cream-soft before:opacity-40">
+                {roles.map((role, index) => (
+                  <li key={index}>
+                    {role.year && <p className="text-sm italic text-cream-soft">{role.year}</p>}
+                    <p className="relative mt-0.5 text-lg font-bold leading-[1.35] tracking-tight">
+                      <span aria-hidden className="absolute -left-8 top-[0.675em] h-4 w-4 -translate-y-1/2 rounded-full border-[3px] border-cream-soft bg-cream" />
+                      {role.text}
+                    </p>
+                    {role.place && <p className="mt-0.5 text-[0.95rem] text-cream-soft">{role.place}</p>}
+                    {things(role.did).length > 0 && (
+                      <ul className="mt-2 max-w-[34rem] list-disc space-y-1 pl-4 text-base leading-snug marker:text-cream-red">
+                        {things(role.did).map((thing, at) => <li key={at}>{thing}</li>)}
+                      </ul>
+                    )}
+                    {role.link && <RoleLink href={role.link}>{role.link_label?.trim() || "See more"}</RoleLink>}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {tools.length > 0 && (
+            <div className={roles.length ? "pt-10 lg:pt-12" : undefined}>
+              <Marked id="about-tools">What I work with</Marked>
+              <dl aria-labelledby="about-tools" className="mt-6 max-w-[34rem] space-y-3 text-base leading-snug">
+                {tools.map((row, index) => (
+                  <div key={index} className="flex gap-4">
+                    {row.field && <dt className="w-[4.25rem] shrink-0 font-bold">{row.field}</dt>}
+                    <dd className="min-w-0 text-pretty">{row.names}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
       )}
 

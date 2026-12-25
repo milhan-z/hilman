@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { PAGE_SCHEMAS } from "../components/admin/page-schemas";
 import { AboutSheet, aboutPhoto, afterGreeting } from "../components/about-sheet";
-import { rolesWithOpenLinks } from "../lib/about-roles";
+import { rolesWithOpenLinks, toolLine } from "../lib/about-roles";
 import { mockPages } from "../lib/mock";
 import { inScript, personData } from "../lib/person";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
@@ -255,4 +255,17 @@ test("a search engine is told who the page is about", () => {
   assert.deepEqual(told.mainEntity.sameAs, ["https://github.com/milhan-z"]);
   assert.equal(inScript({ a: "</script><b>" }), '{"a":"\\u003c/script>\\u003cb>"}', "nothing typed in Studio can close the script it stands in");
   assert.match(page, /type="application\/ld\+json"/);
+});
+
+test("what he works with is on the page, by field, in plain words", () => {
+  // A recruiter and a lead developer both looked for it and found a timeline
+  // of media work. No logos and no bars: how good he is, the works say.
+  const tools = (about.tools as string[]).map(toolLine);
+  assert.deepEqual(tools.map((row) => row.field), ["Code", "Design", "Film"]);
+  assert.deepEqual(toolLine("Figma, Illustrator"), { field: "", names: "Figma, Illustrator" }, "a line without a field is fine, too");
+  const out = sheet(resolveProfileData("about", {}), { tools });
+  assert.match(out, /What I work with[\s\S]*<dt[^>]*>Code<\/dt><dd[^>]*>Next\.js, React/);
+  assert.ok(out.indexOf("Work experience") < out.indexOf("What I work with"), "under the roles, in the same column");
+  assert.doesNotMatch(sheet(), /What I work with/, "and no empty heading when he leaves it out");
+  assert.ok(PAGE_SCHEMAS.about.fields.some((field) => "key" in field && field.key === "tools"));
 });

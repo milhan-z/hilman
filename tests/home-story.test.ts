@@ -80,6 +80,9 @@ test("his work lies around him: one print for each of the first sheets", () => {
     assert.ok(out.includes(`<a href="${print.href}" class="story-pinned"`), `${print.label} is on the first screen`);
   }
   assert.ok(out.indexOf("story-pinned") < out.indexOf("data-look="));
+  const film = (pictures: string) => storyPrints(storyPages([{ look: "film", title: "A film", pictures }], note))[0].src;
+  assert.equal(film("/a.mp4\n/a.webp\n/tall.mp4\n/tall.webp"), "/a.webp", "a film lends its still…");
+  assert.equal(film("/a.mp4\n/a.webp\n/tall.mp4\n/tall.webp\n/people.webp"), "/people.webp", "…or the picture it has beyond them, for a small card");
   assert.deepEqual(storyPrints(storyPages([{ look: "note", title: "Words", text: "x" }, { look: "fan", title: "No picture" }], note)), [], "and none where there is nothing to show");
 });
 
@@ -395,7 +398,30 @@ test("the words of a covered sheet go quiet before the next one cuts through the
   // Caught halfway, a heading was sliced by the sheet that came over it. Five
   // of ten visitors took that for a mistake.
   assert.match(css, /\.story-page:not\(:last-child\) \.story-copy \{\s*animation: story-quiet linear both;\s*animation-timeline: var\(--story-next\);/);
+  // Not while they can still be read: a recruiter took words that paled with
+  // the next sheet far below them for a page that had not loaded. It begins
+  // where the edge is about to reach them, which on a laptop is earlier.
+  const from = [...css.matchAll(/story-quiet[\s\S]{0,120}?animation-range: entry (\d+)%|:not\(:last-child\) \.story-copy \{\s*animation-range: entry (\d+)%/g)].map((match) => Number(match[1] ?? match[2]));
+  assert.deepEqual(from, [48, 28]);
   assert.match(css, /@keyframes story-quiet \{\s*to \{\s*opacity: 0\.\d+;/, "only quieter, so the keyboard still finds them");
   const two = renderToStaticMarkup(h(HomeStory, { headline: "I make things.", pages: storyPages([{ tab: "One", title: "One" }, { tab: "Two", title: "Two" }], null) }));
   assert.equal(two.match(/--story-next:--story-1/g)?.length, 1, "each sheet knows the one that covers it, and the last one has none");
+});
+
+test("a photo card beside his portrait can be seen when the keyboard is on it", () => {
+  // The first one lies half behind him, and its ring was black on black.
+  assert.match(css, /\.story-spot:has\(:focus-visible\) \{\s*z-index: \d/);
+  assert.match(css, /\.story-pinned:focus-visible \{\s*outline: 3px solid var\(--hl\);[^}]*box-shadow: 0 0 0 9px #0c0b0a;/, "yellow between two dark lines shows on the black and on the yellow");
+});
+
+test("the last sheet is set like the Journal it leads to: the title by hand, the words to be read", () => {
+  assert.match(css, /\[data-look="note"\] \.story-copy h2 \{\s*font-family: var\(--font-hand\)/);
+  assert.match(css, /\[data-look="note"\] \.story-text \{[^}]*font-family: var\(--font-display\)/);
+});
+
+test("all three stamps are down before their sheet stands", () => {
+  // Somebody who stopped there read "three stamps" and saw one.
+  const range = css.match(/\.story-stamp \{[^}]*animation-range: entry calc\((\d+)% \+ var\(--s\) \* (\d+)%\) entry calc\((\d+)% \+ var\(--s\) \* (\d+)%\)/);
+  assert.ok(range, "measured while the sheet comes in");
+  assert.ok(Number(range[3]) + 2 * Number(range[4]) <= 105, "the third one with the sheet's last bit of way");
 });

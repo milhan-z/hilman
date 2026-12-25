@@ -233,3 +233,11 @@ test("the bookmark is the only thing that follows the reading, and no script mov
     assert.doesNotMatch(read(`components/journal/${file}.tsx`), /"(scroll|wheel|touchmove)"|requestAnimationFrame|preventDefault|framer-motion/, file);
   }
 });
+
+test("the title on the page underneath is never the part that fades", () => {
+  // Its paper was a fixed height, so a title of three lines faded away in
+  // its last one and the sentence under it was gone.
+  const css = readFileSync(new URL("../components/journal/journal.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css.match(/\.journal-next \{[^}]*\}/)?.[0] ?? "", /max-height|overflow/);
+  assert.match(css, /\.journal-next-text \{[^}]*mask-image: linear-gradient\(#000 \d+%, rgb\(0 0 0 \/ 0\.[6-9]\d*\)\)/, "only its sentence pales, and can still be read");
+});

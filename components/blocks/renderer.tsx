@@ -175,8 +175,13 @@ const CodeBlock: BlockFC = ({ data }) => (
         {data.language}
       </span>
     )}
-    <pre className="overflow-x-auto rounded-md rounded-tl-none border border-line bg-[#1c1813] p-5 text-sm leading-relaxed text-[#f1ede2]">
-      <code>{data.code}</code>
+    <pre
+      tabIndex={0}
+      role="region"
+      aria-label={data.language ? `${data.language} code` : "Code"}
+      className="overflow-x-auto rounded-md rounded-tl-none border border-line bg-[#1c1813] p-5 text-sm leading-relaxed text-[#f1ede2]"
+    >
+      <code className="[font-variant-ligatures:none]">{data.code}</code>
     </pre>
   </div>
 );

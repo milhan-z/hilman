@@ -4,7 +4,7 @@ import { ContentUnavailablePage } from "@/components/content-unavailable";
 import { SectionReveal } from "@/components/motion";
 import { PersonalMoments } from "@/components/personal-moments";
 import { ArrowLink, Button, Kicker } from "@/components/ui";
-import { rolesWithOpenLinks } from "@/lib/about-roles";
+import { rolesWithOpenLinks, toolLine } from "@/lib/about-roles";
 import { getPage, getProjects, getSettings, load } from "@/lib/data";
 import { inScript, personData } from "@/lib/person";
 import { resolveProfileData } from "@/lib/profile";
@@ -64,6 +64,7 @@ export default async function AboutPage() {
           prizes={rolesWithOpenLinks(d.prizes, works)}
           focus={strings(d.focus)}
           roles={rolesWithOpenLinks(d.timeline, works)}
+          tools={strings(d.tools).map(toolLine)}
         />
 
         {/* The rest of the sheet is written in the light theme, so the
