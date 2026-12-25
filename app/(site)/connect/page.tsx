@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Connect",
-  description: "Start a conversation with Hilman about a project, a collaboration, or just a good link.",
+  description: "Write to Hilman about a project, an internship, or something you’d love to make together. English or Indonesian, both work.",
 };
 
 export default async function ConnectPage() {

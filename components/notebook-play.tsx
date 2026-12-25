@@ -5,9 +5,9 @@ import { NotebookMoment } from "./bits/notebook-moment";
 import { useReducedMotion } from "./use-reduced-motion";
 
 const ideas = [
-  { name: "Design", src: "/lottie/play-design.json", caption: "A different way to look at it." },
-  { name: "Motion", src: "/lottie/play-motion.json", caption: "A little movement changes the story." },
-  { name: "Code", src: "/lottie/play-code.json", caption: "An idea you can interact with." },
+  { name: "Design", src: "/lottie/play-design.json", caption: "Moving things around until it feels right." },
+  { name: "Motion", src: "/lottie/play-motion.json", caption: "One keyframe at a time." },
+  { name: "Code", src: "/lottie/play-code.json", caption: "Until it does something when you press it." },
 ] as const;
 
 /** A keyboard-accessible experiment; navigation never requires a gesture. */

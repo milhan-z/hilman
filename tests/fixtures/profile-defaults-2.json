@@ -1,0 +1,71 @@
+{
+  "home": {
+    "intro": "I study Informatics at ITS in Surabaya, and I’m on the media team of ITS Global Engagement.",
+    "statement": "An idea might become an *invitation*, an *app* or a *film*.",
+    "statement_note": "Here is one of each, then the people and the notes in between.",
+    "story": [
+      {
+        "tab": "Design",
+        "look": "fan",
+        "title": "A farewell you could play.",
+        "text": "See You Soon is the farewell party for international students at ITS. For Fall 2026 I made the invitation feel like a life-sim game, with the rundown, the venue and the RSVP inside.",
+        "result": "",
+        "link": "https://sys-fall-2026.vercel.app",
+        "link_label": "Open the invitation",
+        "pictures": "/story/see-you-soon-farewell.webp | The See You Soon invitation: five animated friends waving goodbye above an Open invitation button\n/story/see-you-soon-oweek.webp | Its loading screen, a flashback to orientation week\n/story/see-you-soon-global-night.webp | Another flashback, to Global Night"
+      },
+      {
+        "tab": "Build",
+        "look": "screen",
+        "title": "Where is this batch right now?",
+        "text": "A maker of essential oils brought that question to CyberHack 2026. Our team answered with BatchNexus. I redesigned the interface, then built the access rules so six roles each see what their job needs.",
+        "result": "3rd place and Most Enterprise-Ready Solution",
+        "link": "/works/batchnexus",
+        "link_label": "Read the case study",
+        "pictures": "/story/batchnexus.webp | BatchNexus dashboard with today's shipments, a cold-chain alert and a throughput chart\n/story/cyberhack-2026.webp | Two teammates on stage at CyberHack 2026 holding the prize boards for 3rd Place and Most Enterprise-Ready Solution"
+      },
+      {
+        "tab": "Film",
+        "look": "film",
+        "title": "One last walk through the office.",
+        "text": "For our volunteers’ farewell I scanned our office with my phone and turned it into a cloud of points. The camera walks out backwards, and at the front door the points become the real room again.",
+        "result": "",
+        "link": "/works/bundle-of-joy",
+        "link_label": "See how it was made",
+        "pictures": "/works/bundle-of-joy/room.mp4 | The camera moves backwards through an office made of points and glowing bubbles, until the points turn into the real front office\n/works/bundle-of-joy/room-poster.webp\n/works/bundle-of-joy/room-tall.mp4\n/works/bundle-of-joy/room-tall-poster.webp"
+      },
+      {
+        "tab": "Share",
+        "look": "stamps",
+        "title": "The people are part of the story, too.",
+        "text": "Since February I have been on the media team of ITS Global Engagement, and this fall I am a buddy for international students, too. Those connections matter to me just as much as the things we make.",
+        "result": "three stamps from FS², our student booth event",
+        "link": "/about#people",
+        "link_label": "More about me",
+        "pictures": "/story/stamp-korea.webp | Red stamp of a Korean pavilion\n/story/stamp-taiwan.webp | Red stamp of Taipei 101\n/story/stamp-germany.webp | Red stamp of a Hanseatic town in Germany"
+      },
+      {
+        "tab": "Write",
+        "look": "note",
+        "title": "",
+        "text": "",
+        "result": "",
+        "link": "",
+        "link_label": "",
+        "pictures": ""
+      }
+    ]
+  },
+  "about": {
+    "story": [
+      "My days move between graphic design, video editing, motion, photography, and code. I like exploring how they can work together: an idea might become an image, a moving story, or something you can actually interact with.",
+      "This notebook brings those parts of me together. The things I make, the thinking behind them, and the little discoveries I want to keep."
+    ],
+    "community_heading": "Good things happen together.",
+    "community_story": "Through organisations and ITS Global Engagement, I get to meet people, collaborate, and share experiences. Those connections matter to me just as much as the things we make."
+  },
+  "connect": {
+    "availability": "Let’s talk about creative projects, tech, and collaborations, or simply get to know each other.",
+    "note": "A small hello is a good place to start."
+  }
+}
