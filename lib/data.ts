@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { mockJournal, mockPages, mockProjects, mockSettings, mockTags } from "./mock";
 import { isPublicJournalPost, isPublicProject, sanitizePublicSettings } from "./content-quality";
+import { withDraftCopy } from "./draft-copy";
 import { curatedOrder } from "./works-order";
 import { resolveProfileData } from "./profile";
 import { createPublicClient } from "./supabase/public";
@@ -168,7 +169,7 @@ const getPublicProjects = cache(async (): Promise<Project[]> => {
       getReadCounts(),
     ]);
     const rows = (unwrap("works", res) ?? []).map((row: any) => ({ ...row, tags: mapTags(row) }));
-    projects = withReads("project", await withBlocks("project", rows), reads);
+    projects = withReads("project", withDraftCopy("works", await withBlocks("project", rows)), reads);
   }
   return projects.filter(isPublicProject).sort(curatedOrder);
 });
@@ -201,7 +202,7 @@ const getPublicJournal = cache(async (): Promise<JournalPost[]> => {
     getReadCounts(),
   ]);
   const rows = (unwrap("the journal", res) ?? []).map((row: any) => ({ ...row, tags: mapTags(row) }));
-  const posts: JournalPost[] = withReads("journal", await withBlocks("journal", rows), reads);
+  const posts: JournalPost[] = withReads("journal", withDraftCopy("journal", await withBlocks("journal", rows)), reads);
   return posts.filter(isPublicJournalPost);
 });
 

@@ -1,0 +1,1637 @@
+{
+ "works": {
+  "bundle-of-joy": {
+   "subtitle": "One last walk through our office, backwards",
+   "excerpt": "Before our farewell started, I wanted everybody to look back for a moment. So it opens with a walk out of our own office, past a year of photos hanging in the air.",
+   "blocks": [
+    {
+     "id": "cbff125b-ef01-4454-bdfd-c6237f47a3bf",
+     "type": "paragraph",
+     "data": {
+      "text": "For about a year I was a volunteer at ITS Global Engagement, the international side of my university. On 21 December we said goodbye to our season, and I made the video for it."
+     }
+    },
+    {
+     "id": "f1ac5c35-75e1-4b3a-8ba9-0349a51cd409",
+     "type": "paragraph",
+     "data": {
+      "text": "It has three parts, and this is the first. It plays before the MC has said a word."
+     }
+    },
+    {
+     "id": "7a80c362-4be9-4d36-90e9-89c60468895b",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/bundle-of-joy/first.mp4",
+      "caption": "first it’s dark, and then, slowly, you’re back in our office"
+     }
+    },
+    {
+     "id": "af516a3e-093a-42d6-b71b-3301bb2cb7af",
+     "type": "heading",
+     "data": {
+      "text": "At first it was only a recap",
+      "level": 2
+     }
+    },
+    {
+     "id": "ee0d9f75-a50f-4122-b750-ea026f9a7b8b",
+     "type": "paragraph",
+     "data": {
+      "text": "The first plan was simple: take the footage we already had, and cut it to the epilogue from *La La Land*."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "Then I got a little distracted."
+     }
+    },
+    {
+     "id": "820ed053-d4cd-451e-972c-0149e0d40541",
+     "type": "paragraph",
+     "data": {
+      "text": "I was playing with 3D scans on my phone. I scanned the fan in my room, just for fun. A few days later I scanned our whole office."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "And when I found [a tutorial by zaqstoner](https://www.youtube.com/watch?v=Gkck4z02xvo) about turning a scan into a cloud of moving points, the recap suddenly had an opening: one last walk through that office."
+     }
+    },
+    {
+     "id": "b497cfe0-92ea-4bdf-aea4-e8986c70306e",
+     "type": "paragraph",
+     "data": {
+      "text": "Made of points, the office looks like something you’re trying to remember. You know exactly where you are, but the details keep slipping away."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "And if you walk through it backwards, you keep looking at the place while you’re leaving it."
+     }
+    },
+    {
+     "id": "9f4a52a7-5485-4a30-8b40-06be2bf82bdd",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/bundle-of-joy/layers.mp4",
+      "caption": "the same few steps, three times"
+     }
+    },
+    {
+     "id": "cd5d0a19-c8e9-41a5-8847-4e66f9cfcae8",
+     "type": "paragraph",
+     "data": {
+      "text": "There are almost three million points in there, and every one has its own small delay. So the room gathers slowly, and it never quite holds still."
+     }
+    },
+    {
+     "id": "65efc346-d980-4e38-b61c-fc15de9831a8",
+     "type": "image",
+     "data": {
+      "alt": "The point-cloud office seen from outside in the dark: a long, narrow building of faint dots with glowing bubbles inside, and a yellow line running through it to the outline of a camera",
+      "src": "/works/bundle-of-joy/outside.webp",
+      "width": 1600,
+      "height": 717,
+      "layout": "full",
+      "caption": "from outside. the yellow line is the way out, from the back of the office to the front door"
+     }
+    },
+    {
+     "id": "7c368e4e-2205-42d7-8255-9f07f6f95144",
+     "type": "heading",
+     "data": {
+      "text": "A year, in bubbles",
+      "level": 2
+     }
+    },
+    {
+     "id": "61e9a0c3-2edb-48b3-8058-1096d0896e8f",
+     "type": "paragraph",
+     "data": {
+      "text": "The bubbles come from *Inside Out*. In that film a memory is a glowing ball, and its colour is a feeling. The music at the start is from there, too: *Bundle of Joy*, by Michael Giacchino. I kept the name."
+     }
+    },
+    {
+     "id": "41a0eebd-9501-4f9d-9ee7-b97d5ec14f12",
+     "type": "paragraph",
+     "data": {
+      "text": "Ours hold photos and clips from the whole year. Fifteen of them get a moment of their own, and I picked those from about a hundred."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "The last one before the door is the photo with all of us in it."
+     }
+    },
+    {
+     "id": "0c8a5948-a582-4925-9a49-12d9eb0cce87",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/bundle-of-joy/plan.mp4",
+      "caption": "the whole walk from above. the big dots are the fifteen I picked"
+     }
+    },
+    {
+     "id": "e52323ce-2fd5-48d8-b31f-89f54edfeddf",
+     "type": "paragraph",
+     "data": {
+      "text": "The colours mean something, too, more or less. Yellow is for the cheerful ones, orange for eating together, blue for nights and rain. Purple is for anything spooky. And red is for when we were loud."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "When the song gets quiet, you can hear us as well: talking, laughing, cheering."
+     }
+    },
+    {
+     "id": "19d0d61c-813a-4090-938a-7b55b7d940fb",
+     "type": "heading",
+     "data": {
+      "text": "It had to be one long walk",
+      "level": 2
+     }
+    },
+    {
+     "id": "536fa34f-cb61-4a69-8ec1-e3c7b53381d8",
+     "type": "paragraph",
+     "data": {
+      "text": "The final file is called v19c. I finished it at five in the morning, on the day of the farewell."
+     }
+    },
+    {
+     "id": "683239d7-2440-41ff-9471-66dece564a46",
+     "type": "paragraph",
+     "data": {
+      "text": "A lot of those versions were about the camera. When the music changed, the walk was suddenly too long for it. So in one version I walked faster, and rushed past exactly the things you came to see. In the next one I kept the old speed and jumped over the empty parts of the corridor, each time behind a flash of light. You could still feel every cut."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "But nobody skips part of the way when they leave a place for the last time."
+     }
+    },
+    {
+     "id": "63d919a8-0790-4834-ac73-ac38215f17ee",
+     "type": "paragraph",
+     "data": {
+      "text": "So the version I kept just walks, from the back of the office to the front door, without a single jump."
+     }
+    },
+    {
+     "id": "0aae82b4-5314-41fe-a85b-e281ba82ae85",
+     "type": "paragraph",
+     "data": {
+      "text": "The bubbles had a problem of their own. For a while they drifted along with the camera, as if they were stuck to the lens. Now each one stays where it is, and when it lights up, it lights up the room around it."
+     }
+    },
+    {
+     "id": "0ad8ee51-414b-45a8-b9d1-9ef70d3ea3f5",
+     "type": "heading",
+     "data": {
+      "text": "And then it’s real again",
+      "level": 2
+     }
+    },
+    {
+     "id": "9657dc7e-bcb5-4415-a395-c0d9fcb3abf0",
+     "type": "paragraph",
+     "data": {
+      "text": "At the front door the points turn into our real front desk. That part is actual footage, filmed the same way: walking backwards, out of the same door."
+     }
+    },
+    {
+     "id": "11233a40-a996-41b1-8968-c42bc9836214",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/bundle-of-joy/room.mp4",
+      "caption": "the last few steps, until the points are a room again"
+     }
+    },
+    {
+     "id": "af3615ce-d687-4689-8171-c9afa54dcb27",
+     "type": "paragraph",
+     "data": {
+      "text": "In an earlier version I gave this one second, and the points looked stuck to the picture. Now it takes five."
+     }
+    },
+    {
+     "id": "d231c02d-302c-40ef-a87c-a96002059057",
+     "type": "heading",
+     "data": {
+      "text": "What I wrote down for next time",
+      "level": 2
+     }
+    },
+    {
+     "id": "f48fa92a-8bc8-4f6c-87f3-7d2ec6801f17",
+     "type": "paragraph",
+     "data": {
+      "text": "Most of the work was watching. I looked at every version from the first second to the last, found what felt wrong, and went again."
+     }
+    },
+    {
+     "id": "27e1cecf-26c4-46dd-a07a-615a269651d8",
+     "type": "paragraph",
+     "data": {
+      "text": "And there’s one line in my notes now that I want to keep:"
+     }
+    },
+    {
+     "id": null,
+     "type": "quote",
+     "data": {
+      "text": "Don’t hurry the moments people came to see."
+     }
+    },
+    {
+     "id": "3e8ed012-4ad4-41e9-a1d3-c501fd246547",
+     "type": "link",
+     "data": {
+      "url": "/works/roll-call",
+      "title": "Roll Call",
+      "thumbnail": "/works/roll-call/cover.webp",
+      "description": "What comes after the front door: everybody by name, and a much happier song.",
+      "presentation": "related"
+     }
+    }
+   ]
+  },
+  "roll-call": {
+   "subtitle": "An introduction for people who already know each other",
+   "excerpt": "The happy half of our farewell opening: a paper scrapbook that calls everybody by name. Nobody is missing. I checked.",
+   "blocks": [
+    {
+     "id": "342724e8-f3e6-4b7f-bcd5-879aa5528a5c",
+     "type": "paragraph",
+     "data": {
+      "text": "[Bundle of Joy](/works/bundle-of-joy) goes straight for the memories, and honestly, that makes it a little sad. I didn’t want us to stay there."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "So this comes right after it: a cheerful song, and everybody in our season by name."
+     }
+    },
+    {
+     "id": "e2b1104e-8572-4c43-b4bb-0de99b4a4978",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/roll-call/rollcall.mp4",
+      "caption": "our real front door, turning into the first page"
+     }
+    },
+    {
+     "id": "96698277-3f74-4e0e-a2fb-a9ced1dd7e70",
+     "type": "heading",
+     "data": {
+      "text": "After the sad part",
+      "level": 2
+     }
+    },
+    {
+     "id": "c841ace7-9364-4242-a659-dc9988529007",
+     "type": "paragraph",
+     "data": {
+      "text": "The two belong together. They play in the last minutes before the farewell begins."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "First you remember the place. Then you remember who was there with you: the volunteers, the management and the staff."
+     }
+    },
+    {
+     "id": "b4550ce2-5d0c-4545-ab0f-ba5074aed153",
+     "type": "paragraph",
+     "data": {
+      "text": "For that I needed a song that could turn the mood around. The theme from *The Muppets* was on the list for a while, with a few others."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "In the end I picked *Roll Call* from *Thomas & Friends*. It has the right length, and it already does the job: it calls the engines by name, one after the other. In our video, each of those names brings in one of our eight coordinators instead."
+     }
+    },
+    {
+     "id": "3e3a7d9b-5f38-4772-a3a0-c90fc45b0e4d",
+     "type": "heading",
+     "data": {
+      "text": "It used to be a TV show",
+      "level": 2
+     }
+    },
+    {
+     "id": "e549cba0-3893-48bb-97f0-a9a3f8fa79a3",
+     "type": "paragraph",
+     "data": {
+      "text": "My first version looked like an old TV show. Then I tried the same scene as a cartoon railway, in cut paper, and as a comic."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "The paper one stayed, and grew into a scrapbook."
+     }
+    },
+    {
+     "id": "e0f421af-526d-4be9-a130-08f09e5274ef",
+     "type": "gallery",
+     "data": {
+      "layout": "grid",
+      "items": [
+       {
+        "alt": "Style test: a cartoon landscape with a red steam engine pulling two wagons",
+        "src": "/works/roll-call/stage-railway.webp",
+        "caption": "a cartoon railway"
+       },
+       {
+        "alt": "Style test: a small theatre of cut paper with hills, clouds on strings and a row of coloured flags",
+        "src": "/works/roll-call/stage-paper.webp",
+        "caption": "cut paper, the one that stayed"
+       },
+       {
+        "alt": "Style test: a comic page with empty panels in orange, teal and yellow",
+        "src": "/works/roll-call/stage-comic.webp",
+        "caption": "a comic"
+       }
+      ]
+     }
+    },
+    {
+     "id": "bc78e9e8-10cf-46b3-92d9-69520e253d37",
+     "type": "paragraph",
+     "data": {
+      "text": "It moves in short, uneven steps, like stop motion, as if somebody is pushing the paper around by hand. And there are a few small things in there that belong to us: tape, stamps, and a boarding pass from Surabaya to the world, seat 16."
+     }
+    },
+    {
+     "id": "3292c1cc-99c8-4190-8133-43140bf5cd01",
+     "type": "image",
+     "data": {
+      "alt": "A paper boarding pass: SUB to DUNIA, volunteer, seat 16, gate GE, S16",
+      "src": "/works/roll-call/pass.webp",
+      "width": 1196,
+      "height": 484,
+      "caption": "SUB is Surabaya’s airport, DUNIA means the world"
+     }
+    },
+    {
+     "id": "2242c016-0176-4402-9c4c-9b969ab14793",
+     "type": "heading",
+     "data": {
+      "text": "Nobody can be missing",
+      "level": 2
+     }
+    },
+    {
+     "id": "a161aa84-6317-4c59-a533-9557d3622746",
+     "type": "paragraph",
+     "data": {
+      "text": "Imagine sitting at your own farewell, and your name never comes up."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "So I went through our photos one by one and wrote down who is in which one. That made 47 photos, 49 names, and a small puzzle:"
+     }
+    },
+    {
+     "id": null,
+     "type": "quote",
+     "data": {
+      "text": "What’s the smallest set of photos that still has everybody in it?"
+     }
+    },
+    {
+     "id": "8a08b483-20e3-41bc-9199-8c1931a127dc",
+     "type": "paragraph",
+     "data": {
+      "text": "A little script worked it out. The answer was eighteen."
+     }
+    },
+    {
+     "id": "36237e67-cd7f-4bb9-bf55-d4588b8b518c",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/roll-call/dots.mp4",
+      "caption": "every circle is one of us. eighteen photos later, nobody is missing"
+     }
+    },
+    {
+     "id": "49efe654-e017-4c88-8760-8378bd26c0bb",
+     "type": "paragraph",
+     "data": {
+      "text": "Before the final render I went through all of them three more times and fixed the labels that were wrong. You don’t want to get a friend’s name wrong at their own farewell."
+     }
+    },
+    {
+     "id": "de264826-cb90-4f33-9dad-63fabf6d628b",
+     "type": "heading",
+     "data": {
+      "text": "The last page",
+      "level": 2
+     }
+    },
+    {
+     "id": "bcb77d0a-78e1-44ed-84b8-36c5fc71762c",
+     "type": "paragraph",
+     "data": {
+      "text": "The last page says MEET. Then the word gets pulled off, and FAREWELL lands in its place, letter by letter."
+     }
+    },
+    {
+     "id": "b99af0e1-df34-4cdf-91c6-98ab099fd938",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/roll-call/letters.mp4",
+      "caption": "meet, and then farewell"
+     }
+    },
+    {
+     "id": "c5f1ad45-3336-4d1e-80e4-5f259601ac6d",
+     "type": "paragraph",
+     "data": {
+      "text": "There’s a whole year between those two words."
+     }
+    },
+    {
+     "id": "dd5e990e-f880-4dcb-bf69-ad373a30b2a2",
+     "type": "link",
+     "data": {
+      "url": "/works/2112",
+      "title": "2112",
+      "thumbnail": "/works/2112/cover.webp",
+      "description": "The main film: the year behind all those faces.",
+      "presentation": "related"
+     }
+    }
+   ]
+  },
+  "2112": {
+   "subtitle": "One year of us, in eight minutes",
+   "excerpt": "The main film of our farewell. It was the first idea I had for that night, and the last thing I finished.",
+   "blocks": [
+    {
+     "id": "7ab9d162-ce03-44d3-be2f-ba2f481f7ad7",
+     "type": "paragraph",
+     "data": {
+      "text": "Our farewell was on 21/12. The main film is cut to a song called *2112*, by Reality Club."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "It’s eight minutes long, and there’s a whole year of volunteering in it."
+     }
+    },
+    {
+     "id": "e476e5c3-7b7b-4c70-89a8-012d22e34cee",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/2112/title.mp4",
+      "caption": "every card on this wall is one of us, from our own reels"
+     }
+    },
+    {
+     "id": "55fe25db-b1d0-434e-b956-e5a19997ecee",
+     "type": "heading",
+     "data": {
+      "text": "The first idea, finished last",
+      "level": 2
+     }
+    },
+    {
+     "id": "8dd4e052-a96d-4c9f-891c-7aa9910e90be",
+     "type": "paragraph",
+     "data": {
+      "text": "This is where the whole farewell began. At the end of October I had one idea: take the footage we already had, and cut it to the epilogue from *La La Land*, the part where everything goes by once more in a few minutes."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "The song changed. The idea stayed."
+     }
+    },
+    {
+     "id": "4d0565d4-ca56-48c1-bd74-6ffb2190840e",
+     "type": "paragraph",
+     "data": {
+      "text": "So I open with *September* and nothing but silly moments. Then a clock starts ticking, there are a few words from the staff, and we’re back in October 2025, at the very beginning."
+     }
+    },
+    {
+     "id": "7154b4ed-9a74-4a5a-bb32-b48066ba6a85",
+     "type": "heading",
+     "data": {
+      "text": "It gets faster towards the end",
+      "level": 2
+     }
+    },
+    {
+     "id": "910c20c4-3013-45e0-9d15-0d2aa81713d0",
+     "type": "paragraph",
+     "data": {
+      "text": "In the first months I let every clip stay for four seconds. When the band comes in, it only gets two."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "Near the end there are only photos. And right before the peak of the song, a new one comes every second."
+     }
+    },
+    {
+     "id": "2f10996f-27e0-48ee-bf89-5ee466335b98",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/2112/cuts.mp4",
+      "caption": "the whole film, cut by cut. every stripe is a clip or a photo"
+     }
+    },
+    {
+     "id": "c1cead70-cc52-4e3f-b8b0-65c1aa1e4217",
+     "type": "paragraph",
+     "data": {
+      "text": "I marked the song first, with 104 little markers, while the middle of the film was still empty. The cuts follow them."
+     }
+    },
+    {
+     "id": "a6e716cd-bd3d-4825-af01-dc996c0a3287",
+     "type": "heading",
+     "data": {
+      "text": "The part without words",
+      "level": 2
+     }
+    },
+    {
+     "id": "41f8c74f-9dd2-4c67-b427-db0a6f590607",
+     "type": "paragraph",
+     "data": {
+      "text": "The peak of the song has no words, so I let the photos do it."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "The clouds open, and nine of them come through. I picked them and put them in order. The first one and the last one fill the whole screen."
+     }
+    },
+    {
+     "id": "a7243ae1-3b53-4c59-ad9f-e3e4467dc66e",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/2112/portal.mp4",
+      "caption": "two of the nine, coming through the clouds"
+     }
+    },
+    {
+     "id": "f5667b33-1aca-4c9b-a618-ec561a06f244",
+     "type": "heading",
+     "data": {
+      "text": "Our office, one last time",
+      "level": 2
+     }
+    },
+    {
+     "id": "253083f7-6d69-4d44-90d3-16fdeb93b27c",
+     "type": "paragraph",
+     "data": {
+      "text": "The last scene starts very close, at the photos on our board and our shelf, and keeps moving back until you see the whole room. Then the room comes apart, until only points are left."
+     }
+    },
+    {
+     "id": "eb9987b7-d7c4-4ae5-acfe-16790be74df6",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/2112/table.mp4",
+      "caption": "those are our photos on the shelf. keep an eye on the room"
+     }
+    },
+    {
+     "id": "a05b6658-270f-42b7-93dd-095b712e72c3",
+     "type": "paragraph",
+     "data": {
+      "text": "If you’ve seen [Bundle of Joy](/works/bundle-of-joy), you know those points. That film starts with them and ends in the real office. This one goes the other way."
+     }
+    },
+    {
+     "id": "1f40d2b3-392c-498d-b8d5-f874b0f8d760",
+     "type": "heading",
+     "data": {
+      "text": "What didn’t fit",
+      "level": 2
+     }
+    },
+    {
+     "id": "80993c3e-c252-41ae-96ff-94efdf255a85",
+     "type": "paragraph",
+     "data": {
+      "text": "For the silly part alone I had more than 200 clips, and room for 37 of them. Somebody’s favourite moment is probably not in there."
+     }
+    },
+    {
+     "id": "2f795f13-029e-4c01-94c7-ffc98e33e778",
+     "type": "link",
+     "data": {
+      "url": "/works/volunteer-profile-video",
+      "title": "Season 16 Volunteer Profile Video",
+      "thumbnail": "/works/volunteer-profile-video/cover.webp",
+      "description": "From August: seven minutes about the same people, and the first walk backwards out of that office.",
+      "presentation": "related"
+     }
+    }
+   ]
+  },
+  "volunteer-profile-video": {
+   "subtitle": "Seven minutes of who we are, led in by a paper bird",
+   "excerpt": "I edited the whole video and helped with the concept. And that paper bird is only half a drawing, used twice.",
+   "blocks": [
+    {
+     "id": "bf8a70f5-38c3-4b55-b7ee-984c6f3a7bdd",
+     "type": "paragraph",
+     "data": {
+      "text": "This is the profile video of my volunteer season: who we are, and what our three divisions do all year. I did the whole edit, and helped with the concept and the script."
+     }
+    },
+    {
+     "id": "3637ab59-373a-4bde-9d82-93ef6aa3a12e",
+     "type": "youtube",
+     "data": {
+      "layout": "cinema",
+      "caption": "the whole video, seven minutes",
+      "youtube_id": "DVgs0wKcgy8"
+     }
+    },
+    {
+     "id": "cd56922d-b70d-4964-803c-213776889f0d",
+     "type": "heading",
+     "data": {
+      "text": "The bird is half a drawing",
+      "level": 2
+     }
+    },
+    {
+     "id": "dd763714-702d-4108-b040-8f75d2633405",
+     "type": "paragraph",
+     "data": {
+      "text": "In our storyboard a volunteer walks in through the front door. In the finished video a paper bird flies in instead."
+     }
+    },
+    {
+     "id": "714a2eaa-1365-481e-9ab4-6a6df4704771",
+     "type": "paragraph",
+     "data": {
+      "text": "It looks folded, but it’s one flat drawing of half a bird. I placed it twice, turned one copy around, and hinged the two in the middle so they can flap."
+     }
+    },
+    {
+     "id": "bce99a41-c6fa-45ab-acbc-30c6c1e8b424",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/volunteer-profile-video/wing.mp4",
+      "caption": "half a bird, twice"
+     }
+    },
+    {
+     "id": "ec53c8ba-1fa1-483b-8d03-eb4727c0ac8c",
+     "type": "paragraph",
+     "data": {
+      "text": "The harder part was keeping it in the room. The camera was moving the whole time, so After Effects first had to work out how, by holding on to small points on the walls and the glass. Only then could the bird fly through the same room."
+     }
+    },
+    {
+     "id": "b3d15412-b2f4-4d16-9bb1-fa390f83f512",
+     "type": "image",
+     "data": {
+      "alt": "After Effects showing the front door of the office covered in small coloured tracking crosses, with the paper bird in the doorway and the layer list below",
+      "src": "/works/volunteer-profile-video/tracking.webp",
+      "width": 1321,
+      "height": 706,
+      "layout": "full",
+      "caption": "every little cross is a spot it holds on to"
+     }
+    },
+    {
+     "id": "7b9aab56-0e62-43c9-b0b8-8d178b26e183",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/volunteer-profile-video/bird.mp4",
+      "caption": "and here it comes"
+     }
+    },
+    {
+     "id": "ebb47b95-7854-429e-9d1a-46d5867c82c7",
+     "type": "heading",
+     "data": {
+      "text": "Words that stay in the room",
+      "level": 2
+     }
+    },
+    {
+     "id": "a95afb82-c5bc-41cb-a5d5-fd0b552c9dda",
+     "type": "paragraph",
+     "data": {
+      "text": "The big letters use the same trick. Every division starts with its name standing in a real room while the camera walks past it."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "And at the end, our names hang in the corridor we walked through all year."
+     }
+    },
+    {
+     "id": "b701f691-939c-4102-ad93-55d379665395",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/volunteer-profile-video/credits.mp4",
+      "caption": "our names, in our corridor"
+     }
+    },
+    {
+     "id": "aa618668-447a-495a-b709-def66909657d",
+     "type": "paragraph",
+     "data": {
+      "text": "The camera walks backwards through all of it, from the back of the office to the front door. I didn’t know it yet, but in December I would take that same walk again, for [Bundle of Joy](/works/bundle-of-joy)."
+     }
+    },
+    {
+     "id": "de61bd92-a4fa-44c2-b2d1-41c2897fa437",
+     "type": "heading",
+     "data": {
+      "text": "Seven minutes, from my side",
+      "level": 2
+     }
+    },
+    {
+     "id": "145c0537-fbee-4c2b-9eac-8cec1fec869a",
+     "type": "paragraph",
+     "data": {
+      "text": "This is what the video looks like when you’re the one editing it. Every bar is a clip, a sound or one of 158 lines of subtitles, and the yellow ones had to be built in After Effects first."
+     }
+    },
+    {
+     "id": "d94b19e1-1068-4bd4-9ca1-a9fd6e23da96",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/volunteer-profile-video/timeline.mp4",
+      "caption": "the whole edit, in twenty seconds"
+     }
+    },
+    {
+     "id": "54b77e3b-6a1c-4330-9629-97b464954b4a",
+     "type": "heading",
+     "data": {
+      "text": "When everyone else goes home",
+      "level": 2
+     }
+    },
+    {
+     "id": "df3a7ed3-0e60-4c1f-8fb2-01814b9d2e89",
+     "type": "paragraph",
+     "data": {
+      "text": "It took from May to September. The storyboard lost two whole sections on the way, and in August, one day after the first review, we filmed the ending again."
+     }
+    },
+    {
+     "id": "ad8b711e-c9f6-4f99-aae9-60a561f94be5",
+     "type": "paragraph",
+     "data": {
+      "text": "One line in the script is about my own division, Media & Information, or MEDFO for short:"
+     }
+    },
+    {
+     "id": null,
+     "type": "quote",
+     "data": {
+      "text": "When an event wraps up and everyone else goes home, MEDFO stays."
+     }
+    },
+    {
+     "id": "337ea878-74d6-4709-b979-b9bdcf05f04b",
+     "type": "paragraph",
+     "data": {
+      "text": "That describes editing quite well."
+     }
+    },
+    {
+     "id": "c5bd5a8b-9956-4a9b-8322-c80e15df5879",
+     "type": "link",
+     "data": {
+      "url": "/works/bundle-of-joy",
+      "title": "Bundle of Joy",
+      "thumbnail": "/works/bundle-of-joy/cover.webp",
+      "description": "Four months later, the same walk is made of points.",
+      "presentation": "related"
+     }
+    }
+   ]
+  },
+  "kidnesia": {
+   "subtitle": "A children’s brand with a letter i that looks back at you",
+   "excerpt": "First place in graphic design at the Nufian Creative League 2024. Three of us had three rounds to build a children’s brand that didn’t exist yet.",
+   "blocks": [
+    {
+     "id": "72a163c8-8947-4cb3-9153-b34bdaf261b4",
+     "type": "paragraph",
+     "data": {
+      "text": "At the end of 2024, in my first semester at ITS, I joined the Nufian Creative League, a design competition by Astro at STT Nurul Fikri in Depok."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "There were three of us. We called ourselves AHA Team, and we had three rounds to build a brand for a small business. I did the research and decided where the design should go, made the lettering of the logo, and chose the colours."
+     }
+    },
+    {
+     "id": "129e3b01-22a3-4c54-aed5-db01eb09d9eb",
+     "type": "paragraph",
+     "data": {
+      "text": "Ours sells children’s clothes. The name is *kid* and *Indonesia* put together, and the tagline is *Wear Fun, Feel Safe*. There’s no real shop behind it, only the brief."
+     }
+    },
+    {
+     "id": "b37a7889-482c-4d2b-bc16-c3916a148014",
+     "type": "loop-clip",
+     "data": {
+      "fit": "cover",
+      "src": "/works/kidnesia/logo.mp4",
+      "caption": "the logo, waking up"
+     }
+    },
+    {
+     "id": "32792da6-0206-46bc-9259-4e04a8a88350",
+     "type": "heading",
+     "data": {
+      "text": "Two letters with a face",
+      "level": 2
+     }
+    },
+    {
+     "id": "4096e0a1-5026-4489-a887-1b2d02acc432",
+     "type": "paragraph",
+     "data": {
+      "text": "The dot of the i has two eyes, because children want to look at everything. The e in the second word is smiling. That one is for the parents, who want to see their child happy."
+     }
+    },
+    {
+     "id": "68b9019a-fa6f-4b52-b391-a123fdaaff45",
+     "type": "image",
+     "data": {
+      "alt": "Two details of the logo, very large: the yellow dot of the i with two round eyes, on blue, and the red e with a smile cut into it, on yellow",
+      "src": "/works/kidnesia/letters.webp",
+      "width": 1600,
+      "height": 720,
+      "layout": "full",
+      "caption": "one looks around, the other one smiles"
+     }
+    },
+    {
+     "id": "2df9f824-09e0-4eac-bc77-a05456707eb2",
+     "type": "paragraph",
+     "data": {
+      "text": "The letters are thick and round, so the logo feels friendly, and so you can still read it on the small label in a collar."
+     }
+    },
+    {
+     "id": "24b02ddd-b31d-44d5-b063-4725b00d876a",
+     "type": "heading",
+     "data": {
+      "text": "Four colours and a handful of shapes",
+      "level": 2
+     }
+    },
+    {
+     "id": "b16a7684-fc6a-4bfb-99a0-55fe2aaefe32",
+     "type": "paragraph",
+     "data": {
+      "text": "Blue, yellow, turquoise and red carry the brand, and the logo has to work in white on all of them."
+     }
+    },
+    {
+     "id": "0d78592b-37e1-439f-807a-03ab151f8c05",
+     "type": "image",
+     "data": {
+      "alt": "The white KidNesia logo on four fields: blue, yellow, turquoise and red",
+      "src": "/works/kidnesia/colours.webp",
+      "width": 1600,
+      "height": 1000,
+      "layout": "full",
+      "caption": ""
+     }
+    },
+    {
+     "id": "c9eb49b4-ad2a-4edf-9a94-12c8dcf502b2",
+     "type": "paragraph",
+     "data": {
+      "text": "The eyes can travel without the logo, too. With half circles, stars, suns and triangles around them they become a pattern for bags and shop windows."
+     }
+    },
+    {
+     "id": "7a5acb1d-5db0-468c-ae40-9c7a0fe9cb12",
+     "type": "image",
+     "data": {
+      "alt": "Rows of small shapes on white: red half circles, blue arches, yellow stars and suns, turquoise triangles, and the yellow dot with eyes in between",
+      "src": "/works/kidnesia/pattern.webp",
+      "width": 1600,
+      "height": 504,
+      "layout": "full",
+      "caption": "can you find the eyes?"
+     }
+    },
+    {
+     "id": "7c53caf8-4ca4-462f-8667-6ebb403d59ff",
+     "type": "heading",
+     "data": {
+      "text": "Round two: things you can hold",
+      "level": 2
+     }
+    },
+    {
+     "id": "7c3898ab-1d5e-40bc-b096-b14dd32b1f8d",
+     "type": "paragraph",
+     "data": {
+      "text": "The second round was about everything around the clothes: price tags, packaging, ID cards, a uniform for the staff. They’re all mockups, but they showed us something. The dot with the eyes works on its own, so on the polo shirt it stands there without the name."
+     }
+    },
+    {
+     "id": "5f794b31-6128-4b68-8f72-9dfb4cdad634",
+     "type": "gallery",
+     "data": {
+      "items": [
+       {
+        "alt": "A white KidNesia sign above a shop window with stickers of stars, suns and triangles",
+        "src": "/works/kidnesia/sign.webp",
+        "caption": "the shop front"
+       },
+       {
+        "alt": "A yellow tote bag with blue handles and the dot with two eyes in white",
+        "src": "/works/kidnesia/tote.webp",
+        "caption": "a tote bag"
+       },
+       {
+        "alt": "A blue polo shirt with red sleeves and collar, and the dot with two eyes on the chest",
+        "src": "/works/kidnesia/polo.webp",
+        "caption": "the staff uniform"
+       },
+       {
+        "alt": "A white paper bag with the logo and the pattern along the lower half",
+        "src": "/works/kidnesia/bag.webp",
+        "caption": "a paper bag"
+       },
+       {
+        "alt": "A KidNesia label sewn into the collar of a white T-shirt on a hanger",
+        "src": "/works/kidnesia/collar.webp",
+        "caption": "the label in the collar"
+       },
+       {
+        "alt": "A roll of turquoise packing tape with the logo printed along it",
+        "src": "/works/kidnesia/tape.webp",
+        "caption": "packing tape"
+       }
+      ],
+      "layout": "grid"
+     }
+    },
+    {
+     "id": "62c7e8ee-8956-4341-8291-9450fbb6f75a",
+     "type": "heading",
+     "data": {
+      "text": "Round three, and the result",
+      "level": 2
+     }
+    },
+    {
+     "id": "e04ca1a7-adc4-4fa9-ab2e-31aa81e977f9",
+     "type": "paragraph",
+     "data": {
+      "text": "The last round was about selling it: a collection, posts, a flyer and a website prototype in Figma. On 22 December 2024 we came first in the graphic design category."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "It’s the oldest project in here. And still the only one that looks back at you."
+     }
+    }
+   ]
+  },
+  "patungapp": {
+   "subtitle": "Splitting house bills without the awkward part",
+   "excerpt": "Write down who paid. The app splits it and works out who should transfer what to whom, until everybody is even.",
+   "blocks": [
+    {
+     "id": "e3410e70-ddfc-4a08-99af-353990174627",
+     "type": "paragraph",
+     "data": {
+      "text": "If you’ve ever shared a house, you know how this goes. One person pays for electricity, someone else buys the gallon of water, another tops up the Wi-Fi. By the end of the month nobody is sure who owes what, and asking for the money feels a bit awkward."
+     }
+    },
+    {
+     "id": "18f2be9e-d0b2-4520-8876-b6acffad13c6",
+     "type": "paragraph",
+     "data": {
+      "text": "The theme of our final project in Framework-Based Programming was *split bill*. Wildan and I didn’t have to look far. Every *kos*, a house full of students, already has one."
+     }
+    },
+    {
+     "id": "7af4bf75-4c67-4fe7-9c6b-b7ccb41279fc",
+     "type": "quote",
+     "data": {
+      "text": "Who paid for what, and who still owes whom?",
+      "source": ""
+     }
+    },
+    {
+     "id": "fe465da8-b7b6-42bc-bda5-4f299d94c649",
+     "type": "image",
+     "data": {
+      "alt": "PatungApp home screen for the treasurer: a dark green balance card showing Rp395.000 to receive, monthly total, and charts per category and for the last six months",
+      "src": "https://raw.githubusercontent.com/milhan-z/PatungApp/de767036829a50cbb0e4dc254007dfcf4666a1d1/docs/screenshots/03-beranda-bendahara.jpg",
+      "width": 1920,
+      "height": 869,
+      "layout": "browser",
+      "caption": "the home screen answers that question first, before any menu"
+     }
+    },
+    {
+     "id": "f86d35ae-42c3-45a9-8a81-af7c607a80d9",
+     "type": "divider",
+     "data": {
+      "style": "line"
+     }
+    },
+    {
+     "id": "be3edb8f-39d5-4748-a5b6-d3d64fdf85ce",
+     "type": "heading",
+     "data": {
+      "text": "From a pile of receipts to one balance",
+      "level": 2
+     }
+    },
+    {
+     "id": "3b836dc5-8dc0-4083-913c-e6eb5e9e4e4b",
+     "type": "paragraph",
+     "data": {
+      "text": "Every expense is written down once, with who paid and who shares it. It can be split equally, down to the last leftover rupiah, or by a set amount per person. Bills that come back every month can be copied from the last one."
+     }
+    },
+    {
+     "id": "b4177fcf-aa8f-48ce-b8c0-e734462a7523",
+     "type": "paragraph",
+     "data": {
+      "text": "The balance itself is never stored. It’s worked out again every time from the expenses, the shares and the confirmed payments, so it can’t drift away from what really happened."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "Then the app suggests transfers: whoever owes the most pays whoever is owed the most, and that repeats until everyone is at zero."
+     }
+    },
+    {
+     "id": "ad75214d-329e-49a5-8791-40b5b915b3a4",
+     "type": "gallery",
+     "data": {
+      "layout": "columns",
+      "items": [
+       {
+        "alt": "Balance list with a bar per member and suggested transfers below it",
+        "src": "https://raw.githubusercontent.com/milhan-z/PatungApp/de767036829a50cbb0e4dc254007dfcf4666a1d1/docs/screenshots/16-saldo-saran-pelunasan.jpg",
+        "caption": "the suggested transfers, so nobody has to do the maths"
+       },
+       {
+        "alt": "Form for recording a payment with an uploaded transfer proof",
+        "src": "https://raw.githubusercontent.com/milhan-z/PatungApp/de767036829a50cbb0e4dc254007dfcf4666a1d1/docs/screenshots/26-catat-pembayaran-bukti.jpg",
+        "caption": "a payment only counts once the receiver confirms it"
+       },
+       {
+        "alt": "Monthly report page with total spending and a table per category",
+        "src": "https://raw.githubusercontent.com/milhan-z/PatungApp/de767036829a50cbb0e4dc254007dfcf4666a1d1/docs/screenshots/19-laporan-bulanan.jpg",
+        "caption": "the monthly report, also as a PDF"
+       },
+       {
+        "alt": "Admin summary with transactions per month across all houses",
+        "src": "https://raw.githubusercontent.com/milhan-z/PatungApp/de767036829a50cbb0e4dc254007dfcf4666a1d1/docs/screenshots/29-admin-ringkasan.jpg",
+        "caption": "the admin sees every house"
+       }
+      ]
+     }
+    },
+    {
+     "id": "9c8ab9e4-f2f5-46ed-879d-9f5c70532b3f",
+     "type": "heading",
+     "data": {
+      "text": "Who is allowed to change what",
+      "level": 2
+     }
+    },
+    {
+     "id": "c21fd258-f37e-4156-a55f-5e5acee7e049",
+     "type": "paragraph",
+     "data": {
+      "text": "There are three roles. The admin manages categories and users. Inside each house, the treasurer can edit any expense and manage members, while a member can only edit what they wrote down themselves. The server checks every rule with Laravel Policies, and if the answer is no, the page tells you why."
+     }
+    },
+    {
+     "id": "3c1a7cfe-19ab-48b2-a9ea-25f6478a693f",
+     "type": "heading",
+     "data": {
+      "text": "Designing for money",
+      "level": 2
+     }
+    },
+    {
+     "id": "6e3541aa-38fc-4f66-9224-59c04448e28e",
+     "type": "paragraph",
+     "data": {
+      "text": "Most people open it on their phone, usually because the treasurer sent an invite code. I wanted it to feel friendly but calm, because it’s still about money."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "And red and green don’t work for everybody. So a balance always comes with a plus or a minus and a few words, like “will receive” or “needs to pay”."
+     }
+    },
+    {
+     "id": "179dcb7a-2043-43f4-861c-6bb67ae3f12e",
+     "type": "image",
+     "data": {
+      "alt": "Three phone-sized screens of PatungApp: home, expenses and balance, each with a bottom navigation bar",
+      "src": "https://raw.githubusercontent.com/milhan-z/PatungApp/de767036829a50cbb0e4dc254007dfcf4666a1d1/docs/screenshots/37-tampilan-mobile.jpg",
+      "width": 1920,
+      "height": 869,
+      "layout": "browser",
+      "caption": "on a phone the sidebar moves to the bottom, where your thumb already is"
+     }
+    },
+    {
+     "id": "71a718f0-d79f-4f19-961f-0865d84ebbfa",
+     "type": "divider",
+     "data": {
+      "style": "line"
+     }
+    },
+    {
+     "id": "76285bcb-63b7-4742-9064-5b468721dab6",
+     "type": "heading",
+     "data": {
+      "text": "What is still rough",
+      "level": 2
+     }
+    },
+    {
+     "id": "68156d86-996d-4786-9287-e31d7542429b",
+     "type": "paragraph",
+     "data": {
+      "text": "The charts load Chart.js from a CDN, so on a laptop without internet the demo runs but the charts disappear. Laravel 13 also needs PHP 8.3, so the PHP 8.2 that comes with XAMPP can’t run it without an upgrade first. Both are small, but they’re the first things I would change."
+     }
+    },
+    {
+     "id": "2db066aa-8028-4924-89cd-5b09e02ae05f",
+     "type": "paragraph",
+     "data": {
+      "text": "What I’m happy with is harder to see: 95 automated tests that run on GitHub Actions with every push, and three months of made-up bills, so the demo looks the same every time it’s reset."
+     }
+    },
+    {
+     "id": "b577c580-cbe2-4cc9-ad34-51df762f1d0c",
+     "type": "button",
+     "data": {
+      "href": "https://patungapp-production.up.railway.app/",
+      "label": "Try PatungApp live",
+      "variant": "pen"
+     }
+    }
+   ]
+  },
+  "myits-merch": {
+   "subtitle": "An ITS merch shop, down to the last size and colour",
+   "excerpt": "Our final project in Web Programming: three students, one shop, and a hoodie that can be sold out in L black but not in M navy.",
+   "blocks": [
+    {
+     "id": "00bad48a-22f3-4c70-9920-612a6938ecb6",
+     "type": "paragraph",
+     "data": {
+      "text": "We wanted it to work the way a real online store does. You browse hoodies, t-shirts, caps and tumblers with the ITS logo, you pay, it ships, and the owner can see how it’s going."
+     }
+    },
+    {
+     "id": "26ad97e2-b708-45c9-aa62-758f442e08f7",
+     "type": "paragraph",
+     "data": {
+      "text": "I built the frontend. Wildan handled the database and UX, and Imam the backend."
+     }
+    },
+    {
+     "id": "542ab52f-4d9b-43ea-a46e-731234b8b456",
+     "type": "image",
+     "data": {
+      "alt": "Dark catalog page with category filters, a search bar, and product cards showing price and stock",
+      "src": "https://raw.githubusercontent.com/milhan-z/itsmerch/671c4026c548ba479ea2324cbe92a137ffe7e045/docs/screenshots/catalog.jpg",
+      "width": 1920,
+      "height": 1200,
+      "layout": "browser",
+      "caption": "every card shows what’s left, so you know before you click"
+     }
+    },
+    {
+     "id": "b11cfa7e-fa3d-48ca-b040-ef26603f7f13",
+     "type": "divider",
+     "data": {
+      "style": "line"
+     }
+    },
+    {
+     "id": "5e6befa8-3c28-4961-8161-38f33774adb7",
+     "type": "heading",
+     "data": {
+      "text": "Stock that follows sizes and colours",
+      "level": 2
+     }
+    },
+    {
+     "id": "6b05ef0d-6370-4778-89b4-6a8e7d257fd5",
+     "type": "paragraph",
+     "data": {
+      "text": "A hoodie is rarely just in stock or sold out. It can be gone in L black and still have plenty in M navy. So every product with variants keeps its stock per size and colour."
+     }
+    },
+    {
+     "id": "ab7ad3fa-2bf3-4208-8824-f9cdef8c4af1",
+     "type": "quote",
+     "data": {
+      "text": "Which sizes are actually left?",
+      "source": ""
+     }
+    },
+    {
+     "id": "30498776-6c2d-4803-b2f6-9f1e06f548a0",
+     "type": "image",
+     "data": {
+      "alt": "Product page for ITS Hoodie Premium with size buttons S to XXL and colour buttons black and navy",
+      "src": "https://raw.githubusercontent.com/milhan-z/itsmerch/671c4026c548ba479ea2324cbe92a137ffe7e045/docs/screenshots/product.jpg",
+      "width": 1920,
+      "height": 1200,
+      "layout": "browser",
+      "caption": "every size and colour here has its own number behind it"
+     }
+    },
+    {
+     "id": "633edf8a-4ff2-46f5-9143-2ac15b11e161",
+     "type": "heading",
+     "data": {
+      "text": "From cart to doorstep",
+      "level": 2
+     }
+    },
+    {
+     "id": "2df317c0-9dd1-4ec1-b221-359c875c8946",
+     "type": "paragraph",
+     "data": {
+      "text": "Say you want that hoodie. The shop asks where you live and gets the shipping cost from RajaOngkir, with a choice of couriers. If you have a coupon, it checks the minimum, the limit and the date."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "You pay through Midtrans, and when the money arrives, a webhook moves the order on by itself. After that there’s an invoice, a tracking number, and a place to leave a review."
+     }
+    },
+    {
+     "id": "6e29904d-667a-4093-800e-6ce7a19c1a1c",
+     "type": "heading",
+     "data": {
+      "text": "Where the shop is actually run",
+      "level": 2
+     }
+    },
+    {
+     "id": "4df8ec7d-708c-44b7-9581-5d1e81628047",
+     "type": "paragraph",
+     "data": {
+      "text": "The other half is the part buyers never see: how much came in, what sells best, and which orders still have to be packed. That list refreshes itself every 15 seconds."
+     }
+    },
+    {
+     "id": "1ab5f1e8-a2ce-40cc-a1da-1544f45740d8",
+     "type": "gallery",
+     "data": {
+      "layout": "columns",
+      "items": [
+       {
+        "alt": "Sales dashboard with total revenue, order count, recent orders and best-selling products",
+        "src": "https://raw.githubusercontent.com/milhan-z/itsmerch/671c4026c548ba479ea2324cbe92a137ffe7e045/docs/screenshots/admin-sales.jpg",
+        "caption": "revenue and best sellers"
+       },
+       {
+        "alt": "Order list grouped by unpaid, packing, shipped, completed and cancelled",
+        "src": "https://raw.githubusercontent.com/milhan-z/itsmerch/671c4026c548ba479ea2324cbe92a137ffe7e045/docs/screenshots/admin-orders.jpg",
+        "caption": "orders, sorted by what to do next"
+       },
+       {
+        "alt": "Coupon cards showing discount, usage count and expiry date",
+        "src": "https://raw.githubusercontent.com/milhan-z/itsmerch/671c4026c548ba479ea2324cbe92a137ffe7e045/docs/screenshots/admin-coupons.jpg",
+        "caption": "coupons and their limits"
+       },
+       {
+        "alt": "Admin home with a welcome banner and a product management grid",
+        "src": "https://raw.githubusercontent.com/milhan-z/itsmerch/671c4026c548ba479ea2324cbe92a137ffe7e045/docs/screenshots/admin-home.jpg",
+        "caption": "where products are added and edited"
+       }
+      ]
+     }
+    },
+    {
+     "id": "3f9450d4-e9f2-467e-a90e-9c54bf86c982",
+     "type": "divider",
+     "data": {
+      "style": "line"
+     }
+    },
+    {
+     "id": "7476ee55-1a09-407a-89af-597adc45bf6d",
+     "type": "heading",
+     "data": {
+      "text": "A bug I only saw a year later",
+      "level": 2
+     }
+    },
+    {
+     "id": "d4bb055f-bb6a-47f4-87c7-ddf540f3d952",
+     "type": "paragraph",
+     "data": {
+      "text": "Going through the code again in December 2026, I found something the demo never showed. The admin pages checked who you are only in the browser. So anyone who called the admin endpoints directly could add or delete products, and read every order."
+     }
+    },
+    {
+     "id": "3db28339-b83a-4d70-a812-6be6ef4b78f9",
+     "type": "paragraph",
+     "data": {
+      "text": "I moved the check to the server. Logging in now starts a real session there, every admin endpoint looks at your role before it does anything, and hidden products stay out of the catalog. The fix is on its own branch in the repo."
+     }
+    },
+    {
+     "id": "56d59fef-7c59-4375-8cd9-cc379a2b7edb",
+     "type": "paragraph",
+     "data": {
+      "text": "Some things are still unfinished. Most products have no real photos yet, and payments only ever ran in Midtrans sandbox mode."
+     }
+    },
+    {
+     "id": "4d5a0908-4584-40e5-a8bd-8592e35ead45",
+     "type": "button",
+     "data": {
+      "href": "https://github.com/milhan-z/itsmerch",
+      "label": "Read the code on GitHub",
+      "variant": "pen"
+     }
+    }
+   ]
+  },
+  "batchnexus": {
+   "subtitle": "Finds any batch in a factory. 3rd place, CyberHack 2026",
+   "excerpt": "One question from a factory, and our team’s answer to it. We came home with two awards.",
+   "blocks": [
+    {
+     "id": "3e64a509-f7a3-4dee-b720-31de400b2b4f",
+     "type": "paragraph",
+     "data": {
+      "text": "Sima Arôme makes essential oils and extracts. For CyberHack 2026 they brought a very physical problem: the trail of one batch, from a supplier’s delivery to a sample sent to a customer, lived in WhatsApp chats, spreadsheets and people’s heads."
+     }
+    },
+    {
+     "id": "3e28895a-32c2-460c-8b09-a0ff2bac11da",
+     "type": "quote",
+     "data": {
+      "text": "Where is this batch right now, and who last touched it?",
+      "source": ""
+     }
+    },
+    {
+     "id": "86e86a20-24df-4a5c-b70e-6f5cf38a10df",
+     "type": "paragraph",
+     "data": {
+      "text": "BatchNexus puts that trail in one place. The line we pitched was *input once, trace everything, slot safely, answer instantly.*"
+     }
+    },
+    {
+     "id": "b8e35093-3dbe-4730-b184-ab5b3e876f1c",
+     "type": "image",
+     "data": {
+      "alt": "BatchNexus dashboard with KPI cards, a cold-chain deviation alert, a throughput chart and an AI insight panel",
+      "src": "https://raw.githubusercontent.com/milhan-z/hilman/484980e870b5e807a7891e2ef0f523bb7b6d3b6a/batchnexus/dashboard.jpg",
+      "width": 1920,
+      "height": 1200,
+      "layout": "browser",
+      "caption": "the dashboard opens on what needs attention today, like the cold-chain alert in the middle"
+     }
+    },
+    {
+     "id": "40e00bc0-13f9-482c-b73b-f0718b40782c",
+     "type": "divider",
+     "data": {
+      "style": "line"
+     }
+    },
+    {
+     "id": "1b5d23d7-c493-47b7-a7e9-05fe74ad920d",
+     "type": "heading",
+     "data": {
+      "text": "Following one batch through the factory",
+      "level": 2
+     }
+    },
+    {
+     "id": "b078ea0d-53fa-421c-bf25-42a1cd24113f",
+     "type": "markdown",
+     "data": {
+      "md": "- **Intake.** Paste a supplier’s message and the AI fills in material, quantity and storage needs.\n- **QC release.** A computer-vision score helps the inspector, but the release is always a person’s decision, and it is logged.\n- **Planning board.** Lots move between production stages as columns.\n- **Traceability.** One timeline per lot, from receipt to dispatch.\n- **Warehouse.** A map of zones and temperatures that recommends a slot without breaking cold-chain or hazard rules.\n- **Audit log.** Every critical action is fingerprinted, so a changed record shows."
+     }
+    },
+    {
+     "id": "be8ee0ed-ad62-4f36-9ceb-8d90b7131b60",
+     "type": "gallery",
+     "data": {
+      "layout": "columns",
+      "items": [
+       {
+        "alt": "QC release station with an AI score panel and approve, recheck and block buttons",
+        "src": "https://raw.githubusercontent.com/milhan-z/hilman/484980e870b5e807a7891e2ef0f523bb7b6d3b6a/batchnexus/qc.jpg",
+        "caption": "the AI recommends, a person approves"
+       },
+       {
+        "alt": "Warehouse map with ambient, cold and freezer zones and a recommended slot",
+        "src": "https://raw.githubusercontent.com/milhan-z/hilman/484980e870b5e807a7891e2ef0f523bb7b6d3b6a/batchnexus/warehouse.jpg",
+        "caption": "a slot for every lot, within the temperature rules"
+       },
+       {
+        "alt": "Lot traceability timeline with lifecycle events for one lot",
+        "src": "https://raw.githubusercontent.com/milhan-z/hilman/484980e870b5e807a7891e2ef0f523bb7b6d3b6a/batchnexus/lots.jpg",
+        "caption": "the whole story of one lot on a single page"
+       },
+       {
+        "alt": "Audit log table with a verified integrity badge per entry",
+        "src": "https://raw.githubusercontent.com/milhan-z/hilman/484980e870b5e807a7891e2ef0f523bb7b6d3b6a/batchnexus/audit.jpg",
+        "caption": "the log that shows when something was changed"
+       }
+      ]
+     }
+    },
+    {
+     "id": "9ead8d1d-e998-463d-961e-29c806342970",
+     "type": "heading",
+     "data": {
+      "text": "The parts I built",
+      "level": 2
+     }
+    },
+    {
+     "id": "c15e6efd-784a-48c7-acdd-f0f9f530cc74",
+     "type": "paragraph",
+     "data": {
+      "text": "This was a team project, and most of the commits are my teammate Arkanzahir’s. My part came near the end: a UI/UX overhaul that turned the prototype into one consistent product, with a shared design system, a new layout and a redesigned QC screen."
+     }
+    },
+    {
+     "id": null,
+     "type": "paragraph",
+     "data": {
+      "text": "Then I built the access rules. There are six roles, from receiving to customer service, and each one sees what their job needs. I also made the floating Ops Copilot, which opens from any page and listens when you talk to it, and did the final pass for phones."
+     }
+    },
+    {
+     "id": "0527e2cc-83de-4176-a7a5-31e6fc3d9a22",
+     "type": "paragraph",
+     "data": {
+      "text": "Outside the code, I wrote the pitch and rebuilt the final deck after the mentors had seen it."
+     }
+    },
+    {
+     "id": "a36edcdd-5fae-43be-9597-9570bc220714",
+     "type": "image",
+     "data": {
+      "alt": "Ops Copilot page with a chat input and eight suggested questions about lots and QC",
+      "src": "https://raw.githubusercontent.com/milhan-z/hilman/484980e870b5e807a7891e2ef0f523bb7b6d3b6a/batchnexus/copilot.jpg",
+      "width": 1920,
+      "height": 1200,
+      "layout": "browser",
+      "caption": "the copilot is one click away on every page"
+     }
+    },
+    {
+     "id": "a7d8bba5-6742-4fef-9e3a-6b2d9499529f",
+     "type": "divider",
+     "data": {
+      "style": "line"
+     }
+    },
+    {
+     "id": "1cfa270b-17c3-4828-bd79-92c7d8374f06",
+     "type": "heading",
+     "data": {
+      "text": "Two awards, then an offline demo",
+      "level": 2
+     }
+    },
+    {
+     "id": "43dabba3-13fe-47e0-a2ff-777330f4493e",
+     "type": "paragraph",
+     "data": {
+      "text": "At the closing of CyberHack 2026, BatchNexus took **3rd Place** and the **Most Enterprise-Ready Solution** award, 2 million rupiah each."
+     }
+    },
+    {
+     "id": "ebac321d-7575-4b4c-ab66-8427b9821aa2",
+     "type": "image",
+     "data": {
+      "alt": "Two BatchNexus team members on stage at the CyberHack 2026 closing, holding prize boards for Most Enterprise-Ready Solution and 3rd Place, 2 million IDR each",
+      "src": "https://raw.githubusercontent.com/milhan-z/hilman/6e50b9c846492f9dbc878415ec13a61d20db6f95/batchnexus/cyberhack-2026-awards.jpg",
+      "width": 1400,
+      "height": 2100,
+      "layout": "polaroid",
+      "caption": "both boards at the closing: one for the ranking, one for being ready for a real business"
+     }
+    },
+    {
+     "id": "e34a4b0c-f75b-4daf-95d5-3da6dc302ff3",
+     "type": "paragraph",
+     "data": {
+      "text": "After the event, the live demo went offline together with the backend service we used. So for now the demo video is the best way to see it working."
+     }
+    },
+    {
+     "id": "c4f04f7f-9fb3-4a74-8906-ae611eed9ac1",
+     "type": "paragraph",
+     "data": {
+      "text": "Take away the essential oils, and a lot of other businesses have the same problem: stock moving through stages, people with different permissions, and a history somebody has to be able to trust."
+     }
+    },
+    {
+     "id": "3dcaf509-15c8-486e-afce-e2d089a4e202",
+     "type": "button",
+     "data": {
+      "href": "https://drive.google.com/file/d/1TTIkyxckptVJMiJfl1JBM6_qfTg5Xw-b/view?usp=drive_link",
+      "label": "Watch the demo video",
+      "variant": "pen"
+     }
+    }
+   ]
+  }
+ },
+ "journal": {
+  "u": {
+   "excerpt": "My first portfolio was a PDF I sent everywhere. This is how it turned into a place that finally feels like me."
+  }
+ }
+}
