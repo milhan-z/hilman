@@ -220,7 +220,11 @@ const RETIRED_DEFAULTS: Record<string, Record<string, unknown[]>> = {
   },
 };
 
-/** JSONB can reorder object keys; content equality must not depend on their order. */
+/**
+ * JSONB can reorder object keys; content equality must not depend on their
+ * order. Nor on blanks: Studio's form stores every field of a row, so one the
+ * default never had comes back as an empty string.
+ */
 function sameContent(left: unknown, right: unknown): boolean {
   if (left === right) return true;
   if (Array.isArray(left) || Array.isArray(right)) {
@@ -230,10 +234,8 @@ function sameContent(left: unknown, right: unknown): boolean {
   if (!left || !right || typeof left !== "object" || typeof right !== "object") return false;
   const leftRecord = left as Record<string, unknown>;
   const rightRecord = right as Record<string, unknown>;
-  const keys = Object.keys(leftRecord);
-  return keys.length === Object.keys(rightRecord).length
-    && keys.every((key) => Object.prototype.hasOwnProperty.call(rightRecord, key)
-      && sameContent(leftRecord[key], rightRecord[key]));
+  const keys = new Set([...Object.keys(leftRecord), ...Object.keys(rightRecord)]);
+  return [...keys].every((key) => sameContent(leftRecord[key] ?? "", rightRecord[key] ?? ""));
 }
 
 /** Replace only unchanged seed fields. Custom CMS content always takes precedence.
