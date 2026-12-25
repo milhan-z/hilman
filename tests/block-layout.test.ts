@@ -362,15 +362,14 @@ const code = (path: string) =>
  * defended is the direction of the change, not the exact number.
  */
 
-test("project cards keep growing through the tablet range", () => {
-  // Measured before: 323px wide at 768 and 289px at 1024, because the third
-  // column arrived at `lg`. After moving it to `xl`: 445px at 1024, 371px at
-  // 1280 — every step now leaves more room than the old worst case.
+test("prints stay two across until a laptop has room for four", () => {
+  // Two or four and nothing between: a shelf's first works fill what would
+  // stay empty (lib/works-places.ts), and that sum only works for those two.
+  // At 1024 a print is 445px wide; four would leave it 215px there.
   const explorer = code("components/works-explorer.tsx");
-  const grid = explorer.match(/className="([^"]*\bgrid gap-3\b[^"]*)"/)?.[1] ?? "";
-  assert.match(grid, /sm:grid-cols-2/, "two up once there is room for two");
-  assert.match(grid, /xl:grid-cols-3/, "and three only once there is room for three");
-  assert.ok(!grid.includes("lg:grid-cols-3"), "not at lg, where the cards shrank");
+  const grid = explorer.match(/className="([^"]*\bgrid grid-cols-2\b[^"]*)"/)?.[1] ?? "";
+  assert.match(grid, /xl:grid-cols-4/);
+  assert.doesNotMatch(grid, /(sm|md|lg):grid-cols-/);
 });
 
 test("a carousel slide is never smaller on a tablet than on a phone", () => {

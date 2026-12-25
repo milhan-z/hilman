@@ -6,6 +6,7 @@ import { ProjectCard } from "./project-card";
 import { STREAMS, type Project, type Stream, type TagRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { fieldAddress, fieldFrom, shelves, toolsIn } from "@/lib/works-fields";
+import { places } from "@/lib/works-places";
 
 const STREAM_ACCENT: Record<Stream, string> = {
   "visual-design": "var(--pen)",
@@ -169,13 +170,13 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                     <p className="text-soft">{STREAMS[shelf.stream].tagline}</p>
                   </div>
                   {tools.length > 0 && <p className="mt-2 max-w-3xl text-soft">Made with {tools.join(", ")}.</p>}
-                  {/* Three columns wait for `xl`, not `lg`. Measured at the old
-                      breakpoint: a card was 323px wide at 768 and 289px at
-                      1024, so a wider screen handed you a smaller project. */}
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
-                    {shelf.works.map((project, place) => (
-                      <ProjectCard key={project.id} project={project} first={index === 0 && place === 0} />
-                    ))}
+                  {/* Four prints across on a laptop, two on a phone or a tablet,
+                      and never an empty place at the end (lib/works-places.ts). */}
+                  <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-9 xl:grid-cols-4">
+                    {places(shelf.works.length).map((place, at) => {
+                      const project = shelf.works[at];
+                      return <ProjectCard key={project.id} project={project} place={place} first={index === 0 && at === 0} />;
+                    })}
                   </div>
                 </m.section>
               ))}

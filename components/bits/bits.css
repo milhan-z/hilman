@@ -229,6 +229,32 @@
   }
 }
 
+/* A print with its words under or beside it (components/project-card.tsx):
+   the link holds both, and answers for the print. The words stay still. */
+.bits-print:focus-visible .bits-paper::after {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bits-print:hover .bits-paper::after {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bits-print:focus-visible .bits-paper {
+    translate: 0 var(--bits-paper-rise);
+    rotate: var(--bits-paper-tilt, 0deg);
+  }
+  .bits-print:active .bits-paper {
+    scale: 0.985;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bits-print:hover .bits-paper {
+    translate: 0 var(--bits-paper-rise);
+    rotate: var(--bits-paper-tilt, 0deg);
+  }
+}
+
 /* ── Tally (components/bits/tally.tsx) ─────────────────────────────────
    At rest a Tally is plain text, and it fades in when it first appears.
    While it rolls, each changing digit is a window one line tall onto a
