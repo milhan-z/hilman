@@ -215,18 +215,6 @@ export const getJournalBySlug = cache(async (slug: string): Promise<JournalPost 
   return posts.find((j) => j.slug === slug) ?? null;
 });
 
-export async function getRelatedJournal(post: JournalPost, limit = 2): Promise<JournalPost[]> {
-  const all = await getJournalPosts();
-  const tagSlugs = new Set((post.tags ?? []).map((t) => t.slug));
-  return all
-    .filter((j) => j.slug !== post.slug)
-    .sort((a, b) => {
-      const score = (j: JournalPost) => (j.tags ?? []).filter((t) => tagSlugs.has(t.slug)).length;
-      return score(b) - score(a);
-    })
-    .slice(0, limit);
-}
-
 /* ── Pages ─────────────────────────────────────────────── */
 
 /**

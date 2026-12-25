@@ -2,10 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { sendMessage, type ConnectState } from "@/app/(site)/connect/actions";
-import { AUTHOR_TIME_ZONE } from "@/lib/dates";
+import { stampDay } from "@/lib/dates";
 import { Postmark } from "./postmark";
-
-const day = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", timeZone: AUTHOR_TIME_ZONE });
 
 /**
  * The form is a postcard to him: what you want to say on the left, who it is
@@ -77,7 +75,7 @@ function Card({ fresh, onAnother, picture, note, email }: { fresh: boolean; onAn
         </p>
         <span aria-hidden className="postage">
           <span className="postage-picture">{picture}</span>
-          <Postmark day={sent ? day.format(new Date()) : ""} />
+          <Postmark day={sent ? stampDay(new Date()) : ""} />
         </span>
       </div>
 

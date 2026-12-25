@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BlockRenderer } from "@/components/blocks/renderer";
-import { JournalCard } from "@/components/journal-card";
-import { PrevNext } from "@/components/prev-next";
-import { EditorialReveal } from "@/components/bits/editorial-reveal";
+import { JournalSheets } from "@/components/journal/journal-sheets";
+import { NextPage } from "@/components/journal/next-page";
+import { ReadingMark } from "@/components/journal/reading-mark";
+import { VoiceNotePlayer } from "@/components/journal/voice-note-player";
 import { ReaderCount } from "@/components/reader-count";
-import { ArrowLink, EntryMeta, Tag } from "@/components/ui";
-import { getJournalBySlug, getJournalPosts, getRelatedJournal, load } from "@/lib/data";
+import { getJournalBySlug, getJournalPosts, load } from "@/lib/data";
 import { ContentUnavailablePage } from "@/components/content-unavailable";
 import { mediaSrc } from "@/lib/cloudinary";
 import { DEFAULT_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
-import { formatDate } from "@/lib/utils";
-import { VoiceNotePlayer } from "@/components/journal/voice-note-player";
 import { r2PublicUrl } from "@/lib/r2-policy";
 import { publicVoiceNote } from "@/lib/voice-note";
 
@@ -61,17 +59,11 @@ export default async function JournalEntryPage(props: { params: Promise<{ slug: 
   const post = postRes.value;
   if (!post) notFound();
 
-  const [relatedRes, allRes] = await Promise.all([
-    load(() => getRelatedJournal(post)),
-    load(getJournalPosts),
-  ]);
-  const related = relatedRes.ok ? relatedRes.value : [];
+  // The book is in the order it was written, and the list comes newest first:
+  // the page after this one is the entry above it.
+  const allRes = await load(getJournalPosts);
   const all = allRes.ok ? allRes.value : [];
-
-  const idx = all.findIndex((p) => p.slug === post.slug);
-  const newer = idx > 0 ? all[idx - 1] : null;
-  const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
-  const toItem = (p: typeof newer) => (p ? { href: `/journal/${p.slug}`, title: p.title, image: p.cover_public_id } : null);
+  const at = all.findIndex((entry) => entry.slug === post.slug);
 
   // Only a recording the site can actually serve; anything else is dropped
   // quietly, and the entry is simply text only. See lib/voice-note.ts.
@@ -79,77 +71,32 @@ export default async function JournalEntryPage(props: { params: Promise<{ slug: 
 
   return (
     <article
-      /* The one attribute that makes a journal entry read differently from a
-         case study: it narrows how far media may step out of the reading
-         column — see --media-lg in app/globals.css — without any block inside
-         knowing which page it landed on. */
+      /* What keeps a picture in an entry quieter than one in a case study:
+         see --media-lg in app/globals.css. */
       data-reading="intimate"
-      className="w-full py-14"
+      className="journal-entry"
     >
-      <header className="mx-auto max-w-3xl px-5 sm:px-8">
-        {/* The title is there from the first paint; what surrounds it
-            arrives. The title itself never moves: it is the page's largest
-            text, and often what the first paint is measured by. */}
-        <EditorialReveal>
-          <EntryMeta
-            items={[formatDate(post.published_at), `${post.reading_minutes} min read`]}
-            trailing={<ReaderCount kind="journal" id={post.id} initial={post.reads} separator />}
-          />
-        </EditorialReveal>
-        <h1 className="mt-4 font-display text-[clamp(2rem,7.2vw,3.815rem)] font-bold leading-[1.14] tracking-tight sm:leading-[1.06]">
-          {post.title}
-        </h1>
-        <EditorialReveal stagger={60}>
-          {post.excerpt && (
-            <p className="mt-5 border-l-2 border-hl pl-4 text-lg italic leading-relaxed text-soft">
-              {post.excerpt}
+      <div aria-hidden className="journal-ribbon"><span /></div>
+      <Link href="/journal" className="journal-tab">Contents</Link>
+      <JournalSheets
+        post={post}
+        opening={
+          <>
+            {voiceNote && (
+              <VoiceNotePlayer
+                src={r2PublicUrl(voiceNote.src, process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? "")}
+                duration={voiceNote.duration_seconds}
+              />
+            )}
+            <p className="journal-facts">
+              {(post.tags ?? []).map((tag) => <span key={tag.id}>{tag.name}</span>)}
+              <ReaderCount kind="journal" id={post.id} initial={post.reads} />
             </p>
-          )}
-          {post.tags && post.tags.length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-1.5">
-              {post.tags.map((t) => (
-                <Tag key={t.id}>{t.name}</Tag>
-              ))}
-            </div>
-          )}
-        </EditorialReveal>
-        {/* Outside the reveal on purpose: a recording is not decoration, and
-            it is there — playable — before any script has run. */}
-        {voiceNote && (
-          <VoiceNotePlayer
-            src={r2PublicUrl(voiceNote.src, process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? "")}
-            duration={voiceNote.duration_seconds}
-          />
-        )}
-        <hr className="mt-8 border-t-2 border-ink" />
-      </header>
-
-      <div className="mt-12 w-full">
-        <BlockRenderer blocks={post.blocks ?? []} />
-      </div>
-
-      {related.length > 0 && (
-        <aside
-          className="mx-auto mt-20 max-w-3xl border-t border-dashed border-line px-5 pt-10 sm:px-8"
-          aria-labelledby="related-heading"
-        >
-          <h2 id="related-heading" className="mb-5 font-display text-2xl font-semibold tracking-tight">More notes like this</h2>
-          <div className="space-y-4">
-            {related.map((r) => (
-              <JournalCard key={r.id} post={r} />
-            ))}
-          </div>
-        </aside>
-      )}
-
-      <footer className="mx-auto mt-16 max-w-3xl px-5 sm:px-8">
-        <PrevNext prev={toItem(older)} next={toItem(newer)} label="entry" />
-        <div className="mt-8 border-t-2 border-line-strong pt-6">
-          <ArrowLink href="/journal" back>
-            Back to the garden
-          </ArrowLink>
-        </div>
-      </footer>
+          </>
+        }
+        end={<ReadingMark slug={post.slug} />}
+      />
+      <NextPage next={at > 0 ? all[at - 1] : null} before={at >= 0 && at < all.length - 1 ? all[at + 1] : null} />
     </article>
   );
 }

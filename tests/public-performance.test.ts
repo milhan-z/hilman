@@ -91,8 +91,8 @@ test("Lottie is fetched by one component, after the page, and only where it draw
   assert.deepEqual(all.filter((name) => /lottie/i.test(name)), ["lottie-web"], "no dotLottie player alongside it");
 });
 
-test("the explorers load the animation engine after the list, not before it", () => {
-  for (const path of ["components/works-explorer.tsx", "components/journal-explorer.tsx"]) {
+test("the explorer loads the animation engine after the list, not before it", () => {
+  for (const path of ["components/works-explorer.tsx"]) {
     const src = code(path);
     assert.match(src, /<LazyMotion features=\{loadMotionFeatures\} strict>/, `${path} defers the engine`);
     assert.match(src, /import\("\.\/motion-features"\)/, `${path} loads it as its own chunk`);
@@ -103,7 +103,7 @@ test("the explorers load the animation engine after the list, not before it", ()
 test("a list is visible in the HTML, not waiting for JavaScript to fade it in", () => {
   // AnimatePresence animates its first children from `initial` unless told
   // otherwise, and on the server that meant every card at opacity 0.
-  for (const path of ["components/works-explorer.tsx", "components/journal-explorer.tsx"]) {
+  for (const path of ["components/works-explorer.tsx"]) {
     const src = code(path);
     assert.match(src, /<AnimatePresence mode="popLayout" initial=\{settled\}>/, path);
     assert.match(src, /useState\(false\)/, `${path} starts unsettled on the server`);

@@ -156,7 +156,7 @@ test("cards start from the same memory, and an empty card row takes no room", ()
   // Its own module so the cards on every list do not download the rolling
   // Tally that only the entry page's count uses.
   assert.ok(!/bits\/tally/.test(component), "the card count never brings the roll with it");
-  for (const card of ["components/journal-card.tsx", "components/project-card.tsx"]) {
+  for (const card of ["components/journal/journal-contents.tsx", "components/project-card.tsx"]) {
     assert.match(source(card), /<ReaderTally/, `${card} shows the remembered count`);
   }
   assert.match(source("components/project-card.tsx"), /empty:hidden/);
