@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { blocksOf } from "@/lib/content-blocks";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { checkOwner } from "@/lib/owner";
 import { destroyAsset } from "@/lib/cloudinary-server";
 import { slugify } from "@/lib/utils";
 import { orderChanges } from "@/lib/works-order";
-import type { Block, TagRow } from "@/lib/types";
+import type { TagRow } from "@/lib/types";
 import { getJournalQualityIssues, getProjectQualityIssues, type ContentQualityInput } from "@/lib/content-quality";
 import {
   checkPin,
@@ -82,16 +83,9 @@ function publicationError(kind: "project" | "journal", content: ContentQualityIn
 
 /** Quick and bulk publishing must check the same full content as the editor. */
 async function readPublicationBlocks(supabase: Awaited<ReturnType<typeof createServerSupabase>>, kind: "project" | "journal", ids: string[]) {
-  const { data, error } = await supabase.from("content_blocks").select("owner_id, type, position, data")
-    .eq("owner_type", kind).in("owner_id", ids).order("position");
+  const { blocks, error } = await blocksOf(supabase, kind, ids);
   if (error) throw new Error(saveError(error));
-  const grouped = new Map<string, Block[]>();
-  for (const block of data ?? []) {
-    const blocks = grouped.get(block.owner_id) ?? [];
-    blocks.push(block as unknown as Block);
-    grouped.set(block.owner_id, blocks);
-  }
-  return grouped;
+  return blocks;
 }
 
 /* ── auth ──────────────────────────────────────────────── */
