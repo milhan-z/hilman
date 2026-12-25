@@ -6,7 +6,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
   home: {
     // Words between asterisks lead to that kind of work (lib/works-fields.ts).
     headline: "I *design interfaces*, *build them*, and *edit videos*.",
-    intro: "I study Informatics at ITS in Surabaya, and spent the past year on the media team of ITS Global Engagement.",
+    intro: "I study Informatics at ITS in Surabaya, and spent 2026 on the media team of ITS Global Engagement.",
     note: "Made of ideas, experiments & people.",
     // The sentence on the yellow page. Words between asterisks get the pen.
     // The three words are the three sheets that follow it.
@@ -19,7 +19,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         tab: "Design",
         look: "fan",
         title: "A farewell you could play.",
-        text: "See You Soon is how we say goodbye to our international students. For Fall 2026 I turned the invitation into a little life-sim game, with the rundown, the venue and the RSVP inside.",
+        text: "See You Soon was our goodbye to the international students of Fall 2026. I turned its invitation into a little life-sim game, with the rundown, the venue and the RSVP inside.",
         result: "",
         link: "https://sys-fall-2026.vercel.app",
         link_label: "Open the invitation",
@@ -62,7 +62,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         tab: "Share",
         look: "stamps",
         title: "The people are part of the story, too.",
-        text: "As a volunteer at ITS Global Engagement I met a lot of people this year, and in the fall I was a buddy for international students, too. Those connections matter to me just as much as the things we make.",
+        text: "As a volunteer at ITS Global Engagement I met a lot of people, and in the fall of 2026 I was a buddy for international students, too. Those connections matter to me just as much as the things we made.",
         result: "three stamps from FS², our student booth event",
         link: "/about#people",
         link_label: "More about me",
@@ -103,7 +103,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
     // the roles before it are from his old About Me page.
     timeline: [
       {
-        year: "February 2026 – now",
+        year: "February 2026 – December 2026",
         text: "Media & Information volunteer",
         place: "ITS Global Engagement",
         did: [
@@ -137,7 +137,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
   },
   connect: {
     lede: "Have an idea in mind, a role that sounds like me, or something you’d love to make together? I’d like to hear about it.",
-    availability: "Right now I’m looking for an internship, remote work or a small project, in web, design or video.",
+    availability: "I’m free right now, and looking for an internship, remote work or a small project, in web, design or video.",
     note: "English or Indonesian, both work.",
   },
   lab: {
@@ -194,6 +194,12 @@ const RETIRED_DEFAULTS: Record<string, Record<string, unknown[]>> = {
   },
   about: {
     timeline: [[
+      { year: "July 2023 – July 2024", text: "Coordinator of Daarul Rahman III Media", place: "PonPes Daarul Rahman III Depok" },
+      { year: "July 2023 – July 2024", text: "Islamic Religious Education Teacher", place: "PonPes Daarul Rahman III Depok" },
+      { year: "June 2021 – June 2023", text: "Graphic Design and Editing", place: "Daarul Rahman III Media" },
+    ], [
+      { year: "February 2026 – now", text: "Media & Information volunteer", place: "ITS Global Engagement", did: "After movies for four of our programs, live reports, photos and print.\nThe volunteer profile video, and the three films of our farewell.\nSmall websites for our events: an invitation, a digital passport and a puzzle race.\nIn December, a class on after movies for the next volunteers.", link: "/works?stream=film", link_label: "See the films" },
+      { year: "2026", text: "Vice Coordinator, CommTECH", place: "ITS Global Engagement", did: "Two short programs for international students, twelve days each.\nI planned the days and the visits, designed the print, and led two of the visits and a closing ceremony.\nOn the last day of the first one I also finished its after movie.", link: "https://youtu.be/_hi5oG1QzWQ", link_label: "Watch the after movie" },
       { year: "July 2023 – July 2024", text: "Coordinator of Daarul Rahman III Media", place: "PonPes Daarul Rahman III Depok" },
       { year: "July 2023 – July 2024", text: "Islamic Religious Education Teacher", place: "PonPes Daarul Rahman III Depok" },
       { year: "June 2021 – June 2023", text: "Graphic Design and Editing", place: "Daarul Rahman III Media" },
