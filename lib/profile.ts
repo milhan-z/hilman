@@ -10,36 +10,36 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
     note: "Made of ideas, experiments & people.",
     // The sentence on the yellow page. Words between asterisks get the pen.
     // The three words are the three sheets that follow it.
-    statement: "I like making things. Sometimes it’s an *invitation*, sometimes an *app*, sometimes a *film*.",
+    statement: "I like making things. Sometimes it’s a *logo*, sometimes an *invitation*, sometimes a *film*.",
     statement_note: "Here’s one of each. The people come right after.",
     // The pages laid on top of each other as you scroll (lib/home-story.ts).
     // Every fact here is Hilman's own: his projects, his case study, his roles.
     story: [
       {
         tab: "Design",
-        look: "fan",
-        title: "A farewell you could play.",
-        text: "See You Soon was our goodbye to the international students of Fall 2026. I turned its invitation into a little life-sim game, with the rundown, the venue and the RSVP inside.",
-        result: "",
-        link: "https://sys-fall-2026.vercel.app",
-        link_label: "Open the invitation",
+        look: "screen",
+        title: "A letter that looks back at you.",
+        text: "KidNesia is a children’s clothing brand that three of us made up for a competition in 2024. I did the research, set the direction, made the lettering and chose the colours. And one of the letters got a pair of eyes.",
+        result: "First place, Nufian Creative League 2024",
+        link: "/works/kidnesia",
+        link_label: "See the whole brand",
         pictures: [
-          "/story/see-you-soon-farewell.webp | The See You Soon invitation: five animated friends waving goodbye above an Open invitation button",
-          "/story/see-you-soon-oweek.webp | Its loading screen, a flashback to orientation week",
-          "/story/see-you-soon-global-night.webp | Another flashback, to Global Night",
+          "/story/kidnesia.webp | Two details of the KidNesia logo, very large: the yellow dot of the i with two round eyes on blue, and a red e with a smile cut into it on yellow",
+          "/story/kidnesia-label.webp | The KidNesia logo on the label in the collar of a child’s shirt",
         ].join("\n"),
       },
       {
         tab: "Build",
-        look: "screen",
-        title: "Where is this batch right now?",
-        text: "A maker of essential oils brought that question to CyberHack 2026. Our answer was BatchNexus. I redesigned the interface and built the access rules, so each of the six roles sees what their job needs.",
-        result: "3rd place and Most Enterprise-Ready Solution",
-        link: "/works/batchnexus",
-        link_label: "Read the case study",
+        look: "fan",
+        title: "A farewell you could play.",
+        text: "See You Soon was our goodbye to the international students of Fall 2026. I turned its invitation into a little life-sim game, with the rundown, the venue and the RSVP inside.",
+        result: "",
+        link: "/works/see-you-soon",
+        link_label: "See how it plays",
         pictures: [
-          "/story/batchnexus.webp | BatchNexus dashboard with today's shipments, a cold-chain alert and a throughput chart",
-          "/story/cyberhack-2026.webp | Two teammates on stage at CyberHack 2026 holding the prize boards for 3rd Place and Most Enterprise-Ready Solution",
+          "/story/see-you-soon-farewell.webp | The See You Soon invitation: five animated friends waving goodbye above an Open invitation button",
+          "/story/see-you-soon-oweek.webp | Its loading screen, a flashback to orientation week",
+          "/story/see-you-soon-global-night.webp | Another flashback, to Global Night",
         ].join("\n"),
       },
       {
@@ -181,13 +181,19 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
 const RETIRED_DEFAULTS: Record<string, Record<string, unknown[]>> = {
   home: {
     headline: ["A curious mind.\nA little bit of everything.", "I design interfaces, build them, and edit videos."],
-    statement: ["My days move between *design*, *code* and *video*.", "An idea might become an *invitation*, an *app* or a *film*."],
+    statement: ["My days move between *design*, *code* and *video*.", "An idea might become an *invitation*, an *app* or a *film*.", "I like making things. Sometimes it’s an *invitation*, sometimes an *app*, sometimes a *film*."],
     statement_note: ["Here is one page of each, then the people and the notes in between.", "Here is one of each, then the people and the notes in between."],
     story: [[
       { tab: "Design", look: "fan", title: "A farewell you could play.", text: "See You Soon is the farewell party for international students at ITS. For Fall 2026 I made the invitation feel like a life-sim game, with the rundown, the venue and the RSVP inside.", result: "", link: "https://sys-fall-2026.vercel.app", link_label: "Open the invitation", pictures: "/story/see-you-soon-farewell.webp | The See You Soon invitation: five animated friends waving goodbye above an Open invitation button\n/story/see-you-soon-oweek.webp | Its loading screen, a flashback to orientation week\n/story/see-you-soon-global-night.webp | Another flashback, to Global Night" },
       { tab: "Build", look: "screen", title: "Where is this batch right now?", text: "A maker of essential oils brought that question to CyberHack 2026. Our team answered with BatchNexus. I redesigned the interface, then built the access rules so six roles each see what their job needs.", result: "3rd place and Most Enterprise-Ready Solution", link: "/works/batchnexus", link_label: "Read the case study", pictures: "/story/batchnexus.webp | BatchNexus dashboard with today's shipments, a cold-chain alert and a throughput chart\n/story/cyberhack-2026.webp | Two teammates on stage at CyberHack 2026 holding the prize boards for 3rd Place and Most Enterprise-Ready Solution" },
       { tab: "Film", look: "film", title: "One last walk through the office.", text: "For our volunteers’ farewell I scanned our office with my phone and turned it into a cloud of points. The camera walks out backwards, and at the front door the points become the real room again.", result: "", link: "/works/bundle-of-joy", link_label: "See how it was made", pictures: "/works/bundle-of-joy/room.mp4 | The camera moves backwards through an office made of points and glowing bubbles, until the points turn into the real front office\n/works/bundle-of-joy/room-poster.webp\n/works/bundle-of-joy/room-tall.mp4\n/works/bundle-of-joy/room-tall-poster.webp" },
       { tab: "Share", look: "stamps", title: "The people are part of the story, too.", text: "Since February I have been on the media team of ITS Global Engagement, and this fall I am a buddy for international students, too. Those connections matter to me just as much as the things we make.", result: "three stamps from FS², our student booth event", link: "/about#people", link_label: "More about me", pictures: "/story/stamp-korea.webp | Red stamp of a Korean pavilion\n/story/stamp-taiwan.webp | Red stamp of Taipei 101\n/story/stamp-germany.webp | Red stamp of a Hanseatic town in Germany" },
+      { tab: "Write", look: "note", title: "", text: "", result: "", link: "", link_label: "", pictures: "" },
+    ], [
+      { tab: "Design", look: "fan", title: "A farewell you could play.", text: "See You Soon was our goodbye to the international students of Fall 2026. I turned its invitation into a little life-sim game, with the rundown, the venue and the RSVP inside.", result: "", link: "https://sys-fall-2026.vercel.app", link_label: "Open the invitation", pictures: "/story/see-you-soon-farewell.webp | The See You Soon invitation: five animated friends waving goodbye above an Open invitation button\n/story/see-you-soon-oweek.webp | Its loading screen, a flashback to orientation week\n/story/see-you-soon-global-night.webp | Another flashback, to Global Night" },
+      { tab: "Build", look: "screen", title: "Where is this batch right now?", text: "A maker of essential oils brought that question to CyberHack 2026. Our answer was BatchNexus. I redesigned the interface and built the access rules, so each of the six roles sees what their job needs.", result: "3rd place and Most Enterprise-Ready Solution", link: "/works/batchnexus", link_label: "Read the case study", pictures: "/story/batchnexus.webp | BatchNexus dashboard with today's shipments, a cold-chain alert and a throughput chart\n/story/cyberhack-2026.webp | Two teammates on stage at CyberHack 2026 holding the prize boards for 3rd Place and Most Enterprise-Ready Solution" },
+      { tab: "Film", look: "film", title: "One last walk through the office.", text: "For our volunteer farewell I scanned our office with my phone and turned it into a cloud of points. You walk out of it backwards, past a year of our photos, until the room is real again.", result: "", link: "/works/bundle-of-joy", link_label: "Read the story", pictures: "/works/bundle-of-joy/room.mp4 | The camera moves backwards through an office made of points and glowing bubbles, until the points turn into the real front office\n/works/bundle-of-joy/room-poster.webp\n/works/bundle-of-joy/room-tall.mp4\n/works/bundle-of-joy/room-tall-poster.webp" },
+      { tab: "Share", look: "stamps", title: "The people are part of the story, too.", text: "As a volunteer at ITS Global Engagement I met a lot of people, and in the fall of 2026 I was a buddy for international students, too. Those connections matter to me just as much as the things we made.", result: "three stamps from FS², our student booth event", link: "/about#people", link_label: "More about me", pictures: "/story/stamp-korea.webp | Red stamp of a Korean pavilion\n/story/stamp-taiwan.webp | Red stamp of Taipei 101\n/story/stamp-germany.webp | Red stamp of a Hanseatic town in Germany" },
       { tab: "Write", look: "note", title: "", text: "", result: "", link: "", link_label: "", pictures: "" },
     ]],
     intro: ["Informatics student at ITS in Surabaya.", "I study Informatics at ITS in Surabaya, and I’m on the media team of ITS Global Engagement.", "Hi, I’m Hilman. I study Informatics at ITS and explore ideas through design, film, photography, motion, and code. This is my little corner of the internet — come have a look around."],

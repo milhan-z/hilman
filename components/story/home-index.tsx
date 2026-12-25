@@ -4,7 +4,7 @@ import { ArrowLink } from "@/components/ui";
 export interface IndexRow {
   href: string;
   label: string;
-  /** What stands at the end of the dots: a year, a date, a few words. */
+  /** What stands at the end of the dots: a year, a prize, a date, a few words. */
   detail?: string;
 }
 
@@ -50,7 +50,7 @@ function Group({ group }: { group: IndexGroup }) {
               <Link href={row.href} className="story-row group">
                 <span className="min-w-0 break-words font-display text-xl font-medium leading-snug transition-colors group-hover:text-pen sm:text-2xl">{row.label}</span>
                 <span aria-hidden className="story-dots" />
-                {row.detail && <span className="shrink-0 text-sm text-soft">{row.detail}</span>}
+                {row.detail && <span className="max-w-[8.5rem] shrink-0 text-balance text-right text-sm leading-snug text-soft sm:max-w-none">{row.detail}</span>}
               </Link>
             </li>
           ))}

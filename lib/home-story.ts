@@ -1,4 +1,4 @@
-import type { JournalPost } from "./types";
+import type { JournalPost, Project } from "./types";
 import { slugify } from "./utils";
 import { opens } from "./works-fields";
 
@@ -181,6 +181,20 @@ export function storyPrints(pages: StoryPage[]): StoryPrint[] {
       return still ? [{ ...still, label: page.tab, href: `#${page.id}` }] : [];
     })
     .slice(0, 3);
+}
+
+/**
+ * The works on the contents page, in the order chosen in Studio with the
+ * pinned ones first: every pinned one, and six in all when there are fewer. A
+ * prize says more about a work than its year does, so it takes that place.
+ */
+export function workRows(projects: Pick<Project, "slug" | "title" | "year" | "featured" | "meta">[]): { href: string; label: string; detail?: string }[] {
+  const shown = Math.max(6, projects.filter((project) => project.featured).length);
+  return projects.slice(0, shown).map((project) => ({
+    href: `/works/${project.slug}`,
+    label: project.title,
+    detail: project.meta?.award?.trim() || (project.year ? String(project.year) : undefined),
+  }));
 }
 
 /** A short film, stored the way a Loop Clip is (lib/loop-clip.ts) or as a plain address. */
