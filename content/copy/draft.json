@@ -44,8 +44,38 @@
   },
   "batchnexus": {
    "sort_order": 10,
+   "insert": [
+    {
+     "after": "c15e6efd-784a-48c7-acdd-f0f9f530cc74",
+     "id": "5ee50000-0000-4000-8000-0000000a0002",
+     "type": "paragraph",
+     "data": {
+      "text": "The QC screen shows it best. In the prototype, the inspector had to scroll down to reach the decision. Now the scores and the three buttons are on one screen."
+     }
+    },
+    {
+     "after": "c15e6efd-784a-48c7-acdd-f0f9f530cc74",
+     "id": "5ee50000-0000-4000-8000-0000000a0003",
+     "type": "gallery",
+     "data": {
+      "layout": "columns",
+      "items": [
+       {
+        "src": "/works/batchnexus/qc-before.webp",
+        "alt": "The QC release station of the prototype: beige and dark green, a list of receipts, details, storage requirements and an analysis in one long column, without any button to decide in sight",
+        "caption": "before: the decision is further down"
+       },
+       {
+        "src": "/works/batchnexus/qc-after.webp",
+        "alt": "The same station after the redesign: the receipt with its picture on top, five scores under it, and the buttons Approve, Recheck and Block at the bottom of the same screen",
+        "caption": "after: everything on one screen"
+       }
+      ]
+     }
+    }
+   ],
    "text": {
-    "e97ca568-6f9c-476d-98ef-3c69ef2d73d5": "Then I built the access rules. There are six roles, from receiving to customer service, and each one sees what their job needs. At the hackathon, logging in only meant picking a role, so the judges could try all six. That’s why the rules live in the interface. In a real factory, the database would have to check them, too.",
+    "e97ca568-6f9c-476d-98ef-3c69ef2d73d5": "The access rules are mine, too. There are six roles, from receiving to customer service, and each one sees what their job needs. At the hackathon, logging in only meant picking a role, so the judges could try all six. That’s why the rules live in the interface. In a real factory, the database would have to check them, too.",
     "0527e2cc-83de-4176-a7a5-31e6fc3d9a22": "I also made the floating Ops Copilot, which opens from any page and listens when you talk to it, and did the final pass for phones. Outside the code, I wrote the pitch and rebuilt the final deck after the mentors had seen it."
    },
    "thumbnail_public_id": "/works/batchnexus/card.webp",
@@ -75,6 +105,21 @@
    "thumbnail_public_id": "/works/volunteer-profile-video/card.webp"
   },
   "kidnesia": {
+   "insert": [
+    {
+     "after": "e04ca1a7-adc4-4fa9-ab2e-31aa81e977f9",
+     "id": "5ee50000-0000-4000-8000-0000000a0004",
+     "type": "image",
+     "data": {
+      "src": "/works/kidnesia/posts.webp",
+      "width": 1632,
+      "height": 528,
+      "layout": "full",
+      "alt": "Three square posts: a striped T-shirt half behind a yellow circle among blocks of turquoise, blue and red, two green plaid shirts on yellow and blue, and two rainbow knits on a yellow sun",
+      "caption": "three of our posts for the launch"
+     }
+    }
+   ],
    "sort_order": 40,
    "thumbnail_public_id": "/works/kidnesia/card.webp",
    "meta": {
@@ -107,7 +152,7 @@
    "slug": "see-you-soon",
    "title": "See You Soon",
    "subtitle": "A farewell invitation that starts when you press Play",
-   "excerpt": "The international students of Fall 2026 were going home. So I turned the invitation to their farewell into a small life-sim game, with the rundown, the map and the RSVP inside.",
+   "excerpt": "The international students of Fall 2026 were going home. So I turned the invitation to their farewell into a small life-sim game, with the schedule, the map and the RSVP inside.",
    "stream": "digital-lab",
    "year": 2026,
    "status": "published",
@@ -215,7 +260,7 @@
       "width": 1600,
       "height": 1000,
       "layout": "full",
-      "alt": "Three phone screens of the invitation: a card with the date, the time, the dress code and the place, a character in an evening gown to flip through, and the rundown with the finished parts ticked and one marked Now",
+      "alt": "Three phone screens of the invitation: a card with the date, the time, the dress code and the place, a character in an evening gown to flip through, and the schedule with the finished parts ticked and one marked Now",
       "caption": "in the middle of the party, it knew where we were"
      },
      "id": "5ee50000-0000-4000-8000-000000000008",
@@ -224,7 +269,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "The rundown looks at the clock in Surabaya. On the day itself it ticked off what was done and marked what was going on right then, for whoever came late."
+      "text": "The rundown is the schedule, and it looks at the clock in Surabaya. On the day itself it ticked off what was done and marked what was going on right then, for whoever came late."
      },
      "id": "5ee50000-0000-4000-8000-000000000009",
      "position": 9
