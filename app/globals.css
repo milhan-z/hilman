@@ -610,6 +610,31 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
     }
   }
 
+  /* A work without a picture yet: the first letter of its title, on one colour. */
+  .letter-print {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    container-type: size;
+    background: var(--letter-ground);
+    color: var(--letter-ink);
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 700;
+    line-height: 1;
+  }
+  /* As tall as its print, whichever place on the shelf that is. */
+  .letter-print > span {
+    font-size: 4rem;
+    font-size: 72cqh;
+    translate: 0 -4%;
+  }
+  .letter-print[data-colour="0"] { --letter-ground: #f5c518; --letter-ink: #161616; }
+  .letter-print[data-colour="1"] { --letter-ground: #1f4b3f; --letter-ink: #f4eedf; }
+  .letter-print[data-colour="2"] { --letter-ground: #22358f; --letter-ink: #fbb62d; }
+  .letter-print[data-colour="3"] { --letter-ground: #b3182d; --letter-ink: #f4eedf; }
+  .letter-print[data-colour="4"] { --letter-ground: #f4eedf; --letter-ink: #b3182d; }
+
   /* What a work won: a marker run over the words. */
   .work-award {
     padding: 0.05em 0.4em 0.1em;

@@ -18,3 +18,12 @@ export function places(count: number): WorkPlace[] {
   const first: WorkPlace[] = count === 1 ? ["alone"] : count % 4 === 1 ? ["lead"] : count % 4 === 2 ? ["pair", "pair"] : count % 4 === 3 ? ["wide"] : [];
   return Array.from({ length: count }, (_, at) => first[at] ?? "one");
 }
+
+/** The large one, four beside it, and a row under them. */
+const FRONT = 9;
+
+/**
+ * What of a shelf is laid out while nobody has asked for its field: all of
+ * it, until there is so much that the next shelf would be out of sight.
+ */
+export const frontOf = <T>(works: T[]): T[] => (works.length > FRONT + 2 ? works.slice(0, FRONT) : works);

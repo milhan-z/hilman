@@ -19,28 +19,30 @@ export function JournalBook({ posts }: { posts: JournalPost[] }) {
     <div className="journal-book" data-theme="light">
       <JournalCover />
       <section aria-labelledby="journal-owner" className="journal-page journal-inside">
-        <h1 id="journal-owner" className="journal-owner">
-          This journal belongs to{" "}
-          <span className="journal-name">
-            Hilman.
-            <span aria-hidden className="journal-name-line">
-              <HandDrawnReveal variant="underline2" tone="red" trigger="view" fluid strokeWidth={3} delay={900} />
+        <div>
+          <h1 id="journal-owner" className="journal-owner">
+            This journal belongs to{" "}
+            <span className="journal-name">
+              Hilman.
+              <span aria-hidden className="journal-name-line">
+                <HandDrawnReveal variant="underline2" tone="red" trigger="view" fluid strokeWidth={3} delay={900} />
+              </span>
             </span>
-          </span>
-        </h1>
-        <p className="journal-intro">
-          Not everything I want to keep is a project. This is where the rest goes: people I met, things I learned, and small moments that might mean something a few years from now.
-        </p>
-        <dl className="journal-plate">
-          <div>
-            <dt>In case of loss, please return to</dt>
-            <dd><Link href="/connect">Surabaya, by postcard</Link></dd>
-          </div>
-          <div>
-            <dt>As a reward</dt>
-            <dd>one more story</dd>
-          </div>
-        </dl>
+          </h1>
+          <p className="journal-intro">
+            Not everything I want to keep is a project. This is where the rest goes: people I met, things I learned, and small moments that might mean something a few years from now.
+          </p>
+          <dl className="journal-plate">
+            <div>
+              <dt>In case of loss, please return to</dt>
+              <dd><Link href="/connect">Surabaya, by postcard</Link></dd>
+            </div>
+            <div>
+              <dt>As a reward</dt>
+              <dd>one more story</dd>
+            </div>
+          </dl>
+        </div>
       </section>
       <section aria-labelledby="journal-so-far" className="journal-page journal-index">
         <h2 id="journal-so-far" className="journal-heading">{posts.length > 0 ? "What’s in it so far" : "The first pages are taking shape."}</h2>

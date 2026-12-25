@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, LazyMotion, m, useReducedMotion } from "framer-motion";
 import { ProjectCard } from "./project-card";
 import { STREAMS, type Project, type Stream, type TagRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { fieldAddress, fieldFrom, shelves, toolsIn } from "@/lib/works-fields";
-import { places } from "@/lib/works-places";
+import { frontOf, places } from "@/lib/works-places";
 
 const STREAM_ACCENT: Record<Stream, string> = {
   "visual-design": "var(--pen)",
@@ -45,6 +45,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
   const [query, setQuery] = useState("");
   // False for the render the server sends, true once the grid is on screen.
   const [settled, setSettled] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
   useBeforePaint(() => {
     setSettled(true);
     const restore = () => {
@@ -76,6 +77,19 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
     window.history.replaceState(null, "", fieldAddress(next));
   };
 
+  /**
+   * "See all" is asked halfway down the page and leads to the top of a longer
+   * list, so it is a step of its own: Back returns to where it was asked. The
+   * button is not there any more by then, and the keyboard goes on from the
+   * tab of the field that was asked for.
+   */
+  const seeAll = (field: Stream) => {
+    window.history.pushState(null, "", fieldAddress(field));
+    setStream(field);
+    top.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    top.current?.querySelector<HTMLButtonElement>(`[data-field="${field}"]`)?.focus({ preventScroll: true });
+  };
+
   // An empty archive and an empty answer are different facts.
   if (projects.length === 0) {
     return (
@@ -86,11 +100,14 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
     );
   }
 
+  // The page about everything shows the front of each shelf; whoever picked a
+  // field or is looking for something gets all there is.
+  const browsing = !stream && !tag && !query.trim();
   const tools = stream ? toolsIn(all.find((shelf) => shelf.stream === stream)?.works ?? []) : [];
 
   return (
     <div>
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b-2 border-line-strong">
+      <div ref={top} className="mt-8 flex scroll-mt-20 flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b-2 border-line-strong">
         {/* Index tabs on one line. All four have to be in sight on a phone, or
             whoever came for the last one never learns it is there: the numbers
             stay off it there, and very large text can still be swiped. */}
@@ -101,6 +118,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
               <button
                 key={field ?? "all"}
                 type="button"
+                data-field={field}
                 onClick={() => pick(field)}
                 aria-pressed={active}
                 className={cn(
@@ -154,7 +172,9 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                 opacity 0 meant the HTML shipped an invisible list, blank until
                 the JavaScript arrived. What a choice brings back still fades in. */}
             <AnimatePresence mode="popLayout" initial={settled}>
-              {shown.map((shelf, index) => (
+              {shown.map((shelf, index) => {
+                const works = browsing ? frontOf(shelf.works) : shelf.works;
+                return (
                 <m.section
                   key={shelf.stream}
                   aria-labelledby={`shelf-${shelf.stream}`}
@@ -173,13 +193,23 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                   {/* Four prints across on a laptop, two on a phone or a tablet,
                       and never an empty place at the end (lib/works-places.ts). */}
                   <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-9 xl:grid-cols-4">
-                    {places(shelf.works.length).map((place, at) => {
-                      const project = shelf.works[at];
+                    {places(works.length).map((place, at) => {
+                      const project = works[at];
                       return <ProjectCard key={project.id} project={project} place={place} first={index === 0 && at === 0} />;
                     })}
                   </div>
+                  {works.length < shelf.works.length && (
+                    <button
+                      type="button"
+                      onClick={() => seeAll(shelf.stream)}
+                      className="notebook-choice mt-8 min-h-12 w-full rounded-md border border-line-strong px-6 font-medium text-ink sm:w-auto"
+                    >
+                      See all {shelf.works.length}<span className="sr-only"> in {STREAMS[shelf.stream].name}</span>
+                    </button>
+                  )}
                 </m.section>
-              ))}
+                );
+              })}
             </AnimatePresence>
           </LayoutGroup>
         </LazyMotion>
