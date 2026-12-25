@@ -146,10 +146,16 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
     fields: [
       {
         group: "The card",
+        kind: "text",
+        key: "full_name",
+        label: "Your full name",
+        hint: "As it is on a form or a certificate, so that whoever holds yours can match it to this page.",
+      },
+      {
         kind: "longtext",
         key: "lede",
         label: "Introduction",
-        hint: "One sentence on the card, under “Hi, I’m Hilman.” No need to say your name again.",
+        hint: "A sentence or two on the card, under your name. No need to say your name again.",
         rows: 2,
       },
       {
@@ -157,7 +163,7 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         key: "interests",
         label: "Things you gravitate towards",
         itemLabel: "Interest",
-        hint: "In a box on the card. One on each line, and short.",
+        hint: "One handwritten line on the card. One on each line here, and short.",
       },
       {
         kind: "media",
@@ -175,7 +181,7 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         label: "Story",
         itemLabel: "Paragraph",
         multiline: true,
-        hint: "Handwritten on the sheet under the card. An empty line starts a new paragraph.",
+        hint: "On the sheet under the card. An empty line starts a new paragraph.",
       },
       {
         kind: "text",

@@ -36,6 +36,7 @@ import { fieldAddress, fieldNamed } from "@/lib/works-fields";
 export function AboutSheet({
   photo,
   caption,
+  fullName,
   lede,
   cv,
   interests,
@@ -48,6 +49,8 @@ export function AboutSheet({
   /** A cut-out stands on the yellow block; a plain portrait fills it. */
   photo: { src: string; alt: string; cutout: boolean } | null;
   caption?: string;
+  /** The name on his documents, for whoever holds one of them. */
+  fullName?: string;
   lede?: string;
   /** Where his CV is. Whoever has a form to fill in looks for it first. */
   cv?: string;
@@ -99,7 +102,8 @@ export function AboutSheet({
                   </span>
                 </span>
               </h2>
-              {intro && <p className="mt-6 max-w-md text-pretty text-base leading-relaxed text-cream-soft sm:text-[1.0625rem]">{intro}</p>}
+              {fullName && <p className="mt-5 text-sm font-semibold sm:text-[0.9375rem]">{fullName}</p>}
+              {intro && <p className={`${fullName ? "mt-1.5" : "mt-6"} max-w-md text-pretty text-base leading-relaxed text-cream-soft sm:text-[1.0625rem]`}>{intro}</p>}
               {interests.length > 0 && (
                 <ul aria-label="A few things I gravitate towards" className="mt-4 flex flex-wrap font-hand text-[1.4rem] font-semibold leading-snug">
                   {interests.map((interest, index) => (

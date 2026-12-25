@@ -73,11 +73,16 @@ test("a list is visible in the HTML, not waiting for JavaScript to fade it in", 
 });
 
 test("every face on the first screen stays preloaded", () => {
-  // Measured both ways: without a preload, Caveat and JetBrains Mono were
-  // discovered at first layout and the first paint waited for them (mobile
-  // FCP 0.9s → 1.8s). All four appear above the fold on every page.
-  const layout = code("app/layout.tsx");
-  assert.ok(!layout.includes("preload: false"), "no font opts out of preloading");
+  // Measured both ways: without a preload the browser only found Caveat at
+  // first layout and held the first paint for it, 1.8 s instead of 0.9 s on
+  // a phone profile. JetBrains Mono was in the same place until the small
+  // capitals went (three-voices.test.ts): now only code is set in it.
+  const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  for (const face of ["Fraunces", "Inter", "Caveat"]) {
+    const call = layout.match(new RegExp(`= ${face}\\(\\{[\\s\\S]*?\\}\\)`))?.[0] ?? "";
+    assert.ok(call, face);
+    assert.ok(!call.includes("preload: false"), `${face} is on every first screen`);
+  }
 });
 
 /* ── what is rendered ahead of time ───────────────────────── */

@@ -143,7 +143,7 @@ export function VoiceNotePlayer({
       aria-label="Voice note"
       className="relative mt-8 max-w-xl rounded-sm border border-cream-line bg-cream px-4 pb-5 pt-3.5 text-cream-ink shadow-[0_1px_0_var(--cream-line)] sm:px-5"
     >
-      <p className="flex items-center gap-2 font-mono text-2xs uppercase tracking-wider text-cream-soft tnum">
+      <p className="flex items-center gap-2 text-sm text-cream-soft tnum">
         <span>Voice note</span>
         {length && (
           <>
@@ -209,7 +209,7 @@ export function VoiceNotePlayer({
               aria-valuetext={`${spoken(current)} of ${total ? spoken(total) : "unknown length"}`}
               className="block h-11 w-full cursor-pointer accent-[var(--cream-ink)] disabled:cursor-default"
             />
-            <p className="-mt-1 flex justify-between font-mono text-2xs text-cream-soft tnum" aria-hidden>
+            <p className="-mt-1 flex justify-between text-xs text-cream-soft tnum" aria-hidden>
               <span>{formatVoiceNoteDuration(current) || "0:00"}</span>
               <span>{length || "–:––"}</span>
             </p>
@@ -219,7 +219,7 @@ export function VoiceNotePlayer({
             type="button"
             onClick={nextRate}
             aria-label={`Playback speed ${RATES[rate]}×. Change speed`}
-            className="min-h-11 min-w-11 shrink-0 rounded-sm px-1.5 font-mono text-xs font-semibold text-cream-ink underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream-ink tnum"
+            className="min-h-11 min-w-11 shrink-0 rounded-sm px-1.5 text-sm font-semibold text-cream-ink underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream-ink tnum"
           >
             {RATES[rate]}×
           </button>

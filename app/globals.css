@@ -323,7 +323,7 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   /* red handwriting on the paper (About's sheet): 5.8:1 on --cream */
   --cream-red: #b5162b;
   /* the weave of that sheet's linen paper */
-  --cream-weave: rgba(120, 104, 78, 0.07);
+  --cream-weave: rgba(120, 104, 78, 0.035);
 
   /* neutrals 50–950 (dark-scaled) */
   --n-50: #121212;
@@ -383,7 +383,7 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   --cream-soft: #564e41;
   --cream-line: rgba(120, 104, 78, 0.3);
   --cream-red: #b5162b;
-  --cream-weave: rgba(120, 104, 78, 0.07);
+  --cream-weave: rgba(120, 104, 78, 0.035);
 
   --n-50: #faf7f0;
   --n-100: #f1ece0;

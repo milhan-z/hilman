@@ -53,7 +53,10 @@ export function StoryGuard() {
         return;
       }
       const next = pages[own + 1]?.querySelector(".story-sheet");
-      if (!next || next.getBoundingClientRect().top >= link.getBoundingClientRect().bottom - 2) return;
+      // Its words have gone quiet by then, or lie under the next sheet.
+      const words = link.closest(".story-copy");
+      const quiet = words !== null && Number(getComputedStyle(words).opacity) < 0.9;
+      if (!quiet && (!next || next.getBoundingClientRect().top >= link.getBoundingClientRect().bottom - 2)) return;
       document.getElementById(pages[own].dataset.storyPage ?? "")?.scrollIntoView();
     };
 

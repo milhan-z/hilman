@@ -8,6 +8,7 @@ import { PAGE_SCHEMAS } from "../components/admin/page-schemas";
 import { AboutSheet, aboutPhoto, afterGreeting } from "../components/about-sheet";
 import { rolesWithOpenLinks } from "../lib/about-roles";
 import { mockPages } from "../lib/mock";
+import { inScript, personData } from "../lib/person";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 
 /**
@@ -232,4 +233,26 @@ test("the seeded demo copy still gives way to these defaults, and the Studio sti
   const custom = resolveProfileData("about", { focus: ["Type design"], portrait_cutout: "" });
   assert.deepEqual(custom.focus, ["Type design"], "focus written in the Studio replaces the default");
   assert.equal(custom.portrait_cutout, "", "and a cut-out removed there stays removed");
+});
+
+test("whoever has his application in front of them can match it to the page", () => {
+  // "I saw no full name", somebody on a selection committee said, and a
+  // recruiter missed what he studies for and since when.
+  assert.equal(about.full_name, "Muhammad Hilman Azhar");
+  const out = sheet(resolveProfileData("about", {}), { fullName: about.full_name });
+  assert.match(out, /Hilman\.[\s\S]*<p[^>]*>Muhammad Hilman Azhar<\/p>[\s\S]*A bachelor’s student in Informatics since 2024/, "under the greeting, before the introduction");
+  assert.doesNotMatch(sheet(), /Muhammad/, "and nothing there when he leaves it empty");
+  assert.match(page, /fullName=\{text\(d\.full_name\)\}/);
+  assert.ok(PAGE_SCHEMAS.about.fields.some((field) => "key" in field && field.key === "full_name"), "he can change it, or leave it out, in Studio");
+  assert.doesNotMatch(about.lede, /\b(first|second|third|fourth)[- ]year\b/, "a year of study would be wrong by August");
+});
+
+test("a search engine is told who the page is about", () => {
+  const told = personData({ name: "Muhammad Hilman Azhar", socials: [{ url: "https://github.com/milhan-z" }, { url: "not an address" }, { url: null }] });
+  assert.equal(told["@type"], "ProfilePage");
+  assert.equal(told.mainEntity.name, "Muhammad Hilman Azhar");
+  assert.equal(told.mainEntity.alternateName, "Hilman");
+  assert.deepEqual(told.mainEntity.sameAs, ["https://github.com/milhan-z"]);
+  assert.equal(inScript({ a: "</script><b>" }), '{"a":"\\u003c/script>\\u003cb>"}', "nothing typed in Studio can close the script it stands in");
+  assert.match(page, /type="application\/ld\+json"/);
 });

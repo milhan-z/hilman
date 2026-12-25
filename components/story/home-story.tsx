@@ -172,7 +172,7 @@ export function HomeStory({
       {pages.length > 0 && (
         <div className="story-pages" style={{ "--story-lines": lines.join(", "), "--n": pages.length } as Vars}>
           {pages.map((page, index) => (
-            <StorySheet key={page.id} page={page} index={index} line={lines[index]} />
+            <StorySheet key={page.id} page={page} index={index} line={lines[index]} next={lines[index + 1]} />
           ))}
         </div>
       )}
@@ -211,9 +211,9 @@ function Fact({ fact }: { fact: HomeFact }) {
     : <Link href={fact.link} className="story-factline">{words}</Link>;
 }
 
-function StorySheet({ page, index, line }: { page: StoryPage; index: number; line: string }) {
+function StorySheet({ page, index, line, next }: { page: StoryPage; index: number; line: string; next?: string }) {
   const heading = `${page.id}-title`;
-  const vars = { "--story-line": line, "--i": index } as Vars;
+  const vars = { "--story-line": line, "--i": index, ...(next && { "--story-next": next }) } as Vars;
   const external = /^https?:/.test(page.link);
   return (
     <>
@@ -221,7 +221,7 @@ function StorySheet({ page, index, line }: { page: StoryPage; index: number; lin
       {/* Where /#design lands. The sheet itself is sticky, so once it has
           been covered the browser would think it is already on screen. */}
       <div id={page.id} className="story-target" data-story-target="">
-        <i aria-hidden className="story-ruler" style={vars} />
+        <i aria-hidden className="story-ruler" style={{ "--story-line": line } as Vars} />
       </div>
       <section className="story-page" data-look={page.look} data-story-page={page.id} aria-labelledby={heading} style={vars}>
         <div className="story-strip">

@@ -21,7 +21,7 @@ export function PrevNext({ prev, next, label = "entry" }: { prev: Item; next: It
           className="group flex flex-col rounded-md border border-line bg-surface p-5 hover:border-line-strong"
         >
           <ImagePeek src={prev.image} side="left" />
-          <span className="flex items-center gap-1.5 font-mono text-2xs uppercase tracking-widest text-faint">
+          <span className="flex items-center gap-1.5 text-sm text-soft">
             <span aria-hidden className="transition-transform group-hover:-translate-x-0.5">←</span>
             Previous {prev.kicker ?? label}
           </span>
@@ -40,7 +40,7 @@ export function PrevNext({ prev, next, label = "entry" }: { prev: Item; next: It
           className="group flex flex-col rounded-md border border-line bg-surface p-5 text-right hover:border-line-strong"
         >
           <ImagePeek src={next.image} side="right" />
-          <span className="flex items-center justify-end gap-1.5 font-mono text-2xs uppercase tracking-widest text-faint">
+          <span className="flex items-center justify-end gap-1.5 text-sm text-soft">
             Next {next.kicker ?? label}
             <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
           </span>

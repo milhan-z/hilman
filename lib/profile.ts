@@ -37,7 +37,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         tab: "Build",
         look: "fan",
         title: "A farewell you could play.",
-        text: "See You Soon was our goodbye to the international students of Fall 2026. I turned its invitation into a little life-sim game, with the rundown, the venue and the RSVP inside.",
+        text: "See You Soon was our goodbye to the international students of Fall 2026. I turned its invitation into a little life-sim game, with the schedule, the venue and the RSVP inside.",
         result: "",
         link: "/works/see-you-soon",
         link_label: "See how it plays",
@@ -89,10 +89,13 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
     // (Cloudinary; the full-length cut-out is hilman/about-portrait-sticker).
     portrait_cutout: "hilman/about-portrait-card",
     portrait_alt: "Hilman from the waist up, in a white shirt, looking at the camera.",
+    // As it is on a form: whoever holds his application can match the two.
+    full_name: "Muhammad Hilman Azhar",
     // On the card, under "Hi, I’m Hilman.": it carries on from the greeting
     // instead of saying the name again.
     // The university by its whole name, once: abroad nobody knows the letters.
-    lede: "An Informatics student at Institut Teknologi Sepuluh Nopember (ITS) in Surabaya, Indonesia, with a soft spot for the creative side of things.",
+    // And since when, not which year he is in: that would be wrong by August.
+    lede: "A bachelor’s student in Informatics since 2024, at Institut Teknologi Sepuluh Nopember (ITS) in Surabaya, Indonesia. With a soft spot for the creative side of things.",
     interests: ["Design", "Film & photo", "Motion", "Code", "Meeting people"],
     // Handwritten on the sheet, under the card. In short what his first
     // Journal entry tells at length: media came first, code came later, and

@@ -22,7 +22,7 @@ export function ContentUnavailable({
         compact ? "p-8" : "p-12"
       }`}
     >
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-red">Content unavailable</p>
+      <p className="text-sm font-semibold text-red">Content unavailable</p>
       <p className="mt-3 font-display text-xl font-semibold tracking-tight">
         Couldn&apos;t load {what}.
       </p>
