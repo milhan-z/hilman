@@ -35,7 +35,7 @@ test("a page opens as its parts, each saying what it holds", () => {
     }
     assert.doesNotMatch(out, /<textarea|<input/, `${slug}: nothing to fill in until a part is opened`);
   }
-  assert.match(words(form("about")), /An Informatics student at ITS/, "his own words, so he sees which part it is");
+  assert.match(words(form("about")), /An Informatics student at Institut Teknologi Sepuluh Nopember/, "his own words, so he sees which part it is");
 });
 
 test("the summary of a part is what is in it now", () => {

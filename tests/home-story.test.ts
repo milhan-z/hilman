@@ -8,7 +8,7 @@ import { cleanPageData, PAGE_SCHEMAS, readField } from "../components/admin/page
 import { HomeIndex } from "../components/story/home-index";
 import { HomeStory } from "../components/story/home-story";
 import { localTimeLine } from "../components/story/local-time";
-import { formatStoryPhotos, parseInk, parseStoryPhotos, storyPages, storyPrints, workRows, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
+import { formatStoryPhotos, homeFacts, parseInk, sentenceLines, parseStoryPhotos, storyPages, storyPrints, workRows, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 import { PROFILE_VERSION } from "../lib/profile-version";
 import { publicReaders, READERS_SHOWN_FROM } from "../lib/readers";
@@ -33,9 +33,11 @@ const note = {
   cover_public_id: null, status: "published", featured: false, reading_minutes: 2, published_at: "2026-10-01T00:00:00Z",
 } satisfies JournalPost;
 const pages = storyPages(home.story, note);
+const facts = homeFacts(home.facts);
+const now = PROFILE_DEFAULTS.connect.availability;
 const out = renderToStaticMarkup(
   h(HomeStory, {
-    headline: home.headline, intro: home.intro, statement: home.statement, statementNote: home.statement_note, pages,
+    headline: home.headline, intro: home.intro, now, statement: home.statement, statementNote: home.statement_note, facts, pages,
     portrait: { src: "https://images.example/hilman.png", alt: "Hilman", cutout: true },
   })
 );
@@ -48,7 +50,9 @@ test("the first screen says who he is, what he does, and where the work is", () 
   assert.ok(home.headline.split(/\s+/).length <= 12, "in about ten words");
   const words = out.replace(/<[^>]+>/g, "");
   assert.ok(words.includes(home.headline.replaceAll("*", "")), "said in one plain sentence");
-  assert.ok(words.includes(home.intro), "with where he studies and who he works with");
+  assert.ok(words.includes(home.intro), "with where he studies, for somebody who has never heard of ITS");
+  assert.match(home.intro, /Indonesia/);
+  assert.ok(words.includes(now) && out.indexOf(now) < out.indexOf('href="/works"'), "and what he is free for, which Connect says too, from the same field");
   assert.ok(out.indexOf('class="story-lead') < out.indexOf('href="/works"'), "then the way to the work…");
   assert.ok(out.indexOf('href="/works"') < out.indexOf('data-look='), "…before anything has to be scrolled");
   assert.match(out, /<img alt="Hilman" fetchPriority="high" loading="eager"/, "his photo is asked for first: it is the page's largest picture");
@@ -83,6 +87,28 @@ test("the yellow page does not say the first screen again", () => {
   const plain = (text: string) => text.toLowerCase().replace(/[^a-z ]/g, "").split(" ").filter((word) => word.length > 4);
   const first = new Set(plain(home.headline));
   assert.deepEqual(plain(home.statement).filter((word) => first.has(word)), []);
+});
+
+test("the yellow page says one thing per line", () => {
+  assert.deepEqual(sentenceLines(home.statement), ["I like making things.", "Sometimes it’s a *logo*,", "sometimes an *invitation*,", "sometimes a *film*."]);
+  assert.equal(out.match(/<span class="story-line">/g)?.length, 4);
+  assert.deepEqual(sentenceLines("One, two, three, four, five, six, seven."), ["One, two, three, four, five, six, seven."], "a sentence with that many commas is not a list of lines");
+  assert.deepEqual(sentenceLines("Only this"), ["Only this"]);
+});
+
+test("and beside it, what a stranger asks next: what he won, and what he was trusted with", () => {
+  assert.ok(facts.length >= 3 && facts.length <= 4, "few enough to be read in passing");
+  const list = out.slice(out.indexOf('class="story-facts"'), out.indexOf("data-look="));
+  for (const fact of facts) {
+    assert.ok(list.includes(fact.text) && list.includes(fact.mark!));
+    assert.ok(list.includes(`href="${fact.link}"`), `${fact.text} can be checked`);
+  }
+  // A prize won with others says so in the same breath.
+  for (const prize of facts.filter((fact) => /^\d(st|nd|rd|th)$/.test(fact.mark ?? ""))) assert.match(prize.detail ?? "", /team/);
+  assert.deepEqual(homeFacts([{ mark: "1st", text: " " }, null, { text: "Said", link: "/works/gone" }], ["here"]), [{ text: "Said", link: undefined }]);
+  const bare = renderToStaticMarkup(h(HomeStory, { statement: "Only this.", facts: [], pages: [] }));
+  assert.doesNotMatch(bare, /story-facts/, "no empty list");
+  assert.ok(PAGE_SCHEMAS.home.fields.some((field) => field.key === "facts"), "and Studio can change them");
 });
 
 test("every sheet is in the HTML, finished, with one link further in", () => {
@@ -262,7 +288,7 @@ test("only what is cheap moves, and it is always an animation tied to the scroll
   for (const [, name, body] of frames) {
     assert.match(name, /^story-/);
     for (const [, property] of body.matchAll(/^\s+([\w-]+):/gm)) {
-      assert.match(property, /^(opacity|translate|rotate|scale|stroke-dash(array|offset))$/, `${name} moves ${property}`);
+      assert.match(property, /^(opacity|visibility|translate|rotate|scale|stroke-dash(array|offset))$/, `${name} moves ${property}`);
     }
   }
   const animated = css.match(/animation: story-[\w-]+ linear both;/g) ?? [];
@@ -289,7 +315,9 @@ test("nothing unseen lies over something that can be pressed", () => {
   // The sentence waits, invisible, on top of the greeting and its two buttons.
   const rules = [...css.matchAll(/\.story\[data-story="stacked"\] \.story-statement \{([^}]*)\}/g)].map((rule) => rule[1]);
   const over = rules.find((rule) => /position: absolute/.test(rule)) ?? "";
-  assert.match(over, /pointer-events: none/);
+  assert.ok(over, "it lies over them");
+  assert.match(css, /@keyframes story-arrive \{\s*from \{[^}]*visibility: hidden/, "hidden, so neither a tap nor a Tab finds its links before it is there");
+  for (const gone of ["story-put-away", "story-step-out"]) assert.match(css, new RegExp(`@keyframes ${gone} \\{[\\s\\S]*?to \\{[^}]*visibility: hidden`), `${gone}: and what has left takes no taps either`);
   assert.match(css, /\.story-strip \{[^}]*pointer-events: none/, "nor the empty places beside a tab");
 });
 

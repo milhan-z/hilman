@@ -1,3 +1,5 @@
+import { rolesWithOpenLinks } from "./about-roles";
+import { firstWords } from "./first-words";
 import type { JournalPost, Project } from "./types";
 import { slugify } from "./utils";
 import { opens } from "./works-fields";
@@ -115,6 +117,27 @@ export function parseInk(value: string): InkPart[] {
   return parts.filter((part) => part.text);
 }
 
+/**
+ * The yellow page's sentence, one thing per line: it says what he makes three
+ * times over, and that is read faster as a list than as a paragraph. Words
+ * with many more stops than that are simply a sentence.
+ */
+export function sentenceLines(value: string): string[] {
+  const lines = value.trim().split(/(?<=[.,!?])\s+/);
+  return lines.length <= 5 ? lines : [value.trim()];
+}
+
+/** One line beside that sentence: a prize, or something he was trusted with. */
+export interface HomeFact {
+  /** "1st", or a year. */
+  mark?: string;
+  text: string;
+  detail?: string;
+  link?: string;
+}
+
+export const homeFacts = (rows: unknown, works?: string[]): HomeFact[] => rolesWithOpenLinks<HomeFact>(rows, works);
+
 const string = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 /**
@@ -145,7 +168,7 @@ export function storyPages(rows: unknown, note?: JournalPost | null): StoryPage[
       id,
       tab,
       title,
-      text: string(row.text) || borrowed?.excerpt || "",
+      text: string(row.text) || firstWords(borrowed?.excerpt),
       result: string(row.result),
       link: string(row.link) || (borrowed ? `/journal/${borrowed.slug}` : ""),
       linkLabel: string(row.link_label) || (borrowed ? "Read this note" : "See more"),

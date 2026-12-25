@@ -97,6 +97,21 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
       },
       { kind: "text", key: "statement_note", label: "Under it", hint: "What the sheets that follow are about." },
       {
+        kind: "objectList",
+        key: "facts",
+        label: "So far",
+        itemLabel: "Line",
+        hint: "What somebody with one minute should know: a prize, something you led. Four is plenty.",
+        foldUnder: ["text"],
+        foldDetail: ["mark"],
+        columns: [
+          { key: "mark", label: "In front of it", placeholder: "1st, or 2026" },
+          { key: "text", label: "What", placeholder: "Nufian Creative League 2024" },
+          { key: "detail", label: "In a few words", placeholder: "graphic design, in a team of three", hint: "Say so when it was a team." },
+          { key: "link", label: "Where it leads", placeholder: "/works/… or https://…" },
+        ],
+      },
+      {
         group: "The sheets",
         kind: "objectList",
         key: "story",

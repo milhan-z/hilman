@@ -38,7 +38,7 @@ export default async function AboutPage() {
       {/* The old About Me page's title, on the page itself: a yellow rule running into it. */}
       <header className="flex items-center gap-5 sm:gap-8">
         <span aria-hidden className="h-[3px] min-w-8 flex-1 bg-hl" />
-        <h1 className="shrink-0 font-display text-[2.75rem] font-bold leading-none tracking-tight text-pen sm:text-6xl">About me</h1>
+        <h1 className="shrink-0 font-display text-[2.75rem] font-bold leading-none tracking-tight about-title sm:text-6xl">About me</h1>
       </header>
 
       {/* One sheet of cream linen paper holds all of About, with the page's
@@ -48,6 +48,7 @@ export default async function AboutPage() {
           photo={aboutPhoto(d)}
           caption={text(d.portrait_caption)}
           lede={text(d.lede)}
+          cv={text(d.cv_url)}
           interests={strings(d.interests)}
           story={strings(d.story)}
           note={text(d.personal_note)}
