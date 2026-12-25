@@ -770,6 +770,28 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
     border-bottom: 1px solid var(--line-strong);
   }
 
+  /* A phone seen from the front (components/blocks/media-frames.tsx). The
+     metal catches the light once near each edge, and it is the same metal on
+     a dark page and on a light one. */
+  .phone-rim {
+    background: linear-gradient(
+      90deg,
+      #5f5c58,
+      #dedad3 2.2%,
+      #918d87 4.6%,
+      #aaa69f 50%,
+      #918d87 95.4%,
+      #e6e2db 97.8%,
+      #5f5c58
+    );
+  }
+  .phone-button {
+    background: linear-gradient(90deg, #6d6964, #c2bdb5 50%, #6d6964);
+  }
+  .phone-camera {
+    background: radial-gradient(circle at 42% 38%, #2f3a4a 0 14%, #0c0f14 34%, #000 64%);
+  }
+
   /* paper cutout — cream material pasted on the dark canvas */
   .paper-cut {
     background: var(--cream);

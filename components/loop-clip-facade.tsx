@@ -152,8 +152,9 @@ export function LoopClipFacade({
   if (layout === "phone") {
     return (
       <figure className="!max-w-none">
-        {/* Portrait, because a screen recording from a phone is portrait. */}
-        <PhoneFrame>{screen("aspect-[9/16]")}</PhoneFrame>
+        {/* The shape of the screens people have now: a recording from one of
+            them fills it, and nothing of it is cut off. */}
+        <PhoneFrame>{screen("aspect-[9/19.5]")}</PhoneFrame>
         {caption && (
           <figcaption className="mt-2.5 text-center font-hand text-xl leading-snug text-soft">{caption}</figcaption>
         )}
