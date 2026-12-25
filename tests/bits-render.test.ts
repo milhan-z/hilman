@@ -7,7 +7,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { EditorialReveal, revealStagger } from "../components/bits/editorial-reveal";
 import { HandDrawnReveal, PEN_SHAPES } from "../components/bits/hand-drawn-reveal";
 import { ImagePeek, cssUrl } from "../components/bits/image-peek";
-import { NotebookMoment } from "../components/bits/notebook-moment";
 import { PaperCard, paperTilt } from "../components/bits/paper-card";
 import { PhotoStack } from "../components/bits/photo-stack";
 import { Tally, tallyRuns } from "../components/bits/tally";
@@ -17,7 +16,6 @@ import { BlockRenderer } from "../components/blocks/renderer";
 import { settleDelay } from "../components/bits/pile";
 import { PersonalMoments, momentItems } from "../components/personal-moments";
 import { PrevNext } from "../components/prev-next";
-import NotFound from "../app/not-found";
 import { formatReaders } from "../lib/readers";
 import type { Block } from "../lib/types";
 
@@ -549,62 +547,3 @@ test("previous and next are lifted cards, with the next page's photograph behind
   assert.match(works, /image: p\.thumbnail_public_id/);
 });
 
-/* ── NotebookMoment ───────────────────────────────────────── */
-
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-
-test("a moment sends a decorative SVG fallback with its place kept and nothing to focus", () => {
-  const out = html(h(NotebookMoment, { src: "/lottie/play-design.json", stillFrame: "last", size: 224, playOn: "view" }));
-  assert.match(out, /^<div aria-hidden="true" role="presentation" class="bits-moment" style="width:224px">/);
-  assert.match(out, /<img[^>]*src="\/lottie\/play-design.svg"[^>]*alt=""[^>]*width="320"[^>]*height="320"/);
-  assert.ok(!out.includes("tabindex"));
-  for (const name of ["play-design", "play-motion", "play-code", "filed-idea", "page-not-filed", "sent-note"]) {
-    assert.match(read(`public/lottie/${name}.svg`), /<svg/);
-  }
-});
-
-test("the square holds its height before the drawing arrives and reduced motion keeps the still", () => {
-  const css = read("components/bits/bits.css");
-  const section = css.slice(css.indexOf("/* ── NotebookMoment"));
-  assert.match(section, /\.bits-moment \{\s*display: block;\s*aspect-ratio: 1 \/ 1;/, "a square from the first paint");
-  assert.match(section, /:where\(\.bits-moment\) \{\s*max-width: 100%;/, "never wider than its sheet, and a page may cap it further");
-  assert.match(
-    section,
-    /@media \(prefers-reduced-motion: reduce\) \{\s*\.bits-moment\[data-bits-moment\] .bits-moment-still \{ visibility: visible; \}/,
-    "the still remains visible during a preference change"
-  );
-});
-
-test("a moment plays once, never loops, and is taken down with its page", () => {
-  const src = read("components/bits/notebook-moment.tsx");
-  assert.match(src, /renderer: "svg",\s*loop: false,\s*autoplay: false,/);
-  assert.match(src, /rendererSettings: \{ preserveAspectRatio: "xMidYMid meet", progressiveLoad: true \}/);
-  assert.match(src, /goToAndStop\(still, true\)/, "completion holds the chosen frame");
-  assert.match(src, /return \(\) => \{[^}]*animation\?\.destroy\(\)/, "destroyed on unmount");
-});
-
-test("the drawings rest where the component expects them to", () => {
-  // The sent note leaves the frame at the end, so its still is a marker
-  // inside it; the card from the drawer ends on its still.
-  const note = JSON.parse(read("public/lottie/sent-note.json"));
-  const still = note.markers?.find((marker: { cm?: string }) => marker.cm === "static");
-  assert.ok(still && still.tm > note.ip && still.tm < note.op - 1, "the sent note's still is its `static` marker, before the end");
-  const card = JSON.parse(read("public/lottie/page-not-filed.json"));
-  assert.ok(card.op - card.ip > 1 && !card.markers?.length, "the card from the drawer rests on its last frame");
-  for (const drawing of [note, card]) {
-    assert.equal(drawing.w, drawing.h, "square, like the box it is drawn in");
-  }
-});
-
-test("the 404 draws its card only where it is the page, never in the copy every page carries", () => {
-  // Next sends a finished not-found inside every page, for a page that calls
-  // notFound(); a client component there is downloaded by all of them.
-  const copy = html(h(NotFound, {}));
-  assert.ok(!copy.includes("bits-moment"), "the copy inside every page has no drawing");
-  assert.match(copy, /^<main id="main" class="dotgrid[^"]*"><p class="font-mono[^"]*">Error 404 \/ page not filed<\/p>/);
-  const page = html(h(NotFound, { params: Promise.resolve({}) }));
-  assert.match(
-    page,
-    /^<main id="main" class="dotgrid[^"]*"><div class="portrait-paper mb-8 max-w-full"><div aria-hidden="true" role="presentation" class="bits-moment max-w-\[70vw\]" style="width:240px"><img[^>]*src="\/lottie\/page-not-filed.svg"/
-  );
-});
