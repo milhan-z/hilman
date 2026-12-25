@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { cleanPageData, PAGE_SCHEMAS, readField } from "../components/admin/page-schemas";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 
 /**
@@ -26,6 +27,17 @@ for (const [slug, words] of Object.entries(before)) {
     }
   });
 }
+
+test("and so do they after Studio's form has saved them, with its blank fields", () => {
+  for (const [slug, words] of Object.entries(before)) {
+    const schema = PAGE_SCHEMAS[slug];
+    const shown = { ...PROFILE_DEFAULTS[slug], ...words };
+    const fields = Object.fromEntries(schema.fields.map((field) => [field.key, readField(shown, field)]));
+    const saved = { ...cleanPageData(schema, fields, {}, Object.keys(PROFILE_DEFAULTS[slug])), profile_version: 2 };
+    const now = resolveProfileData(slug, saved);
+    for (const key of Object.keys(words)) assert.deepEqual(now[key], PROFILE_DEFAULTS[slug][key], `${slug}.${key}`);
+  }
+});
 
 test("what the live About page holds since September gives way as well", () => {
   const held = {
