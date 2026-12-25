@@ -6,6 +6,8 @@
  },
  "works": {
   "studio": {
+   "sort_order": 60,
+   "featured": false,
    "thumbnail_public_id": "/works/studio/card.webp",
    "cover_public_id": "/works/studio/cover.webp",
    "meta": {
@@ -29,16 +31,23 @@
   },
   "patungapp": {
    "sort_order": 50,
+   "text": {
+    "18f2be9e-d0b2-4520-8876-b6acffad13c6": "The theme of our final project in Framework-Based Programming was *split bill*. Wildan and I didn’t have to look far. Every *kos*, a house full of students, already has one. I designed the app and wrote most of the code, and Wildan set up Docker and the deployment."
+   },
    "thumbnail_public_id": "/works/patungapp/card.webp",
    "cover_public_id": "/works/patungapp/cover.webp"
   },
   "myits-merch": {
-   "sort_order": 90,
+   "sort_order": 100,
    "thumbnail_public_id": "/works/myits-merch/card.webp",
    "cover_public_id": "/works/myits-merch/cover.webp"
   },
   "batchnexus": {
-   "sort_order": 30,
+   "sort_order": 10,
+   "text": {
+    "e97ca568-6f9c-476d-98ef-3c69ef2d73d5": "Then I built the access rules. There are six roles, from receiving to customer service, and each one sees what their job needs. At the hackathon, logging in only meant picking a role, so the judges could try all six. That’s why the rules live in the interface. In a real factory, the database would have to check them, too.",
+    "0527e2cc-83de-4176-a7a5-31e6fc3d9a22": "I also made the floating Ops Copilot, which opens from any page and listens when you talk to it, and did the final pass for phones. Outside the code, I wrote the pitch and rebuilt the final deck after the mentors had seen it."
+   },
    "thumbnail_public_id": "/works/batchnexus/card.webp",
    "cover_public_id": "/works/batchnexus/cover.webp",
    "subtitle": "Finds any batch in a factory, whoever is asking",
@@ -47,19 +56,22 @@
    }
   },
   "bundle-of-joy": {
-   "sort_order": 20,
+   "sort_order": 30,
+   "subtitle": "An opening film: one last walk through our office, backwards",
    "thumbnail_public_id": "/works/bundle-of-joy/card.webp"
   },
   "roll-call": {
-   "sort_order": 60,
+   "sort_order": 70,
+   "subtitle": "A film that introduces people who already know each other",
    "thumbnail_public_id": "/works/roll-call/card.webp"
   },
   "2112": {
-   "sort_order": 70,
+   "sort_order": 80,
+   "subtitle": "The farewell film: one year of us, in eight minutes",
    "thumbnail_public_id": "/works/2112/card.webp"
   },
   "volunteer-profile-video": {
-   "sort_order": 80,
+   "sort_order": 90,
    "thumbnail_public_id": "/works/volunteer-profile-video/card.webp"
   },
   "kidnesia": {
@@ -67,6 +79,25 @@
    "thumbnail_public_id": "/works/kidnesia/card.webp",
    "meta": {
     "award": "1st place, Nufian Creative League"
+   }
+  }
+ },
+ "journal": {
+  "u": {
+   "slug": "from-a-media-portfolio",
+   "pictures": {
+    "hilman/pfs4ehv1ykdfqlgu1zun": {
+     "public_id": "hilman/pfs4ehv1ykdfqlgu1zun",
+     "alt": "The cover of my portfolio from 2024: the word Portfolio, very large, on torn white paper over black"
+    },
+    "hilman/xvv8cvbygrrwnpjokevj": {
+     "public_id": "/journal/portfolio-2024-about.webp",
+     "alt": "Its About me page: a card with my photo under a paperclip, my work experience and the software I used. My contact details and birthday are covered"
+    },
+    "hilman/kibgxpgqymqsnmkgjkkl": {
+     "public_id": "hilman/kibgxpgqymqsnmkgjkkl",
+     "alt": "Its Photography page: two friends seen from above, a traditional dance in red and yellow, and a sleeping cat"
+    }
    }
   }
  },
@@ -81,7 +112,7 @@
    "year": 2026,
    "status": "published",
    "featured": false,
-   "sort_order": 10,
+   "sort_order": 20,
    "thumbnail_public_id": "/works/see-you-soon/card.webp",
    "cover_public_id": "/works/see-you-soon/cover.webp",
    "published_at": "2026-12-25T00:00:00Z",
