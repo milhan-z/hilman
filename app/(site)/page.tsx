@@ -6,7 +6,7 @@ import { Button } from "@/components/ui";
 import { mediaSrc } from "@/lib/cloudinary";
 import { getJournalPosts, getPage, getProjects, getSettings, load } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
-import { storyPages, withOpenLinks } from "@/lib/home-story";
+import { storyPages, withOpenLinks, workRows } from "@/lib/home-story";
 import { resolveProfileData } from "@/lib/profile";
 
 export const revalidate = 60;
@@ -24,9 +24,6 @@ export default async function HomePage() {
   const socials = settingsRes.ok ? settingsRes.value.socials : [];
 
   const projects = projectsRes.ok ? projectsRes.value : [];
-  // In the order chosen in Studio, pinned works first: every pinned one, and
-  // five in all when there are fewer.
-  const works = projects.slice(0, Math.max(5, projects.filter((project) => project.featured).length));
 
   const entries = journalRes.ok ? journalRes.value : [];
   const lead = entries.find((post) => post.featured) ?? entries[0];
@@ -45,7 +42,7 @@ export default async function HomePage() {
   const groups: IndexGroup[] = [
     {
       title: "Works",
-      rows: works.map((project) => ({ href: `/works/${project.slug}`, label: project.title, detail: project.year ? String(project.year) : undefined })),
+      rows: workRows(projects),
       empty: projectsRes.ok ? "The first project is still on the desk." : unread,
       more: { href: "/works", label: "All works" },
     },

@@ -6,38 +6,43 @@ import { cleanPageData, PAGE_SCHEMAS, readField } from "../components/admin/page
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 
 /**
- * The page texts were rewritten in Hilman's own voice in December 2026.
- *
  * Studio's page form stores every field it shows, so a page that was only
- * opened and saved holds the words of that day. The fixture is what the
- * second set of defaults said; none of it was ever a decision, and it must
- * not keep the newer words off the site.
+ * opened and saved holds the words of that day. Each fixture is what one set
+ * of defaults said where a later one says something else; none of it was ever
+ * a decision, and it must not keep the newer words off the site.
+ *
+ * 2 → 3, December 2026: every page text in Hilman's own voice.
+ * 3 → 4, the same month: Home's Design and Build sheets are a logo and an
+ * invitation he built, and not an invitation and an app.
  */
-const before: Record<string, Record<string, unknown>> = JSON.parse(
-  readFileSync(new URL("./fixtures/profile-defaults-2.json", import.meta.url), "utf8")
-);
+const sets = [2, 3].map((version) => ({
+  version,
+  words: JSON.parse(readFileSync(new URL(`./fixtures/profile-defaults-${version}.json`, import.meta.url), "utf8")) as Record<string, Record<string, unknown>>,
+}));
 
-for (const [slug, words] of Object.entries(before)) {
-  test(`${slug}: words that were only ever the default give way to the new ones`, () => {
-    for (const [key, old] of Object.entries(words)) {
-      assert.notDeepEqual(PROFILE_DEFAULTS[slug][key], old, `${key} was rewritten`);
-      for (const saved of [{ [key]: old }, { [key]: old, profile_version: 2 }]) {
-        assert.deepEqual(resolveProfileData(slug, saved)[key], PROFILE_DEFAULTS[slug][key], `${key}, saved ${"profile_version" in saved ? "in the new Studio" : "before it"}`);
+for (const { version, words: before } of sets) {
+  for (const [slug, words] of Object.entries(before)) {
+    test(`${slug}, version ${version}: words that were only ever the default give way to the new ones`, () => {
+      for (const [key, old] of Object.entries(words)) {
+        assert.notDeepEqual(PROFILE_DEFAULTS[slug][key], old, `${key} was rewritten`);
+        for (const saved of [{ [key]: old }, { [key]: old, profile_version: version }]) {
+          assert.deepEqual(resolveProfileData(slug, saved)[key], PROFILE_DEFAULTS[slug][key], `${key}, saved ${"profile_version" in saved ? "in the new Studio" : "before it"}`);
+        }
       }
+    });
+  }
+
+  test(`and so do they after Studio's form has saved them, with its blank fields (version ${version})`, () => {
+    for (const [slug, words] of Object.entries(before)) {
+      const schema = PAGE_SCHEMAS[slug];
+      const shown = { ...PROFILE_DEFAULTS[slug], ...words };
+      const fields = Object.fromEntries(schema.fields.map((field) => [field.key, readField(shown, field)]));
+      const saved = { ...cleanPageData(schema, fields, {}, Object.keys(PROFILE_DEFAULTS[slug])), profile_version: version };
+      const now = resolveProfileData(slug, saved);
+      for (const key of Object.keys(words)) assert.deepEqual(now[key], PROFILE_DEFAULTS[slug][key], `${slug}.${key}`);
     }
   });
 }
-
-test("and so do they after Studio's form has saved them, with its blank fields", () => {
-  for (const [slug, words] of Object.entries(before)) {
-    const schema = PAGE_SCHEMAS[slug];
-    const shown = { ...PROFILE_DEFAULTS[slug], ...words };
-    const fields = Object.fromEntries(schema.fields.map((field) => [field.key, readField(shown, field)]));
-    const saved = { ...cleanPageData(schema, fields, {}, Object.keys(PROFILE_DEFAULTS[slug])), profile_version: 2 };
-    const now = resolveProfileData(slug, saved);
-    for (const key of Object.keys(words)) assert.deepEqual(now[key], PROFILE_DEFAULTS[slug][key], `${slug}.${key}`);
-  }
-});
 
 test("what the live About page holds since September gives way as well", () => {
   const held = {

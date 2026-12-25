@@ -8,7 +8,7 @@ import { cleanPageData, PAGE_SCHEMAS, readField } from "../components/admin/page
 import { HomeIndex } from "../components/story/home-index";
 import { HomeStory } from "../components/story/home-story";
 import { localTimeLine } from "../components/story/local-time";
-import { formatStoryPhotos, parseInk, parseStoryPhotos, storyPages, storyPrints, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
+import { formatStoryPhotos, parseInk, parseStoryPhotos, storyPages, storyPrints, workRows, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 import { PROFILE_VERSION } from "../lib/profile-version";
 import { publicReaders, READERS_SHOWN_FROM } from "../lib/readers";
@@ -94,7 +94,27 @@ test("every sheet is in the HTML, finished, with one link further in", () => {
     assert.ok(out.includes(`<a href="#${page.id}" class="story-tab">${page.tab}</a>`), "and its tab goes there");
   }
   assert.doesNotMatch(out, /opacity:\s*0|visibility:\s*hidden|display:\s*none/, "nothing is sent hidden");
-  assert.match(out, /target="_blank" rel="noopener noreferrer">Open the invitation<span aria-hidden="true">↗<\/span><span class="sr-only"> \(opens in a new tab\)<\/span>/);
+});
+
+test("a sheet that leads off the site says so", () => {
+  const away = renderToStaticMarkup(h(HomeStory, { pages: storyPages([{ look: "fan", title: "Played here", link: "https://sys-fall-2026.vercel.app", link_label: "Open the invitation" }]) }));
+  assert.match(away, /target="_blank" rel="noopener noreferrer">Open the invitation<span aria-hidden="true">↗<\/span><span class="sr-only"> \(opens in a new tab\)<\/span>/);
+});
+
+test("the sentence and the sheets are about the same three: one designed, one built, one filmed", () => {
+  assert.deepEqual(parseInk(home.statement).filter((part) => part.ink).map((part) => part.text), ["logo", "invitation", "film"]);
+  assert.deepEqual(pages.slice(0, 3).map((page) => [page.tab, page.link]), [["Design", "/works/kidnesia"], ["Build", "/works/see-you-soon"], ["Film", "/works/bundle-of-joy"]]);
+  // See You Soon is a website he wrote, so it never stands for his design work.
+  assert.doesNotMatch(JSON.stringify(home.story[0]), /See You Soon|invitation/);
+});
+
+test("the contents name six works, and a prize stands where the year would", () => {
+  const work = (index: number, extra: Record<string, unknown> = {}) => ({ slug: `w${index}`, title: `Work ${index}`, year: 2026, featured: false, meta: {}, ...extra });
+  const rows = workRows([work(0, { meta: { award: "3rd place, CyberHack 2026" } }), work(1), work(2, { year: null, meta: null }), work(3), work(4), work(5), work(6)] as never);
+  assert.equal(rows.length, 6);
+  assert.deepEqual(rows[0], { href: "/works/w0", label: "Work 0", detail: "3rd place, CyberHack 2026" });
+  assert.deepEqual(rows.slice(1, 3).map((row) => row.detail), ["2026", undefined]);
+  assert.equal(workRows(Array.from({ length: 8 }, (_, index) => work(index, { featured: true })) as never).length, 8, "every pinned one, always");
 });
 
 test("the starting pictures are files this site ships, each described", () => {
