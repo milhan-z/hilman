@@ -46,7 +46,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         tab: "Film",
         look: "film",
         title: "One last walk through the office.",
-        text: "For our volunteer farewell I scanned our office with my phone and turned it into a cloud of points. The film walks you out backwards, so you keep looking at the place while you’re leaving it.",
+        text: "For our volunteer farewell I scanned our office with my phone and turned it into a cloud of points. You walk out of it backwards, past a year of our photos, until the room is real again.",
         result: "",
         link: "/works/bundle-of-joy",
         link_label: "Read the story",

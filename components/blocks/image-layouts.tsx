@@ -63,7 +63,7 @@ export function ImagePresentation({
     case "browser":
       return (
         <figure className="!max-w-none">
-          <BrowserFrame label={typeof data.alt === "string" ? data.alt : undefined}>
+          <BrowserFrame>
             <ZoomableImage item={zoomItem}>
               <Pic
                 src={src}
