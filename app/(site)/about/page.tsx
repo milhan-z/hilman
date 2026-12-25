@@ -5,14 +5,15 @@ import { SectionReveal } from "@/components/motion";
 import { PersonalMoments } from "@/components/personal-moments";
 import { ArrowLink, Button, Kicker } from "@/components/ui";
 import { rolesWithOpenLinks } from "@/lib/about-roles";
-import { getPage, getProjects, load } from "@/lib/data";
+import { getPage, getProjects, getSettings, load } from "@/lib/data";
+import { inScript, personData } from "@/lib/person";
 import { resolveProfileData } from "@/lib/profile";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "About",
-  description: "I was making posters and videos long before I wrote any code. The longer story of Hilman, an Informatics student at ITS in Surabaya.",
+  description: "I was making posters and videos long before I wrote any code. The longer story of Muhammad Hilman Azhar, who studies Informatics at ITS in Surabaya.",
 };
 
 function strings(value: unknown): string[] {
@@ -26,15 +27,22 @@ function text(value: unknown): string | undefined {
 }
 
 export default async function AboutPage() {
-  const [pageRes, projectsRes] = await Promise.all([load(() => getPage("about")), load(getProjects)]);
+  const [pageRes, projectsRes, settingsRes] = await Promise.all([load(() => getPage("about")), load(getProjects), load(getSettings)]);
   if (!pageRes.ok) {
     return <ContentUnavailablePage what="the About page" detail={pageRes.error} />;
   }
   const d = resolveProfileData("about", pageRes.value?.data);
+  const fullName = text(d.full_name);
   const works = projectsRes.ok ? projectsRes.value.map((project) => project.slug) : undefined;
 
   return (
     <div className="mx-auto max-w-wide px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:px-12">
+      {fullName && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: inScript(personData({ name: fullName, socials: settingsRes.ok ? settingsRes.value.socials : [] })) }}
+        />
+      )}
       {/* The old About Me page's title, on the page itself: a yellow rule running into it. */}
       <header className="flex items-center gap-5 sm:gap-8">
         <span aria-hidden className="h-[3px] min-w-8 flex-1 bg-hl" />
@@ -47,6 +55,7 @@ export default async function AboutPage() {
         <AboutSheet
           photo={aboutPhoto(d)}
           caption={text(d.portrait_caption)}
+          fullName={text(d.full_name)}
           lede={text(d.lede)}
           cv={text(d.cv_url)}
           interests={strings(d.interests)}

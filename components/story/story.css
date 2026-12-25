@@ -687,6 +687,10 @@
   font-family: var(--font-hand), cursive;
   font-size: 1.6rem;
   line-height: var(--rule);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
   /* The rules begin where the writing does and go on to the end of the paper,
      so that every line of it stands on one. Drawn as the outside of a border:
      that takes up no room, so the sheet is not measured as taller than its
@@ -696,6 +700,18 @@
 .story-page[data-look="note"] .story-link {
   margin-top: 0;
   line-height: var(--rule);
+}
+
+/* A short phone gets fewer lines of the entry, not a page without its sheets. */
+@media (max-height: 39rem) {
+  .story-page[data-look="note"] .story-text {
+    -webkit-line-clamp: 8;
+  }
+}
+@media (max-height: 37rem) {
+  .story-page[data-look="note"] .story-text {
+    -webkit-line-clamp: 6;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -924,6 +940,21 @@
       animation-range: contain calc(25% + var(--pen) * 5%) contain calc(31% + var(--pen) * 5%);
     }
 
+    /* The words of a sheet go quiet as the next one comes up. Cut through by
+       its edge they looked like a mistake; the pictures only look covered.
+       Not the last sheet's: nothing comes over it, and without a timeline the
+       animation would simply be over, and its words quiet for good. */
+    .story[data-story="stacked"] .story-page:not(:last-child) .story-copy {
+      animation: story-quiet linear both;
+      animation-timeline: var(--story-next);
+      animation-range: entry 24% entry 50%;
+    }
+    @media (min-width: 1024px) {
+      .story[data-story="stacked"] .story-page:not(:last-child) .story-copy {
+        animation-range: entry 10% entry 36%;
+      }
+    }
+
     /* Each sheet's one thing. */
     .story[data-story="stacked"] .story-fan img:nth-child(n + 2) {
       animation: story-fan linear both;
@@ -946,6 +977,11 @@
       animation-range: contain calc(-8% + var(--s) * 28%) contain calc(4% + var(--s) * 28%);
     }
 
+    @keyframes story-quiet {
+      to {
+        opacity: 0.12;
+      }
+    }
     @keyframes story-grow {
       to {
         scale: 1.25 4;

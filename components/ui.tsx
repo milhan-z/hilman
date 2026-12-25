@@ -107,7 +107,7 @@ export function Tag({
   active?: boolean;
 }) {
   const cls = cn(
-    "inline-flex items-center rounded-[4px] border px-2 py-0.5 font-mono text-2xs uppercase tracking-wide transition-colors duration-fast",
+    "inline-flex items-center rounded-[4px] border px-2 py-0.5 text-xs transition-colors duration-fast",
     active
       ? "border-transparent bg-hl text-hl-ink font-semibold"
       : "border-line-strong text-soft hover:border-pen hover:text-pen"
@@ -122,7 +122,7 @@ export function Tag({
   return <span className={cls}>{children}</span>;
 }
 
-/* ── Entry metadata — the mono ledger strip ──────────────── */
+/* ── Entry metadata — one line of plain facts ────────────── */
 
 export function EntryMeta({
   items,
@@ -141,7 +141,7 @@ export function EntryMeta({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-2xs uppercase tracking-wider text-faint tnum",
+        "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-soft tnum",
         className
       )}
     >
@@ -219,7 +219,7 @@ export function Stamp({
   return (
     <span
       className={cn(
-        "inline-flex select-none items-center gap-1 rounded-[3px] border-[1.5px] px-1.5 py-0.5 font-mono text-2xs font-bold uppercase tracking-widest",
+        "inline-flex select-none items-center gap-1 rounded-[3px] border-[1.5px] px-1.5 py-0.5 text-xs font-semibold",
         tones[tone],
         className
       )}
@@ -271,7 +271,7 @@ export function SectionHeading({
   return (
     <div className="rule-baseline mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
       <div className="flex items-end gap-3">
-        <span className="font-mono text-sm font-semibold text-pen tnum" aria-hidden>
+        <span className="text-sm font-semibold text-pen tnum" aria-hidden>
           {index}
         </span>
         {/* leading-none is right for the single line this usually is, and wrong

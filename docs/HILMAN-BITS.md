@@ -96,6 +96,9 @@ because of how it does it:
   offset change.
 - **One moving thing per sheet, and it is always the work**: the pictures
   spread, the prize photo lands, the clip comes closer, the stamps are pressed.
+- **Words are never cut in half.** As the next sheet comes up, the words of the
+  one below go quiet before its edge reaches them. The pictures only look
+  covered.
 - **The plain page comes first.** Reduced motion, print, a window under 34rem
   tall, and words that do not fit one screen (large system text, a long title,
   a longer list on the yellow page; `StoryGuard` measures it) get an ordinary

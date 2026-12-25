@@ -27,15 +27,15 @@ const fraunces = Fraunces({
 });
 const inter = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 /*
- * All four faces stay preloaded, and that was measured rather than assumed.
- * Dropping the preload on the handwriting and the ledger type looked like an
- * easy 115 KB off the front of every visit, but both are on the first screen
- * of every page — the kicker above each title is Caveat — so the browser only
- * found them at first layout and held that first paint for them. Lighthouse
- * put First Contentful Paint at 1.8 s instead of 0.9 s on a mobile profile.
+ * The three faces of the site stay preloaded, and that was measured rather
+ * than assumed. Dropping the preload on the handwriting looked like an easy
+ * saving on every visit, but it is on the first screen of every page, so the
+ * browser only found it at first layout and held that first paint for it.
+ * Lighthouse put First Contentful Paint at 1.8 s instead of 0.9 s on a mobile
+ * profile. The fourth is for code: a page without any never asks for it.
  */
 const caveat = Caveat({ subsets: ["latin"], variable: "--font-hand", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

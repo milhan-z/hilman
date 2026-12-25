@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { closerWidth } from "../lib/closer";
 
 /**
  * Clicking a photograph opens it.
@@ -204,6 +205,21 @@ test("small print can be read: the photograph comes closer, and Escape first goe
   assert.match(lb, /aria-label=\{zoom \? "See the whole picture" : "Look closer"\}/, "a button, so it does not take a mouse or a finger");
   assert.match(lb, /event\.key === "Escape"[\s\S]{0,160}zoom \? setZoom\(null\) : onClose\(\)/);
   assert.match(lb, /if \(!start \|\| zoom\) return;/, "a finger that moves the photograph does not turn the page");
+});
+
+test("closer is really closer, and stays in the middle", () => {
+  // A mockup of 1,200 px opened at 1,024 on a laptop came "closer" by 17%,
+  // against the left edge, with an empty strip beside it.
+  assert.equal(closerWidth(1024, 1200, 1440), 1024 * 1.8, "at least nearly twice as large, even if it has to be drawn larger than it is");
+  assert.equal(closerWidth(1000, 2400, 1440), 2400, "its own size when that is more");
+  assert.equal(closerWidth(600, 4000, 1440), 1800, "and never more than three times");
+  assert.equal(closerWidth(366, 1920, 390), 366 * 3);
+  assert.equal(closerWidth(366, 400, 390), 366 * 2.5, "a phone needs more");
+  assert.equal(closerWidth(500, 500, 1440), 0, "a picture that is shown in full size already has nothing more to give");
+  assert.equal(closerWidth(500, 0, 1440), 0, "nothing until it has loaded");
+  const lb = code(LIGHTBOX);
+  assert.match(lb, /zoom \? "flex overflow-auto overscroll-contain"/);
+  assert.match(lb, /zoom \? "m-auto max-w-none shrink-0 cursor-zoom-out"/, "in the middle when it is narrower than the window, reachable to its edges when it is not");
 });
 
 /* ── motion, and what it costs ────────────────────────────── */

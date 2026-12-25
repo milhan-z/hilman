@@ -168,7 +168,8 @@ export function storyPages(rows: unknown, note?: JournalPost | null): StoryPage[
       id,
       tab,
       title,
-      text: string(row.text) || firstWords(borrowed?.excerpt),
+      // All of it: this sheet has no picture, and the question comes last.
+      text: string(row.text) || firstWords(borrowed?.excerpt, 280, 280),
       result: string(row.result),
       link: string(row.link) || (borrowed ? `/journal/${borrowed.slug}` : ""),
       linkLabel: string(row.link_label) || (borrowed ? "Read this note" : "See more"),

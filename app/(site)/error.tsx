@@ -26,7 +26,7 @@ export default function SiteError({
 
   return (
     <div className="mx-auto max-w-prose px-5 py-24 sm:px-8">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-red">
+      <p className="text-sm font-semibold text-red">
         Content unavailable
       </p>
       <h1 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
@@ -37,7 +37,7 @@ export default function SiteError({
         an empty shelf. The work is still there.
       </p>
       {error.digest && (
-        <p className="mt-3 font-mono text-xs text-faint">Reference: {error.digest}</p>
+        <p className="mt-3 text-xs text-faint tnum">Reference: {error.digest}</p>
       )}
       <div className="mt-8 flex flex-wrap gap-3">
         <button

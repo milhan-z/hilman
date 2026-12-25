@@ -292,7 +292,7 @@ test("only what is cheap moves, and it is always an animation tied to the scroll
     }
   }
   const animated = css.match(/animation: story-[\w-]+ linear both;/g) ?? [];
-  const timed = css.match(/animation: story-[\w-]+ linear both;\s*animation-timeline: (--story-open|var\(--story-line\));/g) ?? [];
+  const timed = css.match(/animation: story-[\w-]+ linear both;\s*animation-timeline: (--story-open|var\(--story-(?:line|next)\));/g) ?? [];
   assert.equal(timed.length, animated.length);
 });
 
@@ -375,6 +375,27 @@ test("a pinned work really comes to the front", () => {
 
 test("a reader count is shown once it says something", () => {
   assert.equal(publicReaders(3), null);
+  assert.equal(publicReaders(20), null, "twenty reads as nobody");
   assert.equal(publicReaders(null), null);
   assert.equal(publicReaders(READERS_SHOWN_FROM), `${READERS_SHOWN_FROM} readers`);
+});
+
+test("the note on Home asks the entry's question, not only its first sentence", () => {
+  // Cut after one sentence it said "I came to a lecture" on a whole page of
+  // empty lines, and the question that makes somebody open it was gone.
+  const excerpt = "I came to a guest lecture expecting another discussion about how powerful AI has become. Instead, I left thinking about something much closer to myself: if AI can code, what are we still supposed to learn?";
+  const [page] = storyPages([{ tab: "Write", look: "note" }], { ...note, excerpt });
+  assert.equal(page.text, excerpt);
+  const [long] = storyPages([{ tab: "Write", look: "note" }], { ...note, excerpt: `${"word ".repeat(100)}end.` });
+  assert.ok(long.text.length <= 281 && long.text.endsWith("word…"), "but never more than a page of it");
+  assert.match(css, /\.story-page\[data-look="note"\] \.story-text \{[^}]*-webkit-line-clamp: \d/, "a short window shows fewer lines of it");
+});
+
+test("the words of a covered sheet go quiet before the next one cuts through them", () => {
+  // Caught halfway, a heading was sliced by the sheet that came over it. Five
+  // of ten visitors took that for a mistake.
+  assert.match(css, /\.story-page:not\(:last-child\) \.story-copy \{\s*animation: story-quiet linear both;\s*animation-timeline: var\(--story-next\);/);
+  assert.match(css, /@keyframes story-quiet \{\s*to \{\s*opacity: 0\.\d+;/, "only quieter, so the keyboard still finds them");
+  const two = renderToStaticMarkup(h(HomeStory, { headline: "I make things.", pages: storyPages([{ tab: "One", title: "One" }, { tab: "Two", title: "Two" }], null) }));
+  assert.equal(two.match(/--story-next:--story-1/g)?.length, 1, "each sheet knows the one that covers it, and the last one has none");
 });

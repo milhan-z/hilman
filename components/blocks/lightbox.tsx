@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { mediaSrc } from "@/lib/cloudinary";
+import { closerWidth } from "@/lib/closer";
 import { cn } from "@/lib/utils";
 
 /**
@@ -137,8 +138,7 @@ export function Lightbox({
     stage.current.scrollLeft = zoom.x * photo.current.offsetWidth - stage.current.clientWidth / 2;
     stage.current.scrollTop = zoom.y * photo.current.offsetHeight - stage.current.clientHeight / 2;
   }, [zoom]);
-  /** Its own size, or on a small screen two and a half times what fits. */
-  const near = (width: number) => Math.max(Math.min(photo.current?.naturalWidth ?? 0, width * 3), window.innerWidth < 640 ? width * 2.5 : 0);
+  const near = (width: number) => closerWidth(width, photo.current?.naturalWidth ?? 0, window.innerWidth);
   const look = (clientX?: number, clientY?: number) => {
     if (zoom || !photo.current) return setZoom(null);
     const box = photo.current.getBoundingClientRect();
@@ -317,7 +317,7 @@ export function Lightbox({
       }}
     >
       <div className="flex shrink-0 items-center justify-between gap-3">
-        <p className="font-mono text-xs uppercase tracking-wide text-cream">
+        <p className="text-sm text-cream tnum">
           {many ? `${index + 1} / ${items.length}` : ""}
         </p>
         {closer && (
@@ -350,7 +350,7 @@ export function Lightbox({
       <div className="relative min-h-0 flex-1">
         <div
           ref={stage}
-          className={cn("h-full py-3", zoom ? "overflow-auto overscroll-contain" : "flex items-center justify-center")}
+          className={cn("h-full py-3", zoom ? "flex overflow-auto overscroll-contain" : "flex items-center justify-center")}
           onClick={(event) => {
             if (event.target === event.currentTarget) onClose();
           }}
@@ -363,11 +363,11 @@ export function Lightbox({
             key={index}
             src={src}
             alt={item.alt}
-            onLoad={(event) => setCloser(near(event.currentTarget.offsetWidth) > event.currentTarget.offsetWidth * 1.15)}
+            onLoad={(event) => setCloser(near(event.currentTarget.offsetWidth) > 0)}
             onClick={(event) => closer && look(event.clientX, event.clientY)}
             // Fits the box without cropping and without stretching — the whole
             // point of opening it was to see the photograph, all of it.
-            className={cn("lightbox-photo-in rounded-sm", zoom ? "max-w-none cursor-zoom-out" : "max-h-full min-h-0 w-auto max-w-full object-contain", closer && !zoom && "cursor-zoom-in")}
+            className={cn("lightbox-photo-in rounded-sm", zoom ? "m-auto max-w-none shrink-0 cursor-zoom-out" : "max-h-full min-h-0 w-auto max-w-full object-contain", closer && !zoom && "cursor-zoom-in")}
             style={zoom ? { width: zoom.width } : undefined}
           />
         </div>

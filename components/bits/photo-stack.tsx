@@ -109,7 +109,7 @@ export function PhotoStack({ items }: { items: PhotoStackItem[] }) {
         <div>
           <div aria-hidden className="bits-photo-words">
             {count > 1 && (
-              <p className="font-mono text-2xs uppercase tracking-widest text-faint">
+              <p className="text-sm text-soft tnum">
                 <span data-bits-pile="count">1</span> / {count}
               </p>
             )}
