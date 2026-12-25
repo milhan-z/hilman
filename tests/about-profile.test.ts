@@ -99,7 +99,8 @@ test("the card: the photo on its yellow block, the greeting signed in red, and t
 test("on the paper: the story in handwriting, the note in red, curiosity and experience beside them", () => {
   const out = sheet();
   assert.match(out, /<section aria-labelledby="about-hello" class="[^"]*grid/, "named by the card");
-  assert.match(out, /<div class="[^"]*font-hand[^"]*text-cream-ink[^"]*"><p>My days move between/);
+  const hand = out.match(/<div class="[^"]*font-hand[^"]*text-cream-ink[^"]*">(<p>[\s\S]*?<\/p>)<\/div>/)?.[1] ?? "";
+  assert.deepEqual([...hand.matchAll(/<p>([^<]*)<\/p>/g)].map((p) => p[1]), about.story, "his story, a paragraph for each one he wrote");
   assert.match(out, /<p class="[^"]*font-hand[^"]*text-cream-red[^"]*">The people are part of the story, too\.<\/p>/);
   assert.match(out, /<h3 id="about-experience"[^>]*><span aria-hidden="true" class="absolute[^"]*-z-10"><span class="bits-draw-holder"><span aria-hidden="true" data-trigger="view" class="bits-brush bits-marker text-hl"/, "the marker, waiting for the screen");
   assert.match(out, /<p class="text-sm italic text-cream-soft">July 2023 – July 2024<\/p>/);

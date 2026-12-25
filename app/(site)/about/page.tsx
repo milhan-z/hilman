@@ -12,7 +12,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Meet Hilman: an Informatics student at ITS exploring design, media, code, and the things we make together.",
+  description: "I was making posters and videos long before I wrote any code. The longer story of Hilman, an Informatics student at ITS in Surabaya.",
 };
 
 function strings(value: unknown): string[] {

@@ -38,11 +38,11 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Hilman — Design, media & code",
-    template: "%s — Hilman.",
+    default: "Hilman · Design, film & code",
+    template: "%s · Hilman.",
   },
   description:
-    "Meet Hilman, an Informatics student at ITS exploring design, film, photography, motion, and code. Work, notes, and things made together.",
+    "I’m Hilman, an Informatics student at ITS in Surabaya. I design interfaces, build them, and edit videos. This notebook is where all of it ends up.",
   openGraph: {
     siteName: SITE_NAME,
     type: "website",

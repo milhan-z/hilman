@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "Hilman — Design, media & code";
+export const alt = "Hilman · Design, film & code";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -50,7 +50,7 @@ export default function OgImage() {
           />
         </div>
         <div style={{ display: "flex", marginTop: 20, fontSize: 40, color: "#a3a097" }}>
-          design · media · code — made with curiosity
+          I design interfaces, build them, and edit videos.
         </div>
         <div
           style={{

@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Works",
-  description: "Design, film, photography, and code by Hilman, with the process and thinking behind each project.",
+  description: "Films, interfaces and code I made or helped make, each with my part in it and the story of how it came together.",
   // ?stream= and ?tag= are views of this one page, not pages of their own.
   alternates: { canonical: "/works" },
 };
@@ -47,8 +47,9 @@ export default async function WorksPage() {
           </div>
         </div>
         <p className="text-lg text-pretty leading-relaxed text-soft">
-          Looking for one thing? Pick code, film or design below. Each page tells
-          what my part was and how it was made.
+          Looking for something specific? Pick code, film or design below. On each
+          page you’ll find what my part was, how it came together, and usually
+          something that went wrong.
         </p>
       </header>
 

@@ -63,5 +63,5 @@ export const DEFAULT_SHARE_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "Hilman — Design, media & code",
+  alt: "Hilman · Design, film & code",
 };
