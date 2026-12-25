@@ -232,6 +232,14 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
           { key: "link_label", label: "Words on the link", placeholder: "How it went" },
         ],
       },
+      {
+        group: "What you work with",
+        kind: "stringList",
+        key: "tools",
+        label: "Tools",
+        itemLabel: "Line",
+        hint: "One line per field, like “Design: Figma, Illustrator”. Only what you would be happy to be asked about.",
+      },
       { group: "The people around you", kind: "text", key: "community_heading", label: "Heading" },
       {
         kind: "longtext",

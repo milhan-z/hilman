@@ -21,6 +21,7 @@ import {
 import { BLOCK_HINTS, type BlockType } from "../lib/types";
 import { parseStudioJson, type ImportOutcome } from "../lib/studio-import";
 import { convertHtmlToBlocks } from "../lib/studio-import-html";
+import { galleryItems } from "../components/blocks/gallery/shared";
 import { fanGeometry } from "../components/blocks/gallery/stack";
 import { parseMarkdownDocument } from "../lib/studio-import-markdown";
 
@@ -522,4 +523,21 @@ test("the desktop fan overlaps through the middle, not from a shared top edge", 
   const stack = code("components/blocks/gallery/stack.tsx");
   assert.match(stack, /sm:items-center/);
   assert.ok(!stack.includes("sm:items-start"), "the old top alignment is gone");
+});
+
+test("a gallery picture that was saved with its size keeps the room for it free", () => {
+  const items = galleryItems({ items: [{ src: "/long.webp", alt: "", width: 1200, height: 2032 }, { src: "/unknown.webp", alt: "" }, { src: "/odd.webp", alt: "", width: "wide", height: 3 }] });
+  assert.deepEqual(items.map((item) => [item.width, item.height]), [[1200, 2032], [undefined, undefined], [undefined, undefined]]);
+  const grid = readFileSync(new URL("../components/blocks/gallery/grid.tsx", import.meta.url), "utf8");
+  assert.match(grid, /item\.width \?\? 1200/, "two across, where every picture keeps its own shape");
+});
+
+test("the reading line at the top never lies over an opened picture", () => {
+  const layer = (path: string) => Number(readFileSync(new URL(path, import.meta.url), "utf8").match(/\bfixed inset-[^"]*?z-\[?(\d+)\]?/)?.[1]);
+  assert.ok(layer("../components/scroll-progress.tsx") < layer("../components/blocks/lightbox.tsx"));
+});
+
+test("a piece of code that is wider than a phone can be scrolled with the keyboard", () => {
+  const renderer = readFileSync(new URL("../components/blocks/renderer.tsx", import.meta.url), "utf8");
+  assert.match(renderer, /<pre\s+tabIndex=\{0\}\s+role="region"\s+aria-label=/);
 });

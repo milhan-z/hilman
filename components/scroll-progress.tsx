@@ -48,7 +48,7 @@ export function ScrollProgress() {
     <div
       ref={bar}
       aria-hidden
-      className="scroll-progress fixed inset-x-0 top-0 z-[200] h-[2px] origin-left bg-gradient-to-r from-pen to-pen-deep shadow-glow"
+      className="scroll-progress fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-pen to-pen-deep shadow-glow"
     />
   );
 }

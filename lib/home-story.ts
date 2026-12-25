@@ -39,7 +39,7 @@ export const STORY_LOOK_CHOICES: Record<StoryLook, { label: string; hint: string
   },
   film: {
     label: "A short video, or one wide picture",
-    hint: "The first video plays on wide screens, with the first picture shown before it starts. A second video and picture are used on phones.",
+    hint: "The first video plays on wide screens, with the first picture shown before it starts. A second video and picture are used on phones. One picture more goes on the card beside your portrait.",
   },
   stamps: {
     label: "Up to three stamps",
@@ -195,13 +195,16 @@ export interface StoryPrint extends StoryPhoto {
 /**
  * What lies around his portrait on the first screen: the picture of each of
  * the first three sheets that show work, leading down to that sheet. A film
- * lends its still; nothing plays before anybody has scrolled.
+ * lends a still, since nothing plays before anybody has scrolled: one of its
+ * own when the sheet has more stills than clips, for a frame that is good to
+ * look at on a whole screen can be a riddle on a small card.
  */
 export function storyPrints(pages: StoryPage[]): StoryPrint[] {
   return pages
     .filter((page) => page.look === "fan" || page.look === "screen" || page.look === "film")
     .flatMap((page) => {
-      const still = page.photos.find((photo) => !isClip(photo.src));
+      const stills = page.photos.filter((photo) => !isClip(photo.src));
+      const still = stills[page.photos.length - stills.length] ?? stills[0];
       return still ? [{ ...still, label: page.tab, href: `#${page.id}` }] : [];
     })
     .slice(0, 3);

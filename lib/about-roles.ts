@@ -33,3 +33,14 @@ export function rolesWithOpenLinks<Row extends { text: string; link?: string } =
     .filter((row): row is Row => Boolean(row) && typeof row.text === "string" && Boolean(row.text.trim()))
     .map((row) => (row.link && works && !opens(row.link, works) ? { ...row, link: undefined } : row));
 }
+
+/** One line of "What I work with": "Code: Next.js, React". Without a colon it is only the names. */
+export interface AboutTools {
+  field: string;
+  names: string;
+}
+
+export function toolLine(line: string): AboutTools {
+  const at = line.indexOf(":");
+  return at < 0 ? { field: "", names: line.trim() } : { field: line.slice(0, at).trim(), names: line.slice(at + 1).trim() };
+}

@@ -61,6 +61,8 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
           // The same steps cut upright, for phones.
           "/works/bundle-of-joy/room-tall.mp4",
           "/works/bundle-of-joy/room-tall-poster.webp",
+          // For the card beside his portrait, where that room is a riddle.
+          "/works/bundle-of-joy/card.webp",
         ].join("\n"),
       },
       {
@@ -144,6 +146,12 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
       { year: "July 2023 – July 2024", text: "Coordinator of Daarul Rahman III Media", place: "Daarul Rahman III, an Islamic boarding school in Depok" },
       { year: "July 2023 – July 2024", text: "Islamic Religious Education Teacher", place: "Daarul Rahman III, Depok" },
       { year: "June 2021 – June 2023", text: "Graphic Design and Editing", place: "Daarul Rahman III Media" },
+    ],
+    // Only what the works on the site were made with.
+    tools: [
+      "Code: Next.js, React, TypeScript, Tailwind CSS, Laravel, MySQL, Supabase",
+      "Design: Figma, Illustrator, Photoshop",
+      "Film: Premiere Pro, After Effects, Blender",
     ],
     focus: ["Graphic design & visual communication", "Video editing & motion", "Photography & storytelling", "Web & creative coding"],
     community_heading: "I didn’t make most of this alone.",
