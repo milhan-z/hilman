@@ -97,6 +97,11 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
     // In red at the end of the story, just above the people section — whose
     // kicker therefore no longer says the same thing.
     personal_note: "The people are part of the story, too.",
+    // Both with a team, as the works they lead to say.
+    prizes: [
+      { rank: "1st", text: "Graphic design, Nufian Creative League 2024", place: "With KidNesia, a children’s brand that three of us made up.", link: "/works/kidnesia", link_label: "See KidNesia" },
+      { rank: "3rd", text: "CyberHack 2026", place: "With BatchNexus, which was also named Most Enterprise-Ready Solution.", link: "/works/batchnexus", link_label: "Read about BatchNexus" },
+    ],
     // What he did at ITS Global Engagement is from his own monthly reports;
     // the roles before it are from his old About Me page.
     timeline: [

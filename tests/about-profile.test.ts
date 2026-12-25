@@ -127,7 +127,7 @@ test("a role does not lead to a work that is not on the site", () => {
   assert.deepEqual(rolesWithOpenLinks(roles, ["studio"]).map((role) => role.link), [undefined, "/works?stream=film", "https://its.ac.id", undefined]);
   assert.deepEqual(rolesWithOpenLinks(roles, ["camp"]).map((role) => role.link)[0], "/works/camp");
   assert.deepEqual(rolesWithOpenLinks([null, { text: " " }, { year: "2026" }, { text: "E" }], []).map((role) => role.text), ["E"], "a row without a role is not one");
-  assert.match(page, /rolesWithOpenLinks\(d\.timeline, /);
+  assert.match(page, /rolesWithOpenLinks\(d\.timeline, works\)/);
 });
 
 test("his two roles at ITS Global Engagement say what he did there", () => {
@@ -140,6 +140,18 @@ test("his two roles at ITS Global Engagement say what he did there", () => {
     const work = role.link.match(/^\/works\/([a-z0-9-]+)$/)?.[1];
     if (work) assert.ok(existsSync(new URL(`../public/works/${work}`, import.meta.url)), `${work} has its pictures here`);
   }
+});
+
+test("what he won stands right under his story, the place first, and leads to the work", () => {
+  const out = sheet(live, { prizes: about.prizes });
+  assert.ok(out.indexOf('id="about-awards"') > out.indexOf(live.personal_note.slice(0, 20)), "after his own words…");
+  assert.ok(out.indexOf('id="about-awards"') < out.indexOf('id="focus-heading"'), "…and before the long list of roles, on a phone too");
+  assert.deepEqual([...out.matchAll(/<span class="[^"]*font-hand[^"]*text-cream-red[^"]*">(\d(?:st|nd|rd))<\/span>/g)].map((match) => match[1]), about.prizes.map((prize: { rank: string }) => prize.rank));
+  for (const prize of about.prizes) assert.ok(out.includes(`href="${prize.link}"`), prize.text);
+  assert.ok(!sheet().includes("about-awards"), "nothing won, nothing said");
+  // Only what the works say themselves: both were won with a team.
+  assert.deepEqual(about.prizes.map((prize: { link: string }) => prize.link), ["/works/kidnesia", "/works/batchnexus"]);
+  assert.match(page, /prizes=\{rolesWithOpenLinks\(d\.prizes, works\)\}/, "and none leads to a work that is not on the site");
 });
 
 test("no software", () => {
@@ -191,7 +203,7 @@ test("the page: the old title, the sheet, then the rest of the notebook's About"
 
 test("the Studio edits every part of it", () => {
   const fields = new Map(PAGE_SCHEMAS.about.fields.map((f) => [f.key, f]));
-  for (const key of ["portrait_cutout", "lede", "interests", "story", "personal_note", "focus", "timeline", "community_story", "moments"]) {
+  for (const key of ["portrait_cutout", "lede", "interests", "story", "personal_note", "prizes", "focus", "timeline", "community_story", "moments"]) {
     assert.ok(fields.has(key), key);
   }
   assert.match(fields.get("lede")?.hint ?? "", /no need to say your name again/i);

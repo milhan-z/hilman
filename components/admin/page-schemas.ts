@@ -169,6 +169,23 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         hint: "One short line in your own voice, written in red at the end of your story.",
       },
       {
+        group: "Awards",
+        kind: "objectList",
+        key: "prizes",
+        label: "Awards",
+        itemLabel: "Award",
+        hint: "The one you would mention first goes on top.",
+        foldUnder: ["text"],
+        foldDetail: ["rank"],
+        columns: [
+          { key: "rank", label: "Which place", placeholder: "1st" },
+          { key: "text", label: "What for", placeholder: "Graphic design, Nufian Creative League 2024" },
+          { key: "place", label: "What won it", placeholder: "With KidNesia, a children’s brand", hint: "Say so when it was a team." },
+          { key: "link", label: "Where the link goes", placeholder: "/works/… or https://…" },
+          { key: "link_label", label: "Words on the link", placeholder: "See KidNesia" },
+        ],
+      },
+      {
         group: "Where your curiosity goes",
         kind: "stringList",
         key: "focus",
