@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { mockJournal, mockPages, mockProjects, mockSettings, mockTags } from "./mock";
 import { isPublicJournalPost, isPublicProject, sanitizePublicSettings } from "./content-quality";
+import { withDraft } from "./draft-copy";
 import { curatedOrder } from "./works-order";
 import { resolveProfileData } from "./profile";
 import { createPublicClient } from "./supabase/public";
@@ -168,7 +169,7 @@ const getPublicProjects = cache(async (): Promise<Project[]> => {
       getReadCounts(),
     ]);
     const rows = (unwrap("works", res) ?? []).map((row: any) => ({ ...row, tags: mapTags(row) }));
-    projects = withReads("project", await withBlocks("project", rows), reads);
+    projects = withReads("project", withDraft(await withBlocks("project", rows)), reads);
   }
   return projects.filter(isPublicProject).sort(curatedOrder);
 });

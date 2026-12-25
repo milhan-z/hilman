@@ -1,0 +1,255 @@
+{
+ "works": {
+  "studio": {
+   "thumbnail_public_id": "/works/studio/card.webp",
+   "cover_public_id": "/works/studio/cover.webp",
+   "meta": {
+    "role": "Idea, design and code"
+   },
+   "insert": [
+    {
+     "after": "320091a9-ca78-467d-99f9-a0f4459b9373",
+     "id": "5ee50000-0000-4000-8000-0000000a0001",
+     "type": "image",
+     "data": {
+      "src": "/works/studio/edit.webp",
+      "width": 1600,
+      "height": 1000,
+      "layout": "full",
+      "alt": "The Studio editor on a laptop: a menu on the left, the page of the work Roll Call in the middle, written straight onto the page, and its details on the right",
+      "caption": "writing straight onto the page, with the details beside it"
+     }
+    }
+   ]
+  },
+  "patungapp": {
+   "thumbnail_public_id": "/works/patungapp/card.webp",
+   "cover_public_id": "/works/patungapp/cover.webp"
+  },
+  "myits-merch": {
+   "thumbnail_public_id": "/works/myits-merch/card.webp",
+   "cover_public_id": "/works/myits-merch/cover.webp"
+  },
+  "batchnexus": {
+   "thumbnail_public_id": "/works/batchnexus/card.webp",
+   "cover_public_id": "/works/batchnexus/cover.webp",
+   "subtitle": "Finds any batch in a factory, whoever is asking",
+   "meta": {
+    "award": "3rd place, CyberHack 2026"
+   }
+  },
+  "bundle-of-joy": {
+   "thumbnail_public_id": "/works/bundle-of-joy/card.webp"
+  },
+  "roll-call": {
+   "thumbnail_public_id": "/works/roll-call/card.webp"
+  },
+  "2112": {
+   "thumbnail_public_id": "/works/2112/card.webp"
+  },
+  "volunteer-profile-video": {
+   "thumbnail_public_id": "/works/volunteer-profile-video/card.webp"
+  },
+  "kidnesia": {
+   "thumbnail_public_id": "/works/kidnesia/card.webp",
+   "meta": {
+    "award": "1st place, Nufian Creative League"
+   }
+  }
+ },
+ "added": [
+  {
+   "id": "5ee50000-0000-4000-8000-000000002026",
+   "slug": "see-you-soon",
+   "title": "See You Soon",
+   "subtitle": "A farewell invitation that starts when you press Play",
+   "excerpt": "The international students of Fall 2026 were going home. So I turned the invitation to their farewell into a small life-sim game, with the rundown, the map and the RSVP inside.",
+   "stream": "digital-lab",
+   "year": 2026,
+   "status": "published",
+   "featured": false,
+   "sort_order": 1,
+   "thumbnail_public_id": "/works/see-you-soon/card.webp",
+   "cover_public_id": "/works/see-you-soon/cover.webp",
+   "published_at": "2026-12-25T00:00:00Z",
+   "meta": {
+    "role": "The interface, the animation and the code",
+    "tools": [
+     "Next.js 15",
+     "TypeScript",
+     "CSS",
+     "Google Apps Script",
+     "Google Sheets"
+    ],
+    "client": "ITS Global Engagement, farewell of the Fall 2026 international students, 19 December 2026",
+    "links": [
+     {
+      "label": "Open the invitation",
+      "url": "https://sys-fall-2026.vercel.app"
+     },
+     {
+      "label": "Source code",
+      "url": "https://github.com/milhan-z/sys-fall-2026"
+     }
+    ]
+   },
+   "tags": [],
+   "blocks": [
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "See You Soon is the farewell party for the international students at ITS. I made its invitation twice in 2026. In June it was a little world of pixel blocks. In December it became a life-sim game."
+     },
+     "id": "5ee50000-0000-4000-8000-000000000000",
+     "position": 0
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "But an invitation also has a boring job. People open it to find out when it is, where it is and what to wear, and then they have to tell you if they’re coming. If the game gets in the way of that, it’s a bad invitation."
+     },
+     "id": "5ee50000-0000-4000-8000-000000000001",
+     "position": 1
+    },
+    {
+     "type": "heading",
+     "data": {
+      "level": 2,
+      "text": "It starts with a loading screen"
+     },
+     "id": "5ee50000-0000-4000-8000-000000000002",
+     "position": 2
+    },
+    {
+     "type": "loop-clip",
+     "data": {
+      "src": "/works/see-you-soon/opening.mp4",
+      "fit": "cover",
+      "layout": "phone",
+      "caption": "the opening, only without the song"
+     },
+     "id": "5ee50000-0000-4000-8000-000000000003",
+     "position": 3
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "And it’s a real one. While the pictures and the song are still downloading, you get flashbacks of the semester: O-Week, Global Night, the cultural camp, Sports Day, Bromo. Under them it tells you what it’s busy with. At some point it’s *frying pisang goreng*."
+     },
+     "id": "5ee50000-0000-4000-8000-000000000004",
+     "position": 4
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "So the wait is already part of the party. And once you press Play, everything is there, and nothing pops in late."
+     },
+     "id": "5ee50000-0000-4000-8000-000000000005",
+     "position": 5
+    },
+    {
+     "type": "heading",
+     "data": {
+      "level": 2,
+      "text": "What you need is one tap away"
+     },
+     "id": "5ee50000-0000-4000-8000-000000000006",
+     "position": 6
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "Behind Play there are four buttons: Details, Rundown, Venue and RSVP. The dress code was *Main Character Energy*, which nobody can really explain. So you flip through five outfits instead, the way you’d pick a character."
+     },
+     "id": "5ee50000-0000-4000-8000-000000000007",
+     "position": 7
+    },
+    {
+     "type": "image",
+     "data": {
+      "src": "/works/see-you-soon/day.webp",
+      "width": 1600,
+      "height": 1000,
+      "layout": "full",
+      "alt": "Three phone screens of the invitation: a card with the date, the time, the dress code and the place, a character in an evening gown to flip through, and the rundown with the finished parts ticked and one marked Now",
+      "caption": "in the middle of the party, it knew where we were"
+     },
+     "id": "5ee50000-0000-4000-8000-000000000008",
+     "position": 8
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "The rundown looks at the clock in Surabaya. On the day itself it ticked off what was done and marked what was going on right then, for whoever came late."
+     },
+     "id": "5ee50000-0000-4000-8000-000000000009",
+     "position": 9
+    },
+    {
+     "type": "heading",
+     "data": {
+      "level": 2,
+      "text": "Saying yes, without leaving"
+     },
+     "id": "5ee50000-0000-4000-8000-000000000010",
+     "position": 10
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "In June, the RSVP button still sent you to a separate form. This time you stay inside. A yes takes three short steps. A no only takes your name, your study program and, if you like, a note for the others."
+     },
+     "id": "5ee50000-0000-4000-8000-000000000011",
+     "position": 11
+    },
+    {
+     "type": "image",
+     "data": {
+      "src": "/works/see-you-soon/rsvp.webp",
+      "width": 1600,
+      "height": 1000,
+      "layout": "full",
+      "alt": "Three phone screens: the question Will you join us with a yes and a no, the thank-you card after a yes with a green Happy badge, and the one after a no with a blue Sad badge",
+      "caption": "watch the little badge in the corner"
+     },
+     "id": "5ee50000-0000-4000-8000-000000000012",
+     "position": 12
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "Every answer lands in the next empty row of the committee’s Google Sheet. If the sheet can’t be reached, the server keeps the answer in its log, so nobody gets lost."
+     },
+     "id": "5ee50000-0000-4000-8000-000000000013",
+     "position": 13
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "And the badge in the corner has a mood. It starts at *Fine*. Say yes and it turns *Happy*. Say no and it’s *Sad*, but it does thank you for telling us."
+     },
+     "id": "5ee50000-0000-4000-8000-000000000014",
+     "position": 14
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "The party was on 19 December. The RSVP is closed now, but the invitation still opens. Turn your sound on."
+     },
+     "id": "5ee50000-0000-4000-8000-000000000015",
+     "position": 15
+    },
+    {
+     "type": "button",
+     "data": {
+      "label": "Open the invitation",
+      "href": "https://sys-fall-2026.vercel.app",
+      "variant": "pen"
+     },
+     "id": "5ee50000-0000-4000-8000-000000000016",
+     "position": 16
+    }
+   ]
+  }
+ ]
+}
