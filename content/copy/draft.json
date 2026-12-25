@@ -28,14 +28,17 @@
    ]
   },
   "patungapp": {
+   "sort_order": 50,
    "thumbnail_public_id": "/works/patungapp/card.webp",
    "cover_public_id": "/works/patungapp/cover.webp"
   },
   "myits-merch": {
+   "sort_order": 90,
    "thumbnail_public_id": "/works/myits-merch/card.webp",
    "cover_public_id": "/works/myits-merch/cover.webp"
   },
   "batchnexus": {
+   "sort_order": 30,
    "thumbnail_public_id": "/works/batchnexus/card.webp",
    "cover_public_id": "/works/batchnexus/cover.webp",
    "subtitle": "Finds any batch in a factory, whoever is asking",
@@ -44,18 +47,23 @@
    }
   },
   "bundle-of-joy": {
+   "sort_order": 20,
    "thumbnail_public_id": "/works/bundle-of-joy/card.webp"
   },
   "roll-call": {
+   "sort_order": 60,
    "thumbnail_public_id": "/works/roll-call/card.webp"
   },
   "2112": {
+   "sort_order": 70,
    "thumbnail_public_id": "/works/2112/card.webp"
   },
   "volunteer-profile-video": {
+   "sort_order": 80,
    "thumbnail_public_id": "/works/volunteer-profile-video/card.webp"
   },
   "kidnesia": {
+   "sort_order": 40,
    "thumbnail_public_id": "/works/kidnesia/card.webp",
    "meta": {
     "award": "1st place, Nufian Creative League"
@@ -73,7 +81,7 @@
    "year": 2026,
    "status": "published",
    "featured": false,
-   "sort_order": 1,
+   "sort_order": 10,
    "thumbnail_public_id": "/works/see-you-soon/card.webp",
    "cover_public_id": "/works/see-you-soon/cover.webp",
    "published_at": "2026-12-25T00:00:00Z",
