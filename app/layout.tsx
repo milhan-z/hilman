@@ -6,6 +6,7 @@ import "./globals.css";
 import "@/components/bits/bits.css";
 // Home's one long scroll, for the same reason: one stylesheet, one request.
 import "@/components/story/story.css";
+import "@/components/connect/connect.css";
 
 export const viewport: Viewport = {
   width: "device-width",
