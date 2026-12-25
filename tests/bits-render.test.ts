@@ -325,7 +325,7 @@ test("the card's photograph and the work's cover go by the same name", () => {
   const card = readFileSync(new URL("../components/project-card.tsx", import.meta.url), "utf8");
   const page = readFileSync(new URL("../app/(site)/works/[slug]/page.tsx", import.meta.url), "utf8");
   // The image itself travels, not its frame: the "pinned" stamp stays on the card.
-  assert.match(card, /<WorkTransition name=\{workPhotoName\(project\.id\)\}>\s*<Pic\s+src=\{project\.thumbnail_public_id\}/);
+  assert.match(card, /<WorkTransition name=\{workPhotoName\(project\.id\)\}>\s*\{mediaSrc\(project\.thumbnail_public_id\) \? \(\s*<Pic\s+src=\{project\.thumbnail_public_id\}/);
   assert.match(page, /<WorkTransition name=\{workPhotoName\(project\.id\)\}>\s*<Pic src=\{project\.cover_public_id\}/);
   const bits = readFileSync(new URL("../components/bits/work-transition.tsx", import.meta.url), "utf8");
   assert.match(bits, /share="bits-morph" default="none"/, "only the pair moves, and only when it is a pair");

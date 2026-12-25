@@ -149,9 +149,32 @@ test("the Journal opens like a book: whose it is, and what is in it", () => {
   assert.doesNotMatch(book, /type="search"/, "two entries are read faster than searched");
 });
 
+/** Three years of writing: newest first, as the list always is. */
+const years = (count: number) =>
+  Array.from({ length: count }, (_, index) => {
+    const day = new Date(Date.UTC(2028, 10, 20) - index * 14 * 86_400_000);
+    return post({ id: `id-${index}`, slug: `entry-${index}`, title: `Entry ${index}`, excerpt: `The first words of ${index}.`, published_at: day.toISOString() });
+  });
+
 test("and once there is a lot in it, it can be searched", () => {
-  const many = Array.from({ length: 14 }, (_, index) => post({ id: `id-${index}`, slug: `entry-${index}`, title: `Entry ${index}` }));
-  assert.match(render(h(JournalBook, { posts: many })), /<input[^>]*type="search"/);
+  assert.match(render(h(JournalBook, { posts: years(14) })), /<input[^>]*type="search"/);
+});
+
+test("three years of entries are still one page: the newest, and every year behind its number", () => {
+  const out = render(h(JournalBook, { posts: years(60) }));
+  const [fresh, ...older] = out.split("<details");
+  assert.equal(fresh.match(/class="journal-line"/g)?.length, 8, "the newest eight lie open");
+  assert.deepEqual(older.map((part) => words(part.slice(part.indexOf("<summary"), part.indexOf("</summary>"))).replace(" ,", ",")), ["2028, 16 more", "2027, 26 entries", "2026, 10 entries"]);
+  for (let index = 0; index < 60; index++) assert.equal(out.split(`href="/journal/entry-${index}"`).length - 1, 1, `entry ${index} is in the HTML, whether it lies open or not`);
+  assert.doesNotMatch(out, /<details[^>]*\bopen\b/);
+});
+
+test("only the newest say how they begin, once there are many", () => {
+  const begins = (count: number) => render(h(JournalBook, { posts: years(count) })).match(/The first words of/g)?.length ?? 0;
+  assert.equal(begins(2), 2);
+  assert.equal(begins(6), 6);
+  assert.equal(begins(9), 3);
+  assert.equal(begins(60), 3);
 });
 
 /* ── the bookmark ─────────────────────────────────────────── */

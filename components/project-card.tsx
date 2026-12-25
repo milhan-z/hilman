@@ -3,6 +3,7 @@ import { PaperCard } from "./bits/paper-card";
 import { WorkTransition, workPhotoName } from "./bits/work-transition";
 import { Pic } from "./cld-image";
 import { ReaderTally } from "./reader-tally";
+import { mediaSrc } from "@/lib/cloudinary";
 import type { Project } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { WorkPlace } from "@/lib/works-places";
@@ -71,15 +72,19 @@ export function ProjectCard({ project, place = "one", first = false }: { project
         <span className="absolute inset-0 overflow-hidden rounded-[3px]">
           {/* The picture that becomes the work's cover when the card is opened. */}
           <WorkTransition name={workPhotoName(project.id)}>
-            <Pic
-              src={project.thumbnail_public_id}
-              // Its title and what it is are in this same link, right beside it.
-              alt=""
-              fill
-              loading={first ? "eager" : "lazy"}
-              fetchPriority={first ? "high" : undefined}
-              sizes={look.sizes}
-            />
+            {mediaSrc(project.thumbnail_public_id) ? (
+              <Pic
+                src={project.thumbnail_public_id}
+                // Its title and what it is are in this same link, right beside it.
+                alt=""
+                fill
+                loading={first ? "eager" : "lazy"}
+                fetchPriority={first ? "high" : undefined}
+                sizes={look.sizes}
+              />
+            ) : (
+              <LetterPrint project={project} />
+            )}
           </WorkTransition>
         </span>
       </PaperCard>
@@ -98,4 +103,15 @@ export function ProjectCard({ project, place = "one", first = false }: { project
       </div>
     </Link>
   );
+}
+
+/**
+ * A work without a picture of its own yet: its first letter, large, on one
+ * colour. It belongs to the collection from its first day, and which of the
+ * five colours it gets depends on the work alone, so it never changes.
+ */
+function LetterPrint({ project }: { project: Project }) {
+  const letter = project.title.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? "H";
+  const colour = [...project.id].reduce((sum, character) => (sum * 31 + character.charCodeAt(0)) % 9973, 7) % 5;
+  return <span aria-hidden="true" className="letter-print" data-colour={colour}><span>{letter}</span></span>;
 }

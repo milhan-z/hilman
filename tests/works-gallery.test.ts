@@ -96,3 +96,29 @@ test("the pictures this site ships for the shelf are small enough to come all at
     assert.ok(statSync(file).size < 130_000, `${slug}: ${Math.round(statSync(file).size / 1000)} KB`);
   }
 });
+
+/* ── when there are many ──────────────────────────────────── */
+
+test("a full shelf shows its front and says how many there are, until somebody asks for that field", () => {
+  const many = Array.from({ length: 22 }, (_, index) => work(`w${index}`, { sort_order: index }));
+  const out = renderToStaticMarkup(React.createElement(WorksExplorer, { projects: many, tags: [] }));
+  assert.equal(out.match(/href="\/works\/w\d+"/g)?.length, 9, "the large one, four beside it, and a row under them");
+  assert.match(out, /<button type="button"[^>]*>See all 22<span class="sr-only"> in Code<\/span>/);
+  const few = renderToStaticMarkup(React.createElement(WorksExplorer, { projects: many.slice(0, 11), tags: [] }));
+  assert.equal(few.match(/href="\/works\/w\d+"/g)?.length, 11, "two more are not worth a button");
+  assert.doesNotMatch(few, /See all/);
+  const explorer = read("components/works-explorer.tsx");
+  assert.match(explorer, /const seeAll = [\s\S]*?pushState\(/, "Back leads to where the button was");
+  assert.match(explorer, /const seeAll = [\s\S]*?\.focus\(/, "the button is gone after it, so the keyboard goes to the field's tab");
+});
+
+test("a work he has no picture for yet lies on the shelf as its letter, always in the same colour", () => {
+  const bare = card(work("kampung", { title: "Kampung", thumbnail_public_id: null, cover_public_id: "hilman/screenshot" }));
+  assert.match(bare, /<span aria-hidden="true" class="letter-print" data-colour="[0-4]"><span>K<\/span><\/span>/);
+  assert.doesNotMatch(bare, /<img/);
+  assert.equal(bare, card(work("kampung", { title: "Kampung", thumbnail_public_id: null, cover_public_id: "hilman/screenshot" })));
+  assert.match(card(work("x", { title: "“2112”", thumbnail_public_id: "pending:abc" })), /<span>2<\/span>/, "its first letter or number, and a photo still on a phone is no picture");
+  const colours = new Set(Array.from({ length: 30 }, (_, index) => card(work(`w${index}`, { thumbnail_public_id: null })).match(/data-colour="(\d)"/)?.[1]));
+  assert.equal(colours.size, 5, "and a row of them is not one colour");
+  assert.match(read("components/admin/details-fields.tsx"), /first letter/, "Studio says so where the picture is chosen");
+});
