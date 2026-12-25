@@ -170,7 +170,7 @@ test("the overlay asks for a larger source than any thumbnail would", () => {
 test("a single image shows no counter and no arrows", () => {
   const lb = code(LIGHTBOX);
   assert.match(lb, /const many = items\.length > 1;/);
-  assert.match(lb, /\{many && <Arrow/, "arrows are conditional");
+  assert.match(lb, /\{many && !zoom && <Arrow/, "arrows are conditional");
   assert.match(lb, /many \? `\$\{index \+ 1\} \/ \$\{items\.length\}` : ""/, "so is the counter");
 });
 
@@ -179,14 +179,31 @@ test("the arrows float over the image rather than competing for its width", () =
   // measured at 390px before the fix, and after it the two arrows sit at
   // 12–56 and 334–378 with neither clipped.
   const lb = code(LIGHTBOX);
-  assert.match(lb, /absolute top-1\/2/, "they are taken out of the flow");
-  assert.match(lb, /-translate-y-1\/2/, "and centred against the photograph");
+  assert.match(lb, /"absolute bottom-1 /, "they are taken out of the flow, and on a phone they are under the photograph, where the thumb is");
+  assert.match(lb, /sm:top-1\/2 sm:-translate-y-1\/2/, "and centred against it where there is room beside it");
   assert.match(lb, /side === "left" \? "left-0 sm:left-2" : "right-0 sm:right-2"/);
 
   // The box holding them has to establish the positioning context, or
   // `absolute` would resolve against the dialog and drift as the header and
   // caption change height.
-  assert.match(lb, /className="relative flex min-h-0 flex-1/);
+  assert.match(lb, /<div className="relative min-h-0 flex-1">/);
+});
+
+test("Back closes the photograph and nothing else", () => {
+  // It fills the screen, so on a phone people leave it the way they leave a
+  // page. Without a step of its own in the history, Back took the page away
+  // underneath and left the photograph standing.
+  const lb = code(LIGHTBOX);
+  assert.match(lb, /history\.pushState\(/, "opening it is a step");
+  assert.match(lb, /addEventListener\("popstate"/, "Back is that step");
+  assert.match(lb, /history\.back\(\)/, "and closing it another way takes the step back again");
+});
+
+test("small print can be read: the photograph comes closer, and Escape first goes back to the whole of it", () => {
+  const lb = code(LIGHTBOX);
+  assert.match(lb, /aria-label=\{zoom \? "See the whole picture" : "Look closer"\}/, "a button, so it does not take a mouse or a finger");
+  assert.match(lb, /event\.key === "Escape"[\s\S]{0,160}zoom \? setZoom\(null\) : onClose\(\)/);
+  assert.match(lb, /if \(!start \|\| zoom\) return;/, "a finger that moves the photograph does not turn the page");
 });
 
 /* ── motion, and what it costs ────────────────────────────── */
@@ -196,7 +213,7 @@ test("the overlay respects a preference for less motion", () => {
   // anyone who has asked for less motion.
   const lb = code(LIGHTBOX);
   assert.match(lb, /className="lightbox-in /, "the backdrop fades through a class");
-  assert.match(lb, /className="lightbox-photo-in /, "and so does each photograph");
+  assert.match(lb, /"lightbox-photo-in /, "and so does each photograph");
 
   const css = source("app/globals.css");
   const reduced = css.match(/@media \(prefers-reduced-motion: reduce\) \{[^}]*\}/g) ?? [];

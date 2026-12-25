@@ -37,10 +37,12 @@ export default async function LabPage() {
       <header className="grid gap-x-16 gap-y-4 lg:grid-cols-[auto_minmax(0,36rem)] lg:items-end lg:justify-between">
         <div>
           <Kicker>what if</Kicker>
-          <div className="relative mt-3 inline-block">
+          <div className="relative ml-4 mt-3 inline-block">
             <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Lab</h1>
-            <div className="absolute -bottom-2 left-0">
-              <HandDrawnReveal variant="circle" tone="cyan" width={120} strokeWidth={3} />
+            {/* A pen that goes all the way round the word, so it circles it and
+                doesn't cross it out. */}
+            <div aria-hidden className="absolute -inset-x-5 -bottom-4 -top-2 [&_svg]:h-full [&_svg]:w-full">
+              <HandDrawnReveal variant="circle" tone="cyan" fluid strokeWidth={3} />
             </div>
           </div>
         </div>

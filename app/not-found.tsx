@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PenDrawing } from "@/components/bits/pen-drawing";
 import { DEFAULT_SETTINGS } from "@/lib/types";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 /**
  * The page for a URL the notebook does not have.

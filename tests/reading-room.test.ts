@@ -28,12 +28,13 @@ test("the title and the cover share the first screen", () => {
 });
 
 test("the paper under the cover is as wide as the page in Safari, too", () => {
-  // Safari counts the paper's padding on top of a picture that is `h-full` in
-  // the flow, and the shape turns that height into width: every work was 12px
-  // wider than a phone. A picture out of the flow asks for nothing.
-  const paper = page.slice(page.indexOf("The paper keeps its own shape"), page.indexOf("(facts.length > 0"));
-  assert.match(paper, /<div className="relative aspect-\[4\/3\] rounded-md bg-n-200 dark:bg-cream sm:aspect-\[16\/10\]">\s*<div className="absolute inset-3 sm:inset-5">/);
-  assert.doesNotMatch(paper, /\bh-full\b|\bp-\d/, "no height and no padding for the shape to grow from");
+  // Safari counts padding on top of a picture that is `h-full` in the flow,
+  // and the shape turns that height into width: every work was 12px wider
+  // than a phone. The paper is the picture's own border now, inside its size.
+  const place = page.slice(page.indexOf("keeps its shape, so nothing below moves"), page.indexOf("(facts.length > 0"));
+  assert.match(place, /<div className="flex aspect-\[16\/10\] items-center justify-center lg:justify-end">/);
+  assert.match(place, /h-auto max-h-full w-auto max-w-full rounded-md border-\[10px\] border-cream/, "as large as fits, as wide an edge on every side");
+  assert.doesNotMatch(place, /[" ]h-full\b|\bp-\d/, "no height and no padding for the shape to grow from");
 });
 
 test("the chapters stay beside the text while it is read", () => {

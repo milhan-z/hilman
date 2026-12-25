@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { JournalSheets } from "@/components/journal/journal-sheets";
 import { NextPage } from "@/components/journal/next-page";
 import { ReadingMark } from "@/components/journal/reading-mark";
@@ -8,6 +8,7 @@ import { VoiceNotePlayer } from "@/components/journal/voice-note-player";
 import { ReaderCount } from "@/components/reader-count";
 import { getJournalBySlug, getJournalPosts, load } from "@/lib/data";
 import { ContentUnavailablePage } from "@/components/content-unavailable";
+import { movedTo } from "@/lib/moved";
 import { shareImage } from "@/lib/share";
 import { JOURNAL_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 import { r2PublicUrl } from "@/lib/r2-policy";
@@ -29,7 +30,7 @@ export async function generateMetadata(
   const params = await props.params;
   const res = await load(() => getJournalBySlug(params.slug));
   const post = res.ok ? res.value : null;
-  if (!post) return {};
+  if (!post) return { title: "Page not found" };
   const description = post.excerpt ?? undefined;
   const path = `/journal/${post.slug}`;
   return {
@@ -56,7 +57,11 @@ export default async function JournalEntryPage(props: { params: Promise<{ slug: 
     return <ContentUnavailablePage what="this entry" detail={postRes.error} />;
   }
   const post = postRes.value;
-  if (!post) notFound();
+  if (!post) {
+    const moved = movedTo(`/journal/${params.slug}`);
+    if (moved) permanentRedirect(moved);
+    notFound();
+  }
 
   // The book is in the order it was written, and the list comes newest first:
   // the page after this one is the entry above it.

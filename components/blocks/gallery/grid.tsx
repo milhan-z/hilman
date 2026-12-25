@@ -6,20 +6,15 @@ import { Lightbox, ZoomTrigger, useLightbox } from "../lightbox";
 import { itemLabel, type GalleryItem } from "./shared";
 
 /**
- * The gallery as it has always looked.
- *
- * This is lifted out of renderer.tsx unchanged — same classes, same sizes,
- * same `aspect-[4/3]` crop — because every gallery already published is a grid
- * and none of them asked to look different. The presentation feature is
- * additive; the thing it is added to has to stay still.
- *
- * The one thing that did change is that a tile is now a button: a grid crops
- * to a uniform 4:3 on purpose, which makes "let me see the whole photograph"
- * a question the layout itself creates and therefore ought to answer. See
+ * Everything at once: three across and cropped to one shape, which is right
+ * for photographs of an evening. "Let me see the whole photograph" is a
+ * question that crop creates, so every tile is a button that answers it; see
  * components/blocks/lightbox.tsx.
  *
- * `columns` is the legacy two-up value. It is not in the picker any more, but
- * it is in the database, so it keeps meaning what it meant.
+ * `columns` is two across, and there every picture keeps its own shape. It is
+ * for screenshots: a crop takes the menu off the left of one and the numbers
+ * off the right, and what remains looks like a careless picture of careful
+ * work.
  */
 export function GalleryGrid({
   items,
@@ -34,7 +29,7 @@ export function GalleryGrid({
     <div
       className={cn(
         "!max-w-none grid gap-4",
-        columns ? "sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3"
+        columns ? "items-start gap-y-6 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3"
       )}
     >
       {items.map((item, i) => (
@@ -47,10 +42,10 @@ export function GalleryGrid({
             <Pic
               src={item.src}
               alt={item.alt}
-              width={900}
-              height={columns ? 506 : 1200}
-              sizes="(max-width: 640px) 50vw, 33vw"
-              className="aspect-[4/3] w-full object-cover"
+              width={columns ? 1200 : 900}
+              height={columns ? 750 : 1200}
+              sizes={columns ? "(max-width: 640px) 92vw, 460px" : "(max-width: 640px) 50vw, 33vw"}
+              className={columns ? "h-auto w-full" : "aspect-[4/3] w-full object-cover"}
             />
           </ZoomTrigger>
           {item.caption && (

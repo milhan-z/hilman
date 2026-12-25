@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { AnimatePresence, LayoutGroup, LazyMotion, m, useReducedMotion } from "framer-motion";
 import { ProjectCard } from "./project-card";
 import { STREAMS, type Project, type Stream, type TagRow } from "@/lib/types";
@@ -15,6 +15,16 @@ const STREAM_ACCENT: Record<Stream, string> = {
 };
 
 const EASE = [0.16, 1, 0.3, 1] as const;
+
+/** Which card was opened, for as long as this tab is. */
+const OPENED = "hilman:opened";
+const browserSession = () => {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null; // Switched off: then Back is only a page, as it always was.
+  }
+};
 
 /** The animation engine arrives after the grid does — see components/motion-features.ts. */
 const loadMotionFeatures = () => import("./motion-features").then((mod) => mod.default);
@@ -46,6 +56,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
   // False for the render the server sends, true once the grid is on screen.
   const [settled, setSettled] = useState(false);
   const top = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   useBeforePaint(() => {
     setSettled(true);
     const restore = () => {
@@ -57,6 +68,21 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, []);
+
+  // Back from a work, the keyboard goes on from the card that opened it. A
+  // mouse gets no ring for that, and somebody who came here another way still
+  // has the focus on what they pressed, so nothing is taken from them.
+  useEffect(() => {
+    const opened = browserSession()?.getItem(OPENED);
+    browserSession()?.removeItem(OPENED);
+    const [address, card] = opened?.split(" ") ?? [];
+    if (!card || address !== window.location.pathname + window.location.search || document.activeElement !== document.body) return;
+    root.current?.querySelector<HTMLAnchorElement>(`a[href="${card}"]`)?.focus({ preventScroll: true });
+  }, []);
+  const remember = (event: MouseEvent) => {
+    const card = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[data-place]")?.getAttribute("href");
+    if (card) browserSession()?.setItem(OPENED, `${window.location.pathname + window.location.search} ${card}`);
+  };
 
   const all = useMemo(() => shelves(projects), [projects]);
   const shown = useMemo(() => {
@@ -70,22 +96,21 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
   }, [projects, stream, tag, query]);
   const count = shown.reduce((sum, shelf) => sum + shelf.works.length, 0);
 
+  /** A field is a place somebody went to: Back returns to the one before it. */
   const pick = (next?: Stream) => {
+    if (next !== stream || tag) window.history.pushState(null, "", fieldAddress(next));
     setStream(next);
     setTag(undefined);
     setQuery("");
-    window.history.replaceState(null, "", fieldAddress(next));
   };
 
   /**
    * "See all" is asked halfway down the page and leads to the top of a longer
-   * list, so it is a step of its own: Back returns to where it was asked. The
-   * button is not there any more by then, and the keyboard goes on from the
-   * tab of the field that was asked for.
+   * list. The button is not there any more by then, so the keyboard goes on
+   * from the tab of the field that was asked for.
    */
   const seeAll = (field: Stream) => {
-    window.history.pushState(null, "", fieldAddress(field));
-    setStream(field);
+    pick(field);
     top.current?.scrollIntoView({ block: "start", behavior: "instant" });
     top.current?.querySelector<HTMLButtonElement>(`[data-field="${field}"]`)?.focus({ preventScroll: true });
   };
@@ -106,7 +131,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
   const tools = stream ? toolsIn(all.find((shelf) => shelf.stream === stream)?.works ?? []) : [];
 
   return (
-    <div>
+    <div ref={root} onClickCapture={remember}>
       <div ref={top} className="mt-8 flex scroll-mt-20 flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b-2 border-line-strong">
         {/* Index tabs on one line. All four have to be in sight on a phone, or
             whoever came for the last one never learns it is there: the numbers
@@ -122,7 +147,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                 onClick={() => pick(field)}
                 aria-pressed={active}
                 className={cn(
-                  "notebook-choice min-h-12 shrink-0 translate-y-[2px] rounded-t-md border-2 border-b-0 px-[0.7rem] text-base font-medium sm:px-5",
+                  "notebook-choice min-h-12 shrink-0 translate-y-[2px] rounded-t-md border-2 border-b-0 px-[0.7rem] text-base font-medium focus-visible:!-outline-offset-4 sm:px-5",
                   active ? "border-line-strong bg-paper text-ink" : "border-transparent text-soft"
                 )}
                 style={active ? { boxShadow: `inset 0 3px 0 ${field ? STREAM_ACCENT[field] : "var(--hl)"}` } : undefined}

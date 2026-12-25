@@ -57,7 +57,9 @@ function Card({ fresh, onAnother, picture, note, email }: { fresh: boolean; onAn
       // Paper is light in both themes, and so is everything written on it.
       data-theme="light"
       data-sent={sent || undefined}
-      className="postcard"
+      // Where the Journal's "write me a card" leads.
+      id="card"
+      className="postcard scroll-mt-20"
     >
       {/* honeypot — humans never see or fill this */}
       <div aria-hidden="true" className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">

@@ -256,3 +256,10 @@ test("resolveLoopClipSrc: already a proxy path stays unchanged", () => {
   const result = resolveLoopClipSrc("/api/r2/media/clips/abc.mp4");
   assert.equal(result, "/api/r2/media/clips/abc.mp4");
 });
+
+test("with less motion a clip shows a picture worth looking at, and plays from its start", () => {
+  const src = readFileSync(new URL("../components/loop-clip-facade.tsx", import.meta.url), "utf8");
+  assert.match(src, /autoPlay=\{!reduced\}/);
+  assert.match(src, /if \(!reduced\) return;\s*still\.current = true;\s*event\.currentTarget\.currentTime = event\.currentTarget\.duration \* 0\.6;/);
+  assert.match(src, /if \(still\.current\) node\.currentTime = 0;/);
+});

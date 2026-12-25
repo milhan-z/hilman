@@ -22,6 +22,13 @@ html[data-theme="light"] .journal-book,
 html[data-theme="light"] .journal-sheet {
   --page: #fffdf7;
 }
+/* A ring somebody can see, on paper. */
+.journal-book :focus-visible,
+.journal-sheet:focus-visible,
+.journal-sheet :focus-visible {
+  outline-color: var(--red);
+  outline-offset: 3px;
+}
 .journal-day,
 .journal-title,
 .journal-chapter,
@@ -395,7 +402,7 @@ html[data-theme="light"] .journal-sheet {
 }
 .journal-title {
   margin-top: 0.75rem;
-  font-size: clamp(2.6rem, 11.5vw, 4.25rem);
+  font-size: clamp(2.35rem, 10vw, 4.25rem);
   font-weight: 700;
   line-height: 0.98;
   text-wrap: balance;
@@ -423,9 +430,10 @@ html[data-theme="light"] .journal-sheet {
 .journal-facts:empty {
   display: none;
 }
+/* Thin letters: in grey they were gone on a phone in the evening. */
 .journal-margin {
-  color: var(--soft);
-  font-size: 1.25rem;
+  color: var(--ink);
+  font-size: 1.3rem;
   line-height: 1.2;
 }
 .journal-text {
@@ -518,8 +526,8 @@ html[data-theme="light"] .journal-sheet {
 .journal-number {
   flex: none;
   margin-left: auto;
-  color: var(--soft);
-  font-size: 1.1875rem;
+  color: var(--ink);
+  font-size: 1.25rem;
 }
 
 /* ── the end, and the page after it ────────────────────────── */

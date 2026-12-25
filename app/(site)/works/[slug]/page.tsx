@@ -14,6 +14,7 @@ import { shareImage } from "@/lib/share";
 import { DEFAULT_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 import { STREAMS } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { inShelfOrder } from "@/lib/works-fields";
 
 export const revalidate = 60;
 
@@ -40,7 +41,7 @@ export async function generateMetadata(
   const params = await props.params;
   const res = await load(() => getProjectBySlug(params.slug));
   const project = res.ok ? res.value : null;
-  if (!project) return {};
+  if (!project) return { title: "Page not found" };
   const description = project.excerpt ?? project.subtitle ?? undefined;
   const path = `/works/${project.slug}`;
   return {
@@ -76,7 +77,7 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
   const chaptered = chapters.length > 1;
 
   const allRes = await load(() => getProjects());
-  const all = allRes.ok ? allRes.value : [];
+  const all = allRes.ok ? inShelfOrder(allRes.value) : [];
   const idx = all.findIndex((p) => p.slug === project.slug);
   const prevP = idx > 0 ? all[idx - 1] : null;
   const nextP = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
@@ -131,18 +132,17 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
             </EditorialReveal>
           </header>
 
-          {/* The whole cover, mounted on the notebook's cream paper, not a strip
-              cut out of its middle. Any shape fits: a wide screen, a poster, a
-              phone. The paper keeps its own shape, so nothing below moves when
-              the picture arrives. */}
+          {/* The whole cover, not a strip cut out of its middle. Any shape
+              fits: a wide screen, a poster, a phone. The place it hangs in
+              keeps its shape, so nothing below moves when the picture arrives;
+              the cream paper is the picture's own edge, so it is as wide on
+              one side as on the other. */}
           {project.cover_public_id && (
-            <div className="relative aspect-[4/3] rounded-md bg-n-200 dark:bg-cream sm:aspect-[16/10]">
-              <div className="absolute inset-3 sm:inset-5">
-                {/* Where the card's photograph lands when the card is opened. */}
-                <WorkTransition name={workPhotoName(project.id)}>
-                  <Pic src={project.cover_public_id} alt={`${project.title}, the whole picture`} fill priority sizes="(max-width: 1023px) 92vw, 700px" className="!object-contain" />
-                </WorkTransition>
-              </div>
+            <div className="flex aspect-[16/10] items-center justify-center lg:justify-end">
+              {/* Where the card's photograph lands when the card is opened. */}
+              <WorkTransition name={workPhotoName(project.id)}>
+                <Pic src={project.cover_public_id} alt={`${project.title}, the whole picture`} width={1600} height={1000} priority sizes="(max-width: 1023px) 92vw, 700px" className="h-auto max-h-full w-auto max-w-full rounded-md border-[10px] border-cream shadow-card sm:border-[16px]" />
+              </WorkTransition>
             </div>
           )}
         </div>
