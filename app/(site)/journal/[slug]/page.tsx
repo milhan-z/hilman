@@ -8,8 +8,8 @@ import { VoiceNotePlayer } from "@/components/journal/voice-note-player";
 import { ReaderCount } from "@/components/reader-count";
 import { getJournalBySlug, getJournalPosts, load } from "@/lib/data";
 import { ContentUnavailablePage } from "@/components/content-unavailable";
-import { mediaSrc } from "@/lib/cloudinary";
-import { DEFAULT_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
+import { shareImage } from "@/lib/share";
+import { JOURNAL_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 import { r2PublicUrl } from "@/lib/r2-policy";
 import { publicVoiceNote } from "@/lib/voice-note";
 
@@ -30,7 +30,6 @@ export async function generateMetadata(
   const res = await load(() => getJournalBySlug(params.slug));
   const post = res.ok ? res.value : null;
   if (!post) return {};
-  const og = mediaSrc(post.cover_public_id, { width: 1200 });
   const description = post.excerpt ?? undefined;
   const path = `/journal/${post.slug}`;
   return {
@@ -44,7 +43,7 @@ export async function generateMetadata(
       title: post.title,
       description,
       publishedTime: post.published_at ?? undefined,
-      images: og ? [{ url: og, alt: post.title }] : [DEFAULT_SHARE_IMAGE],
+      images: [shareImage(post.cover_public_id, post.title) ?? JOURNAL_SHARE_IMAGE],
     },
   };
 }

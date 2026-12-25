@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Fraunces, Inter, JetBrains_Mono } from "next/font/google";
-import { SITE_NAME, siteUrl } from "@/lib/site";
+import { DEFAULT_SHARE_IMAGE, SITE_NAME, siteUrl } from "@/lib/site";
 import "./globals.css";
 // The HILMAN BITS motion styles, in the same stylesheet as everything else.
 import "@/components/bits/bits.css";
@@ -48,7 +48,9 @@ export const metadata: Metadata = {
   openGraph: {
     siteName: SITE_NAME,
     type: "website",
+    images: [DEFAULT_SHARE_IMAGE],
   },
+  twitter: { card: "summary_large_image" },
 };
 
 /**
