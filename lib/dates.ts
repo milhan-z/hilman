@@ -78,6 +78,34 @@ export function formatDate(iso: string | null | undefined): string {
   return date ? full.format(date) : "";
 }
 
+const diaryDay = new Intl.DateTimeFormat("en-GB", { timeZone: AUTHOR_TIME_ZONE, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const diaryClock = new Intl.DateTimeFormat("en-GB", { timeZone: AUTHOR_TIME_ZONE, hour: "2-digit", minute: "2-digit", hour12: false });
+
+/** "Friday, 18 September 2026", as a day is written at the top of a diary's page. */
+export function diaryDate(iso: string | null | undefined): string {
+  const date = instant(iso);
+  if (!date) return "";
+  const found = diaryDay.formatToParts(date);
+  const pick = (type: Intl.DateTimeFormatPartTypes) => found.find((part) => part.type === type)?.value ?? "";
+  return `${pick("weekday")}, ${pick("day")} ${pick("month")} ${pick("year")}`;
+}
+
+/**
+ * "01:01", the hour an entry went into the book, or nothing for one whose day
+ * was picked in Studio: isoFromAuthorDate() below keeps those at midday sharp,
+ * which is a day and not an hour.
+ */
+export function diaryTime(iso: string | null | undefined): string | null {
+  const date = instant(iso);
+  if (!date) return null;
+  return date.getTime() % 86_400_000 === 5 * 3_600_000 ? null : diaryClock.format(date);
+}
+
+const stamp = new Intl.DateTimeFormat("en-GB", { timeZone: AUTHOR_TIME_ZONE, day: "2-digit", month: "short" });
+
+/** "26 Dec", as it stands in the middle of a stamp. */
+export const stampDay = (when: number | Date): string => stamp.format(when);
+
 export interface DateParts {
   /** Zero-padded, because it sits in a fixed-width rail. */
   day: string;

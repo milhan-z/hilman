@@ -199,7 +199,7 @@ test("a sequence never spreads over more than five steps", () => {
 test("no page title is ever inside a reveal", () => {
   // The title is the first paint, and usually the page's largest text: an
   // entrance on it would be an entrance on the page's LCP.
-  for (const path of ["app/(site)/works/[slug]/page.tsx", "app/(site)/journal/[slug]/page.tsx"]) {
+  for (const path of ["app/(site)/works/[slug]/page.tsx", "components/journal/journal-sheets.tsx"]) {
     const src = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
     let depth = 0;
     for (const [tag] of src.matchAll(/<\/?EditorialReveal\b[^>]*?\/?>|<h1\b/g)) {
@@ -207,7 +207,8 @@ test("no page title is ever inside a reveal", () => {
       else if (tag.startsWith("</")) depth--;
       else if (!tag.endsWith("/>")) depth++;
     }
-    assert.match(src, /<EditorialReveal/, `${path} does use one`);
+    // What surrounds a work's title arrives; a journal's page simply lies there.
+    if (path.includes("works")) assert.match(src, /<EditorialReveal/, `${path} does use one`);
   }
 });
 
@@ -242,14 +243,10 @@ test("the lean is a function of the seed, never a dice roll", () => {
 
 test("the cards are paper now, and nothing else moves on them", () => {
   const project = readFileSync(new URL("../components/project-card.tsx", import.meta.url), "utf8");
-  const journal = readFileSync(new URL("../components/journal-card.tsx", import.meta.url), "utf8");
-  for (const [name, src] of [["project", project], ["journal", journal]] as const) {
-    assert.match(src, /<PaperCard\b[^>]*seed=\{(project|post)\.id\}/, `${name}: leans by its own id`);
-    assert.ok(!/transition-all|hover:-translate-y|hover:shadow-lift|shadow-card/.test(src), `${name}: the lift is PaperCard's alone`);
-  }
+  assert.match(project, /<PaperCard\b[^>]*seed=\{project\.id\}/, "it leans by its own id");
+  assert.ok(!/transition-all|hover:-translate-y|hover:shadow-lift|shadow-card/.test(project), "the lift is PaperCard's alone");
   assert.ok(!/group-hover:scale/.test(project), "the photo no longer zooms: one card, one idea");
   assert.ok(!/overflow-hidden rounded-md border/.test(project), "the card does not clip its own lifted shadow");
-  assert.match(journal, /lift="sm"/, "a wide row lifts less");
 });
 
 /* ── Tally ────────────────────────────────────────────────── */
@@ -549,10 +546,7 @@ test("previous and next are lifted cards, with the next page's photograph behind
   assert.equal((out.match(/class="bits-peek /g) ?? []).length, 1, "a peek only where there is a photograph");
   assert.match(out, /bits-peek [^"]*left-5/, "on the side the arrow points to");
   const works = readFileSync(new URL("../app/(site)/works/[slug]/page.tsx", import.meta.url), "utf8");
-  const journal = readFileSync(new URL("../app/(site)/journal/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(works, /image: p\.thumbnail_public_id/);
-  assert.match(journal, /image: p\.cover_public_id/);
-  assert.match(readFileSync(new URL("../components/journal-card.tsx", import.meta.url), "utf8"), /<ImagePeek src=\{post\.cover_public_id\} \/>/);
 });
 
 /* ── NotebookMoment ───────────────────────────────────────── */

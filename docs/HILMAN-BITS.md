@@ -42,11 +42,13 @@ primitives per page. Every page is inside it.
 | Page | What moves | Primitives |
 |---|---|---|
 | Home | HandDrawnReveal twice (the brush under the name, the red pen under the words of the yellow page), and the sheets, moved by the scrollbar (see "Home, as one scroll"). The contents page and the closing are still. | 1, and the scroll |
-| Works, Journal | The line under the title; the cards (on Journal, an entry's cover peeks out from behind its card as you point at it) | 2–3 |
-| A work, a journal entry | The details around the title (never the title); the reader count; previous and next, lifted cards with the page they lead to peeking out from behind them; a Stack gallery's prints settling onto the desk as it comes into view, when the author chose a Stack | 2–3, and the pile |
+| Works | The line under the title; the prints, lifted as you point at them | 2 |
+| A work | The details around the title (never the title); the reader count; previous and next, lifted cards with the page they lead to peeking out from behind them; a Stack gallery's prints settling onto the desk as it comes into view, when the author chose a Stack | 2–3, and the pile |
+| Journal | The cover of the notebook opens, once, as somebody arrives; the pen under the signed "Hilman." (`components/journal/journal.css`) | 1, and the cover |
+| A journal entry | A ribbon that comes down the page as it is read, tied to the scroll by the browser; at the end, the pen under his name and the stamp for whoever got there; the reader count; a Stack gallery's prints | 2, and the ribbon |
 | About | The pen under the signed "Hilman." on the card as the page opens; the marker behind the page's two headings as they come into view; the moments, a pile dropped on the desk as it comes into view, and a print put back underneath when you ask (only when there are moments) | 1–2 |
 | Lab | The line under the title; NotebookMoment (the three small drawings, one at a time, when a word is pressed) | 2 |
-| Connect | The line under the title; a small SVG response inside the transparent send button | 1 primitive + action feedback |
+| Connect | The line under the title; a small SVG response inside the send button, and the postmark that lands on the stamp once a card is sent | 1 primitive + action feedback |
 | 404 | The card pulled from the drawer (Lottie) | 1 |
 | Studio | Nothing — feedback only, 150 ms or less. (It downloads bits.css with the rest of the stylesheet; nothing there uses it.) | 0 |
 
