@@ -23,10 +23,8 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         result: "First place, Nufian Creative League 2024",
         link: "/works/kidnesia",
         link_label: "See the whole brand",
-        pictures: [
-          "/story/kidnesia.webp | Two details of the KidNesia logo, very large: the yellow dot of the i with two round eyes on blue, and a red e with a smile cut into it on yellow",
-          "/story/kidnesia-label.webp | The KidNesia logo on the label in the collar of a child’s shirt",
-        ].join("\n"),
+        // One picture: on a phone only its left half is seen, and there are the eyes.
+        pictures: "/story/kidnesia.webp | Two details of the KidNesia logo, very large: the yellow dot of the i with two round eyes on blue, and a red e with a smile cut into it on yellow",
       },
       {
         tab: "Build",
