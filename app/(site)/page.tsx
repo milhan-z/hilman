@@ -6,7 +6,7 @@ import { Button } from "@/components/ui";
 import { mediaSrc } from "@/lib/cloudinary";
 import { getJournalPosts, getPage, getProjects, getSettings, load } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
-import { storyPages, withOpenLinks, workRows } from "@/lib/home-story";
+import { homeFacts, storyPages, withOpenLinks, workRows } from "@/lib/home-story";
 import { resolveProfileData } from "@/lib/profile";
 
 export const revalidate = 60;
@@ -16,11 +16,12 @@ export const revalidate = 60;
  * to say hello. Everything longer lives on its own page, one tap away.
  */
 export default async function HomePage() {
-  const [projectsRes, journalRes, homeRes, aboutRes, settingsRes] = await Promise.all([
-    load(getProjects), load(getJournalPosts), load(() => getPage("home")), load(() => getPage("about")), load(getSettings),
+  const [projectsRes, journalRes, homeRes, aboutRes, connectRes, settingsRes] = await Promise.all([
+    load(getProjects), load(getJournalPosts), load(() => getPage("home")), load(() => getPage("about")), load(() => getPage("connect")), load(getSettings),
   ]);
   const home = resolveProfileData("home", homeRes.ok ? homeRes.value?.data : undefined);
   const about = resolveProfileData("about", aboutRes.ok ? aboutRes.value?.data : undefined);
+  const connect = resolveProfileData("connect", connectRes.ok ? connectRes.value?.data : undefined);
   const socials = settingsRes.ok ? settingsRes.value.socials : [];
 
   const projects = projectsRes.ok ? projectsRes.value : [];
@@ -66,9 +67,11 @@ export default async function HomePage() {
       <HomeStory
         headline={home.headline}
         intro={home.intro}
+        now={connect.availability}
         portrait={portrait}
         statement={home.statement}
         statementNote={home.statement_note}
+        facts={homeFacts(home.facts, projectsRes.ok ? projects.map((project) => project.slug) : undefined)}
         pages={pages}
       />
       <HomeIndex heading="What else is in here" groups={groups} />

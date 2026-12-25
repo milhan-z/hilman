@@ -52,6 +52,43 @@
         "link_label": "",
         "pictures": ""
       }
+    ],
+    "intro": "I study Informatics at ITS in Surabaya, and spent 2026 on the media team of ITS Global Engagement."
+  },
+  "about": {
+    "lede": "An Informatics student at ITS, with a soft spot for the creative side of things.",
+    "timeline": [
+      {
+        "year": "February 2026 – December 2026",
+        "text": "Media & Information volunteer",
+        "place": "ITS Global Engagement",
+        "did": "After movies for four of our programs, live reports, photos and print.\nThe volunteer profile video, and the three films of our farewell.\nSmall websites for our events: an invitation, a digital passport and a puzzle race.\nIn December, a class on after movies for the next volunteers.",
+        "link": "/works?stream=film",
+        "link_label": "See the films"
+      },
+      {
+        "year": "2026",
+        "text": "Vice Coordinator, CommTECH",
+        "place": "ITS Global Engagement",
+        "did": "Two short programs for international students, twelve days each.\nI planned the days and the visits, designed the print, and led two of the visits and a closing ceremony.\nOn the last day of the first one I also finished its after movie.",
+        "link": "https://youtu.be/_hi5oG1QzWQ",
+        "link_label": "Watch the after movie"
+      },
+      {
+        "year": "July 2023 – July 2024",
+        "text": "Coordinator of Daarul Rahman III Media",
+        "place": "PonPes Daarul Rahman III Depok"
+      },
+      {
+        "year": "July 2023 – July 2024",
+        "text": "Islamic Religious Education Teacher",
+        "place": "PonPes Daarul Rahman III Depok"
+      },
+      {
+        "year": "June 2021 – June 2023",
+        "text": "Graphic Design and Editing",
+        "place": "Daarul Rahman III Media"
+      }
     ]
   }
 }

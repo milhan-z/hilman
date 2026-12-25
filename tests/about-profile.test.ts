@@ -91,23 +91,29 @@ test("the card: the photo on its yellow block, the greeting signed in red, and t
 
   assert.match(out, /<h2 id="about-hello"[^>]*>Hi, I&#x27;m <span class="[^"]*font-hand[^"]*text-cream-red[^"]*">Hilman\.<span aria-hidden="true"[^>]*><svg[^>]*class="bits-draw text-hl"/, "Hilman. signed in red, the pen drawing under it");
   assert.match(out, /<p class="[^"]*text-cream-soft[^"]*">An Informatics student at ITS, with a soft spot for the creative side of things\.<\/p>/);
-  assert.match(out, /<h3[^>]*>A few things I gravitate towards<\/h3><ul[^>]*>(<li[^>]*><span aria-hidden="true" class="text-cream-red">✦<\/span>[^<]+<\/li>){5}<\/ul>/, "the interests, in the old page's boxed style");
+  assert.match(out, /<ul aria-label="A few things I gravitate towards" class="[^"]*font-hand[^"]*">(<li[^>]*>[^<]+<\/li>){5}<\/ul>/, "the interests, jotted down in one line");
+  assert.doesNotMatch(out, /[✦★✨]/, "and no stars around them");
   assert.match(out, /<a class="[^"]*bg-hl text-hl-ink[^"]*" data-tone="pen" href="\/connect">Let&#x27;s make something<\/a>/);
   assert.match(out, /<a class="[^"]*border-cream-ink text-cream-ink[^"]*" data-tone="paper" href="\/works">See my work<\/a>/, "a ghost button drawn for the paper");
 });
 
-test("on the paper: the story in handwriting, the note in red, curiosity and experience beside them", () => {
+test("on the paper: the story in a book's letters, the note in red, experience and curiosity beside them", () => {
   const out = sheet();
   assert.match(out, /<section aria-labelledby="about-hello" class="[^"]*grid/, "named by the card");
-  const hand = out.match(/<div class="[^"]*font-hand[^"]*text-cream-ink[^"]*">(<p>[\s\S]*?<\/p>)<\/div>/)?.[1] ?? "";
-  assert.deepEqual([...hand.matchAll(/<p>([^<]*)<\/p>/g)].map((p) => p[1]), about.story, "his story, a paragraph for each one he wrote");
+  // Three of the four people who tried the site skipped a story in handwriting.
+  const told = out.match(/<div class="([^"]*)">(<p>[\s\S]*?<\/p>)<\/div>/) ?? [];
+  assert.match(told[1] ?? "", /font-display/);
+  assert.doesNotMatch(told[1] ?? "", /font-hand/);
+  assert.deepEqual([...(told[2] ?? "").matchAll(/<p>([^<]*)<\/p>/g)].map((p) => p[1]), about.story, "his story, a paragraph for each one he wrote");
   assert.match(out, /<p class="[^"]*font-hand[^"]*text-cream-red[^"]*">The people are part of the story, too\.<\/p>/);
   assert.match(out, /<h3 id="about-experience"[^>]*><span aria-hidden="true" class="absolute[^"]*-z-10"><span class="bits-draw-holder"><span aria-hidden="true" data-trigger="view" class="bits-brush bits-marker text-hl"/, "the marker, waiting for the screen");
   assert.match(out, /<p class="text-sm italic text-cream-soft">July 2023 – July 2024<\/p>/);
-  assert.match(out, /Coordinator of Daarul Rahman III Media<\/p><p class="mt-0\.5 text-\[0\.95rem\] text-cream-soft">PonPes Daarul Rahman III Depok<\/p>/);
+  assert.match(out, /Coordinator of Daarul Rahman III Media<\/p><p class="mt-0\.5 text-\[0\.95rem\] text-cream-soft">[^<]*Islamic boarding school[^<]*<\/p>/, "said so that somebody from elsewhere knows what it is");
   assert.match(out, /<h3 id="focus-heading"[^>]*><span aria-hidden="true" class="absolute[^"]*-z-10"><span class="bits-draw-holder"><span aria-hidden="true" data-trigger="view" class="bits-brush bits-marker text-hl"/);
-  assert.match(out, /<ul aria-labelledby="focus-heading"[^>]*>(<li[^>]*><span aria-hidden="true" class="text-cream-red">↗<\/span><span>[^<]+<\/span><\/li>){4}<\/ul>/, "where his curiosity goes, four ways, in the red pen");
-  assert.ok(out.indexOf('id="focus-heading"') < out.indexOf('id="about-experience"'), "the notebook's own words first");
+  const ways = out.match(/<ul aria-labelledby="focus-heading"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? "";
+  assert.deepEqual([...ways.matchAll(/href="([^"]+)"/g)].map((link) => link[1]), ["design", "film", "film", "code"].map((field) => `/works?stream=${field}`), "where his curiosity goes, and each leads to what came of it");
+  assert.doesNotMatch(sheet({ ...live, focus: ["Cooking"] }).match(/<ul aria-labelledby="focus-heading"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? "", /<a |→|↗/, "no arrow where there is nothing to go to");
+  assert.ok(out.indexOf('id="about-experience"') < out.indexOf('id="focus-heading"'), "what he has done before what he likes");
 });
 
 test("a role says what he did and where to see it, once he has written that", () => {
@@ -145,7 +151,7 @@ test("his two roles at ITS Global Engagement say what he did there", () => {
 test("what he won stands right under his story, the place first, and leads to the work", () => {
   const out = sheet(live, { prizes: about.prizes });
   assert.ok(out.indexOf('id="about-awards"') > out.indexOf(live.personal_note.slice(0, 20)), "after his own words…");
-  assert.ok(out.indexOf('id="about-awards"') < out.indexOf('id="focus-heading"'), "…and before the long list of roles, on a phone too");
+  assert.ok(out.indexOf('id="about-awards"') < out.indexOf('id="about-experience"'), "…and before the long list of roles, on a phone too");
   assert.deepEqual([...out.matchAll(/<span class="[^"]*font-hand[^"]*text-cream-red[^"]*">(\d(?:st|nd|rd))<\/span>/g)].map((match) => match[1]), about.prizes.map((prize: { rank: string }) => prize.rank));
   for (const prize of about.prizes) assert.ok(out.includes(`href="${prize.link}"`), prize.text);
   assert.ok(!sheet().includes("about-awards"), "nothing won, nothing said");
@@ -190,11 +196,14 @@ test("the old page lent its look, not its CV", () => {
   }
   const out = sheet(about);
   assert.ok(!/mailto:|instagram\.com|wa\.me/.test(out), "no contacts");
-  assert.ok(!/over 3 years|Sepuluh Nopember|Muhammad Hilman Azhar|I am an Informatics student/.test(out), "none of its words");
+  assert.ok(!/over 3 years|Muhammad Hilman Azhar|I am an Informatics student/.test(out), "none of its words");
+  // Abroad nobody knows the letters ITS, so this page writes them out, once.
+  assert.equal(count(out, "Institut Teknologi Sepuluh Nopember"), 1);
 });
 
 test("the page: the old title, the sheet, then the rest of the notebook's About", () => {
-  assert.match(page, /<h1[^>]*text-pen[^>]*>About me<\/h1>/);
+  assert.match(page, /<h1[^>]*about-title[^>]*>About me<\/h1>/);
+  assert.match(readFileSync(new URL("../app/globals.css", import.meta.url), "utf8"), /\.about-title \{ color: var\(--pen\); \}\nhtml\[data-theme="light"\] \.about-title \{ color: var\(--ink\); \}/, "yellow at night, ink on paper: the yellow that can be read there is brown");
   assert.match(page, /<span aria-hidden className="h-\[3px\] min-w-8 flex-1 bg-hl" \/>/, "the yellow rule running into it");
   const order = ["<header", "<AboutSheet", 'id="people"', "<PersonalMoments", 'id="about-connect-heading"'].map((mark) => page.indexOf(mark));
   assert.ok(order.every((at) => at > 0), String(order));

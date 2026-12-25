@@ -6,12 +6,19 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
   home: {
     // Words between asterisks lead to that kind of work (lib/works-fields.ts).
     headline: "I *design interfaces*, *build them*, and *edit videos*.",
-    intro: "I study Informatics at ITS in Surabaya, and spent 2026 on the media team of ITS Global Engagement.",
+    intro: "I study Informatics at ITS, a technical university in Surabaya, Indonesia.",
     note: "Made of ideas, experiments & people.",
     // The sentence on the yellow page. Words between asterisks get the pen.
     // The three words are the three sheets that follow it.
     statement: "I like making things. Sometimes it’s a *logo*, sometimes an *invitation*, sometimes a *film*.",
     statement_note: "Here’s one of each. The people come right after.",
+    // Beside it, for somebody with one minute: what can be checked.
+    facts: [
+      { mark: "1st", text: "Nufian Creative League 2024", detail: "graphic design, in a team of three", link: "/works/kidnesia" },
+      { mark: "3rd", text: "CyberHack 2026", detail: "a web app for a factory, as a team", link: "/works/batchnexus" },
+      { mark: "2026", text: "Vice Coordinator of CommTECH", detail: "programs for international students", link: "/about#about-experience" },
+      { mark: "2026", text: "Media, ITS Global Engagement", detail: "the international side of my university", link: "/about#about-experience" },
+    ],
     // The pages laid on top of each other as you scroll (lib/home-story.ts).
     // Every fact here is Hilman's own: his projects, his case study, his roles.
     story: [
@@ -19,7 +26,7 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         tab: "Design",
         look: "screen",
         title: "A letter that looks back at you.",
-        text: "KidNesia is a children’s clothing brand that three of us made up for a competition in 2024. I did the research, set the direction, made the lettering and chose the colours. And one of the letters got a pair of eyes.",
+        text: "KidNesia is a children’s clothing brand that three of us made up in 2024. I did the research, set the direction, made the lettering and chose the colours.",
         result: "First place, Nufian Creative League 2024",
         link: "/works/kidnesia",
         link_label: "See the whole brand",
@@ -84,7 +91,8 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
     portrait_alt: "Hilman from the waist up, in a white shirt, looking at the camera.",
     // On the card, under "Hi, I’m Hilman.": it carries on from the greeting
     // instead of saying the name again.
-    lede: "An Informatics student at ITS, with a soft spot for the creative side of things.",
+    // The university by its whole name, once: abroad nobody knows the letters.
+    lede: "An Informatics student at Institut Teknologi Sepuluh Nopember (ITS) in Surabaya, Indonesia, with a soft spot for the creative side of things.",
     interests: ["Design", "Film & photo", "Motion", "Code", "Meeting people"],
     // Handwritten on the sheet, under the card. In short what his first
     // Journal entry tells at length: media came first, code came later, and
@@ -130,8 +138,8 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
         link: "https://youtu.be/_hi5oG1QzWQ",
         link_label: "Watch the after movie",
       },
-      { year: "July 2023 – July 2024", text: "Coordinator of Daarul Rahman III Media", place: "PonPes Daarul Rahman III Depok" },
-      { year: "July 2023 – July 2024", text: "Islamic Religious Education Teacher", place: "PonPes Daarul Rahman III Depok" },
+      { year: "July 2023 – July 2024", text: "Coordinator of Daarul Rahman III Media", place: "Daarul Rahman III, an Islamic boarding school in Depok" },
+      { year: "July 2023 – July 2024", text: "Islamic Religious Education Teacher", place: "Daarul Rahman III, Depok" },
       { year: "June 2021 – June 2023", text: "Graphic Design and Editing", place: "Daarul Rahman III Media" },
     ],
     focus: ["Graphic design & visual communication", "Video editing & motion", "Photography & storytelling", "Web & creative coding"],
@@ -199,7 +207,7 @@ const RETIRED_DEFAULTS: Record<string, Record<string, unknown[]>> = {
       { tab: "Share", look: "stamps", title: "The people are part of the story, too.", text: "As a volunteer at ITS Global Engagement I met a lot of people, and in the fall of 2026 I was a buddy for international students, too. Those connections matter to me just as much as the things we made.", result: "three stamps from FS², our student booth event", link: "/about#people", link_label: "More about me", pictures: "/story/stamp-korea.webp | Red stamp of a Korean pavilion\n/story/stamp-taiwan.webp | Red stamp of Taipei 101\n/story/stamp-germany.webp | Red stamp of a Hanseatic town in Germany" },
       { tab: "Write", look: "note", title: "", text: "", result: "", link: "", link_label: "", pictures: "" },
     ]],
-    intro: ["Informatics student at ITS in Surabaya.", "I study Informatics at ITS in Surabaya, and I’m on the media team of ITS Global Engagement.", "Hi, I’m Hilman. I study Informatics at ITS and explore ideas through design, film, photography, motion, and code. This is my little corner of the internet — come have a look around."],
+    intro: ["Informatics student at ITS in Surabaya.", "I study Informatics at ITS in Surabaya, and spent 2026 on the media team of ITS Global Engagement.", "I study Informatics at ITS in Surabaya, and I’m on the media team of ITS Global Engagement.", "Hi, I’m Hilman. I study Informatics at ITS and explore ideas through design, film, photography, motion, and code. This is my little corner of the internet — come have a look around."],
   },
   about: {
     timeline: [[
@@ -212,7 +220,14 @@ const RETIRED_DEFAULTS: Record<string, Record<string, unknown[]>> = {
       { year: "July 2023 – July 2024", text: "Coordinator of Daarul Rahman III Media", place: "PonPes Daarul Rahman III Depok" },
       { year: "July 2023 – July 2024", text: "Islamic Religious Education Teacher", place: "PonPes Daarul Rahman III Depok" },
       { year: "June 2021 – June 2023", text: "Graphic Design and Editing", place: "Daarul Rahman III Media" },
+    ], [
+      { year: "February 2026 – December 2026", text: "Media & Information volunteer", place: "ITS Global Engagement", did: "After movies for four of our programs, live reports, photos and print.\nThe volunteer profile video, and the three films of our farewell.\nSmall websites for our events: an invitation, a digital passport and a puzzle race.\nIn December, a class on after movies for the next volunteers.", link: "/works?stream=film", link_label: "See the films" },
+      { year: "2026", text: "Vice Coordinator, CommTECH", place: "ITS Global Engagement", did: "Two short programs for international students, twelve days each.\nI planned the days and the visits, designed the print, and led two of the visits and a closing ceremony.\nOn the last day of the first one I also finished its after movie.", link: "https://youtu.be/_hi5oG1QzWQ", link_label: "Watch the after movie" },
+      { year: "July 2023 – July 2024", text: "Coordinator of Daarul Rahman III Media", place: "PonPes Daarul Rahman III Depok" },
+      { year: "July 2023 – July 2024", text: "Islamic Religious Education Teacher", place: "PonPes Daarul Rahman III Depok" },
+      { year: "June 2021 – June 2023", text: "Graphic Design and Editing", place: "Daarul Rahman III Media" },
     ]],
+    lede: ["An Informatics student at ITS, with a soft spot for the creative side of things."],
     story: [[
       "My days move between graphic design, video editing, motion, photography, and code. I like exploring how they can work together — an idea might become an image, a moving story, or something you can actually interact with.",
       "This notebook brings those parts of me together. The things I make, the thinking behind them, and the little discoveries I want to keep.",

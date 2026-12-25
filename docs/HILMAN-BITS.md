@@ -46,7 +46,7 @@ primitives per page. Every page is inside it.
 | A work | The details around the title (never the title); the reader count; previous and next, lifted cards with the page they lead to peeking out from behind them; a Stack gallery's prints settling onto the desk as it comes into view, when the author chose a Stack | 2–3, and the pile |
 | Journal | The cover of the notebook opens, once, as somebody arrives; the pen under the signed "Hilman." (`components/journal/journal.css`) | 1, and the cover |
 | A journal entry | A ribbon that comes down the page as it is read, tied to the scroll by the browser; at the end, the pen under his name and the stamp for whoever got there; the reader count; a Stack gallery's prints | 2, and the ribbon |
-| About | The pen under the signed "Hilman." on the card as the page opens; the marker behind the page's two headings as they come into view; the moments, a pile dropped on the desk as it comes into view, and a print put back underneath when you ask (only when there are moments) | 1–2 |
+| About | The pen under the signed "Hilman." on the card as the page opens; the marker behind the page's headings as they come into view; the moments, a pile dropped on the desk as it comes into view, and a print put back underneath when you ask (only when there are moments) | 1–2 |
 | Lab | The line under the title; three pen drawings, drawn as they come into view and again when pressed. The letter looks at the pointer | 2 |
 | Connect | The line under the title; a small SVG response inside the send button, and the postmark that lands on the stamp once a card is sent | 1 primitive + action feedback |
 | 404 | A card pulled from a drawer, drawn with the pen | 1 |
@@ -78,7 +78,8 @@ not do, on purpose or by measurement:
 ## Home, as one scroll
 
 Since December 2026 Home is one page read downwards (`components/story/`): a
-hello, a yellow page with one sentence, then a few sheets laid on top of each
+hello, a yellow page with one sentence and what there is to show for it so far
+(two prizes, two roles), then a few sheets laid on top of each
 other, each with an index tab, then the contents page and the invitation. Every
 sheet says one thing and has one link further in. What is on them is edited in
 Studio, Pages, Home; how a sheet's pictures lie is its *look* (`fan`, `screen`,
@@ -96,8 +97,9 @@ because of how it does it:
 - **One moving thing per sheet, and it is always the work**: the pictures
   spread, the prize photo lands, the clip comes closer, the stamps are pressed.
 - **The plain page comes first.** Reduced motion, print, a window under 34rem
-  tall, and words that do not fit one screen (large system text, a long title;
-  `StoryGuard` measures it) get an ordinary page in the same order. A browser
+  tall, and words that do not fit one screen (large system text, a long title,
+  a longer list on the yellow page; `StoryGuard` measures it) get an ordinary
+  page in the same order. A browser
   without scroll timelines (Firefox, Safari before 26) gets the sheets stacked,
   and nothing on them moves. With JavaScript off only the film stays a still.
 - **Nothing covered can hold the focus.** A covered sheet still counts as on

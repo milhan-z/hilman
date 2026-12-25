@@ -6,6 +6,7 @@ import { Button } from "@/components/ui";
 import type { AboutPrize, AboutRole } from "@/lib/about-roles";
 import { mediaSrc } from "@/lib/cloudinary";
 import { PROFILE_DEFAULTS } from "@/lib/profile";
+import { fieldAddress, fieldNamed } from "@/lib/works-fields";
 
 /**
  * About's first screen, in the style of Hilman's old About Me page and filled
@@ -13,13 +14,18 @@ import { PROFILE_DEFAULTS } from "@/lib/profile";
  * sheet of linen paper that app/(site)/about/page.tsx lays on the page; the
  * rest of About is written further down the same sheet.
  *
- * On the left, a card clipped over the sheet's top-left corner: the photo (cut out, on a yellow
- * block), the greeting with "Hilman." signed in red, the introduction, the
- * things he gravitates towards in the old page's boxed style, and the way
- * on. Under it, his story in handwriting, ending on his note in red, and what
- * he won. On the
- * right, where his curiosity goes and his work experience, each under a
- * marker; a role can say what he did there and lead to it.
+ * On the left, a card clipped over the sheet's top-left corner: the photo
+ * (cut out, on a yellow block), the greeting with "Hilman." signed in red, the
+ * introduction, what he gravitates towards, and the way on. Under it, his
+ * story, ending on his note in red, what he won and where his curiosity goes.
+ * On the right, his work experience; a role can say what he did there and
+ * lead to it.
+ *
+ * The clip, the marker and the red pen are the old page's. Its other habits
+ * (a story in handwriting, boxes, stars, headings in a letter of their own)
+ * went when people who tried the site skipped the story and called the page
+ * busy: handwriting is for a few words, and headings are set like everywhere
+ * else in the notebook.
  *
  * A server component, like the page: it ships no JavaScript. The pen under
  * the signature draws as the page opens; the two highlighted headings are
@@ -31,6 +37,7 @@ export function AboutSheet({
   photo,
   caption,
   lede,
+  cv,
   interests,
   story,
   note,
@@ -42,6 +49,8 @@ export function AboutSheet({
   photo: { src: string; alt: string; cutout: boolean } | null;
   caption?: string;
   lede?: string;
+  /** Where his CV is. Whoever has a form to fill in looks for it first. */
+  cv?: string;
   interests: string[];
   story: string[];
   note?: string;
@@ -52,7 +61,7 @@ export function AboutSheet({
   const intro = lede ? afterGreeting(lede) : "";
 
   return (
-    <section aria-labelledby="about-hello" className="grid text-cream-ink lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <section aria-labelledby="about-hello" className="grid text-cream-ink lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
       <div className="min-w-0">
         {/* The card, clipped on over the sheet's top-left corner. */}
         <div className="relative z-10 -mt-8 sm:-mx-4 sm:-mt-10 lg:-ml-5 lg:mr-0 xl:-ml-8">
@@ -81,7 +90,7 @@ export function AboutSheet({
                 line on a card that is narrower at some widths than a
                 phone's. */}
             <div className="min-w-0 pt-6 [container-type:inline-size] sm:flex-1 sm:pt-7">
-              <h2 id="about-hello" className="whitespace-nowrap font-body text-[clamp(2rem,14cqi,2.75rem)] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-[clamp(2rem,14cqi,3.25rem)]">
+              <h2 id="about-hello" className="whitespace-nowrap font-display text-[clamp(2rem,14cqi,2.75rem)] font-bold leading-[0.95] tracking-[-0.035em] sm:text-[clamp(2rem,14cqi,3.25rem)]">
                 Hi, I&apos;m{" "}
                 <span className="relative inline-block -rotate-3 translate-y-[0.08em] font-hand text-[1.02em] font-bold tracking-normal text-cream-red">
                   Hilman.
@@ -92,20 +101,15 @@ export function AboutSheet({
               </h2>
               {intro && <p className="mt-6 max-w-md text-pretty text-base leading-relaxed text-cream-soft sm:text-[1.0625rem]">{intro}</p>}
               {interests.length > 0 && (
-                <div className="mt-5 border-2 border-cream-ink px-4 py-3">
-                  <h3 className="text-[0.95rem] font-bold tracking-tight">A few things I gravitate towards</h3>
-                  <ul className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1.5 text-sm">
-                    {interests.map((interest, index) => (
-                      <li key={index} className="flex items-center gap-1.5">
-                        <span aria-hidden className="text-cream-red">✦</span>
-                        {interest}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <ul aria-label="A few things I gravitate towards" className="mt-4 flex flex-wrap font-hand text-[1.4rem] font-semibold leading-snug">
+                  {interests.map((interest, index) => (
+                    <li key={index} className="after:px-2 after:text-cream-red after:content-['/'] last:after:hidden">{interest}</li>
+                  ))}
+                </ul>
               )}
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <Button href="/connect">Let&apos;s make something</Button>
+                {cv && <Button href={cv} variant="paper">Read my CV</Button>}
                 <Button href="/works" variant="paper">See my work</Button>
               </div>
             </div>
@@ -115,7 +119,7 @@ export function AboutSheet({
         {(story.length > 0 || note) && (
           <div className="px-6 pb-4 pt-10 sm:px-10 lg:pb-6 lg:pl-12 lg:pr-4 lg:pt-12">
             {story.length > 0 && (
-              <div className="max-w-[36rem] space-y-4 font-hand text-[1.35rem] leading-[1.7] text-cream-ink sm:text-[1.45rem]">
+              <div className="max-w-[34rem] space-y-4 font-display text-[1.125rem] leading-[1.7] text-pretty sm:text-[1.1875rem]">
                 {story.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
               </div>
             )}
@@ -131,7 +135,7 @@ export function AboutSheet({
             <ul aria-labelledby="about-awards" className="mt-6 max-w-[36rem] space-y-5">
               {prizes.map((prize, index) => (
                 <li key={index} className="flex gap-4 sm:gap-5">
-                  <span className="w-[3.4rem] shrink-0 -rotate-6 font-hand text-[2.75rem] font-bold leading-[0.8] text-cream-red sm:w-16 sm:text-5xl sm:leading-[0.8]">{prize.rank || "✦"}</span>
+                  <span className="w-[3.4rem] shrink-0 -rotate-6 font-hand text-[2.75rem] font-bold leading-[0.8] text-cream-red sm:w-16 sm:text-5xl sm:leading-[0.8]">{prize.rank}</span>
                   <div className="min-w-0">
                     <p className="text-lg font-bold leading-[1.35] tracking-tight">{prize.text}</p>
                     {prize.place && <p className="mt-0.5 text-[0.95rem] leading-snug text-cream-soft">{prize.place}</p>}
@@ -144,44 +148,52 @@ export function AboutSheet({
         )}
       </div>
 
-      {(focus.length > 0 || roles.length > 0) && (
-        <div className="min-w-0 space-y-12 px-6 pb-4 pt-10 sm:px-10 lg:pb-6 lg:pl-6 lg:pr-12 lg:pt-16">
-          {focus.length > 0 && (
-            <div>
-              <Marked id="focus-heading">Where my curiosity goes</Marked>
-              <ul aria-labelledby="focus-heading" className="mt-6 space-y-3">
-                {focus.map((item, index) => (
-                  <li key={index} className="flex items-baseline gap-3 text-lg leading-snug">
-                    <span aria-hidden className="text-cream-red">↗</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {roles.length > 0 && (
-            <div>
-              <Marked id="about-experience">Work experience</Marked>
-              <ol aria-labelledby="about-experience" className="relative mt-7 space-y-6 pl-8 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:border-l-2 before:border-dashed before:border-cream-soft before:opacity-40">
-                {roles.map((role, index) => (
-                  <li key={index}>
-                    {role.year && <p className="text-sm italic text-cream-soft">{role.year}</p>}
-                    <p className="relative mt-0.5 text-lg font-bold leading-[1.35] tracking-tight">
-                      <span aria-hidden className="absolute -left-8 top-[0.675em] h-4 w-4 -translate-y-1/2 rounded-full border-[3px] border-cream-soft bg-cream" />
-                      {role.text}
-                    </p>
-                    {role.place && <p className="mt-0.5 text-[0.95rem] text-cream-soft">{role.place}</p>}
-                    {things(role.did).length > 0 && (
-                      <ul className="mt-2 max-w-[34rem] list-disc space-y-1 pl-4 text-base leading-snug marker:text-cream-red">
-                        {things(role.did).map((thing, at) => <li key={at}>{thing}</li>)}
-                      </ul>
-                    )}
-                    {role.link && <RoleLink href={role.link}>{role.link_label?.trim() || "See more"}</RoleLink>}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
+      {roles.length > 0 && (
+        <div className="min-w-0 px-6 pb-4 pt-10 sm:px-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pb-6 lg:pl-6 lg:pr-12 lg:pt-16">
+          <Marked id="about-experience">Work experience</Marked>
+          <ol aria-labelledby="about-experience" className="relative mt-7 space-y-6 pl-8 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:border-l-2 before:border-dashed before:border-cream-soft before:opacity-40">
+            {roles.map((role, index) => (
+              <li key={index}>
+                {role.year && <p className="text-sm italic text-cream-soft">{role.year}</p>}
+                <p className="relative mt-0.5 text-lg font-bold leading-[1.35] tracking-tight">
+                  <span aria-hidden className="absolute -left-8 top-[0.675em] h-4 w-4 -translate-y-1/2 rounded-full border-[3px] border-cream-soft bg-cream" />
+                  {role.text}
+                </p>
+                {role.place && <p className="mt-0.5 text-[0.95rem] text-cream-soft">{role.place}</p>}
+                {things(role.did).length > 0 && (
+                  <ul className="mt-2 max-w-[34rem] list-disc space-y-1 pl-4 text-base leading-snug marker:text-cream-red">
+                    {things(role.did).map((thing, at) => <li key={at}>{thing}</li>)}
+                  </ul>
+                )}
+                {role.link && <RoleLink href={role.link}>{role.link_label?.trim() || "See more"}</RoleLink>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      {/* After the roles where there is one column; beside them, under what he
+          won, where there are two. */}
+      {focus.length > 0 && (
+        <div className="min-w-0 px-6 pb-4 pt-8 sm:px-10 lg:col-start-1 lg:row-start-2 lg:pb-6 lg:pl-12 lg:pr-4 lg:pt-10">
+          <Marked id="focus-heading">Where my curiosity goes</Marked>
+          <ul aria-labelledby="focus-heading" className="mt-5">
+            {focus.map((item, index) => {
+              const field = fieldNamed(item);
+              return (
+                <li key={index} className="text-lg leading-snug">
+                  {field ? (
+                    <Link href={fieldAddress(field)} className="group inline-block py-2.5 underline decoration-cream-red decoration-2 underline-offset-4">
+                      {item}{" "}
+                      <span aria-hidden className="ml-1 inline-block text-cream-red transition-transform duration-fast group-hover:translate-x-1 motion-reduce:transition-none">→</span>
+                    </Link>
+                  ) : (
+                    <span className="inline-block py-2.5">{item}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </section>
@@ -218,7 +230,7 @@ export function afterGreeting(text: string): string {
  */
 function Marked({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <h3 id={id} className="relative isolate inline-block px-1 font-body text-[clamp(1.1rem,5.9vw,1.85rem)] font-bold leading-tight tracking-[-0.03em] sm:text-[2.1rem] lg:text-[clamp(1.6rem,2.6vw,2.1rem)]">
+    <h3 id={id} className="relative isolate inline-block scroll-mt-28 px-1 font-display text-[clamp(1.2rem,6.2vw,1.85rem)] font-semibold leading-tight tracking-[-0.02em] sm:text-[2rem] lg:text-[clamp(1.6rem,2.5vw,2rem)]">
       <span aria-hidden className="absolute -inset-x-2 bottom-[0.06em] -z-10">
         <HandDrawnReveal variant="marker" tone="hl" trigger="view" delay={120} />
       </span>

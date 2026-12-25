@@ -10,8 +10,8 @@ const PICTURE = 144;
  *
  * - A sheet that is taller than the window would have its last lines covered
  *   before anyone could reach them: large system text, a long title typed in
- *   Studio. If the words of any sheet do not fit, the story becomes the plain
- *   page (`data-story="plain"`, story.css). How much room there is comes from
+ *   Studio. If the words of any sheet, or of the yellow page, do not fit, the
+ *   story becomes the plain page (`data-story="plain"`, story.css). How much room there is comes from
  *   an empty ruler as tall as a stacked sheet, not from trying the other
  *   layout on, and somebody who is already halfway stays where they were.
  * - A covered sheet is still "on screen" as far as the browser knows, so
@@ -26,9 +26,10 @@ export function StoryGuard() {
     const story = room?.closest<HTMLElement>(".story");
     if (!room || !story) return;
     const copies = [...story.querySelectorAll<HTMLElement>(".story-copy")];
+    const said = story.querySelector<HTMLElement>(".story-said");
 
     const measure = () => {
-      const fits = copies.every((copy) => {
+      const fits = (said?.offsetHeight ?? 0) <= room.offsetHeight && copies.every((copy) => {
         const picture = copy.nextElementSibling as HTMLElement | null;
         const below = picture && picture.offsetTop >= copy.offsetTop + copy.offsetHeight;
         return copy.scrollHeight + (below ? PICTURE : 0) <= room.offsetHeight + 1;

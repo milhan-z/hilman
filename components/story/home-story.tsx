@@ -1,11 +1,11 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
 import { Pic } from "@/components/cld-image";
 import { Button } from "@/components/ui";
 import { mediaSrc } from "@/lib/cloudinary";
 import { resolveLoopClipSrc } from "@/lib/loop-clip";
-import { isClip, parseInk, storyPrints, type StoryPage, type StoryPhoto } from "@/lib/home-story";
+import { isClip, parseInk, sentenceLines, storyPrints, type HomeFact, type StoryPage, type StoryPhoto } from "@/lib/home-story";
 import { fieldAddress, fieldNamed } from "@/lib/works-fields";
 import { StoryFilm, type StoryClip } from "./story-film";
 import { StoryGuard } from "./story-guard";
@@ -22,12 +22,13 @@ export interface StoryPortrait {
 /**
  * Home, as one scroll.
  *
- * The first screen answers the only three questions a stranger has: who this
- * is, what he does, and where the work is. Each thing in that sentence leads
- * to the works of its kind, and a picture of three of them lies around his
- * portrait. Scrolling then turns the yellow
- * behind his photo into a page with one sentence on it, and lays the sheets
- * from Studio on top, one at a time. Every sheet says one thing about Hilman
+ * The first screen answers what a stranger asks first: who this is, what he
+ * does, what he is free for, and where the work is. Each thing in that
+ * sentence leads to the works of its kind, and a picture of three of them
+ * lies around his portrait. Scrolling then turns the yellow behind him into a
+ * page of its own while he steps out of it: one sentence, and the few facts
+ * somebody in a hurry came for. The sheets from Studio are laid on top of
+ * that, one at a time. Every sheet says one thing about Hilman
  * and has one way further in.
  *
  * Server-rendered and finished: with no JavaScript, no scroll timelines or
@@ -37,16 +38,21 @@ export interface StoryPortrait {
 export function HomeStory({
   headline,
   intro,
+  now,
   portrait,
   statement,
   statementNote,
+  facts = [],
   pages,
 }: {
   headline?: string;
   intro?: string;
+  /** What he is free for: Connect's own sentence, so it is changed in one place. */
+  now?: string;
   portrait?: StoryPortrait | null;
   statement?: string;
   statementNote?: string;
+  facts?: HomeFact[];
   pages: StoryPage[];
 }) {
   const lines = pages.map((_, index) => `--story-${index}`);
@@ -57,7 +63,7 @@ export function HomeStory({
     <div className="story" data-story="stacked">
       <StoryGuard />
       <section className="story-open" aria-labelledby="hello-heading">
-        <div className="story-stage">
+        <div className="story-stage" data-facts={(statement && facts.length > 0) || undefined}>
           <div className="story-hello">
             <h1 id="hello-heading" className="font-display font-semibold">
               Hello, I’m
@@ -72,6 +78,7 @@ export function HomeStory({
             </h1>
             {headline && <p className="story-lead whitespace-pre-line"><Lead text={headline} /></p>}
             {intro && <p className="story-intro whitespace-pre-line">{intro}</p>}
+            {now && <p className="story-now whitespace-pre-line">{now}</p>}
             <div className="story-actions">
               <Button arrow href="/works">See my work</Button>
               <Button href="/connect" variant="ghost">Say hello</Button>
@@ -118,24 +125,45 @@ export function HomeStory({
 
           {statement && (
             <div className="story-statement">
-              <p className="story-sentence font-display font-semibold">
-                {parseInk(statement).map((part, index) =>
-                  part.ink ? (
-                    <span key={index} className="whitespace-nowrap">
-                      <span className="story-inked">
-                        {part.text}
-                        <span aria-hidden className="story-pen" style={{ "--pen": inked++ } as Vars}>
-                          <HandDrawnReveal variant="underline2" tone="red" trigger="view" fluid strokeWidth={4} />
+              <div className="story-said">
+                <div>
+                  <p className="story-sentence font-display font-semibold">
+                    {sentenceLines(statement).map((line, at) => (
+                      <Fragment key={at}>
+                        {at > 0 && " "}
+                        <span className="story-line">
+                          {parseInk(line).map((part, index) =>
+                            part.ink ? (
+                              <span key={index} className="whitespace-nowrap">
+                                <span className="story-inked">
+                                  {part.text}
+                                  <span aria-hidden className="story-pen" style={{ "--pen": inked++ } as Vars}>
+                                    <HandDrawnReveal variant="underline2" tone="red" trigger="view" fluid strokeWidth={4} />
+                                  </span>
+                                </span>
+                                {part.tail}
+                              </span>
+                            ) : (
+                              <span key={index}>{part.text}</span>
+                            )
+                          )}
                         </span>
-                      </span>
-                      {part.tail}
-                    </span>
-                  ) : (
-                    <span key={index}>{part.text}</span>
-                  )
+                      </Fragment>
+                    ))}
+                  </p>
+                  {statementNote && <p className="story-aside">{statementNote}</p>}
+                </div>
+                {facts.length > 0 && (
+                  <section className="story-facts" aria-labelledby="facts-heading">
+                    <h2 id="facts-heading" className="font-hand">So far</h2>
+                    <ul>
+                      {facts.map((fact, index) => (
+                        <li key={index}><Fact fact={fact} /></li>
+                      ))}
+                    </ul>
+                  </section>
                 )}
-              </p>
-              {statementNote && <p className="story-aside">{statementNote}</p>}
+              </div>
             </div>
           )}
         </div>
@@ -164,6 +192,23 @@ function Lead({ text }: { text: string }) {
       </span>
     );
   });
+}
+
+/** One line of "So far". All of it is the link, and a line without one is only words. */
+function Fact({ fact }: { fact: HomeFact }) {
+  const words = (
+    <>
+      <span className="story-mark font-hand">{fact.mark}</span>
+      <span className="story-fact">
+        <span>{fact.text}</span>
+        {fact.detail && <span className="story-detail"><span className="sr-only">, </span>{fact.detail}</span>}
+      </span>
+    </>
+  );
+  if (!fact.link) return <span className="story-factline">{words}</span>;
+  return /^https?:/.test(fact.link)
+    ? <a href={fact.link} target="_blank" rel="noopener noreferrer" className="story-factline">{words}<span className="sr-only"> (opens in a new tab)</span></a>
+    : <Link href={fact.link} className="story-factline">{words}</Link>;
 }
 
 function StorySheet({ page, index, line }: { page: StoryPage; index: number; line: string }) {
