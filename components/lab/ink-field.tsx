@@ -157,7 +157,7 @@ export function InkField({ density = 90 }: { density?: number }) {
   }, [density, paused]);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
+    <div className="overflow-hidden rounded-md border border-line bg-surface">
       <canvas
         ref={canvasRef}
         className="h-[320px] w-full touch-pan-y sm:h-[400px]"
