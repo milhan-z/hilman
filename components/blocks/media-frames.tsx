@@ -30,12 +30,9 @@ import type { ReactNode } from "react";
 export function BrowserFrame({
   children,
   className,
-  /** Shown in the address strip. A label, not a real URL bar. */
-  label,
 }: {
   children: ReactNode;
   className?: string;
-  label?: string;
 }) {
   return (
     <div
@@ -50,12 +47,7 @@ export function BrowserFrame({
           <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
           <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
         </span>
-        <span
-          aria-hidden
-          className="ml-1 min-w-0 flex-1 truncate rounded bg-line px-2 py-0.5 text-2xs text-soft"
-        >
-          {label ?? ""}
-        </span>
+        <span aria-hidden className="ml-1 h-[1.15rem] flex-1 rounded bg-line" />
       </div>
       <div className="bg-black">{children}</div>
     </div>
