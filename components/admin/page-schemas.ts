@@ -44,6 +44,8 @@ export type FieldSpec = { group?: string } & (
       foldUnder: string[];
       /** And these, in a quieter line under that name. */
       foldDetail?: string[];
+      /** A row can be filled from one of his works (from-work.tsx). */
+      fromWork?: boolean;
     }
 );
 
@@ -82,7 +84,7 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         kind: "longtext",
         key: "intro",
         label: "Who you are",
-        hint: "One line under that: what you study, where, and who you work with.",
+        hint: "One line under that: what you study, and where. The line about what you are looking for is on Connect.",
         rows: 2,
       },
       { kind: "media", key: "portrait", label: "Another photo", hint: "Optional. Without one, Home uses your portrait from About." },
@@ -117,7 +119,8 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         key: "story",
         label: "Sheets",
         itemLabel: "Sheet",
-        hint: "One thing about you per sheet, and one link further in. Five is plenty: every extra sheet makes Home longer.",
+        hint: "One thing about you per sheet, and one link further in. The first three with pictures are also the cards around your photo. Five is plenty: every extra sheet makes Home longer.",
+        fromWork: true,
         foldUnder: ["tab", "title"],
         foldDetail: ["title"],
         columns: [

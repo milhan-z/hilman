@@ -1,6 +1,6 @@
 import { rolesWithOpenLinks } from "./about-roles";
 import { firstWords } from "./first-words";
-import type { JournalPost, Project } from "./types";
+import type { JournalPost, Project, Stream } from "./types";
 import { slugify } from "./utils";
 import { fieldFrom, inShelfOrder, opens } from "./works-fields";
 
@@ -111,6 +111,54 @@ export function formatStoryPhotos(photos: StoryPhoto[]): string {
     .map(({ src, alt }) => (alt ? `${src.trim()} | ${alt.replace(/[|\r\n]+/g, " ")}` : src.trim()))
     .filter(Boolean)
     .join("\n");
+}
+
+/** What Studio knows about a work when he picks it for a sheet. */
+export interface WorkForSheet {
+  /** Its address, `/works/…`. */
+  url: string;
+  title: string;
+  /** What it is, in one line. */
+  line: string;
+  summary: string;
+  stream: Stream;
+  card: string | null;
+  cover: string | null;
+  award: string;
+}
+
+const TAB_OF: Record<Stream, string> = { "visual-design": "Design", "digital-lab": "Build", "visual-stories": "Film" };
+
+/**
+ * A row of the sheets form with one of his works on it, in the words Works
+ * already has for it. He used to have to type the title, the story, the link
+ * and the address of a picture, which nobody can know by heart.
+ *
+ * On a wall that is already his, the work hangs beside the others and nothing
+ * else changes. Anywhere else it takes the place of what the sheet showed.
+ */
+export function sheetFromWork(sheet: Record<string, string>, work: WorkForSheet): Record<string, string> {
+  const said = (value: string | undefined) => (value ?? "").trim();
+  const picture = (src: string | null) => (src ? formatStoryPhotos([{ src, alt: [work.title, work.line].filter(Boolean).join(": ") }]) : "");
+  if (sheet.look === "wall" && said(sheet.title)) {
+    const hung = parseStoryPhotos(sheet.pictures);
+    const card = work.card ?? work.cover;
+    return !card || hung.some((photo) => photo.src === card) ? sheet : { ...sheet, pictures: [said(sheet.pictures), picture(card)].filter(Boolean).join("\n") };
+  }
+  const title = work.line || work.title;
+  const own = said(sheet.tab) && !Object.values(TAB_OF).includes(said(sheet.tab));
+  return {
+    ...sheet,
+    tab: own ? sheet.tab : TAB_OF[work.stream],
+    look: work.stream === "visual-stories" ? "film" : "screen",
+    // The other sheets' titles are sentences.
+    title: work.line && !/[.!?…]$/.test(title) ? `${title}.` : title,
+    text: work.summary,
+    result: work.award,
+    pictures: picture(work.cover ?? work.card),
+    link: work.url,
+    link_label: `See ${work.title}`,
+  };
 }
 
 export interface InkPart {
