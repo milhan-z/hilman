@@ -26,19 +26,19 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
       {
         tab: "Design",
         look: "wall",
-        title: "From a price tag to a whole program.",
-        text: "KidNesia is a children’s brand that three of us made up, and I did the lettering and the colours. CommTECH is a real program at my university. My design is on its slides, its posts and its certificates.",
+        title: "A few things I designed.",
+        text: "KidNesia is a children’s brand three of us made up. CommTECH is a real program at my university, and they still use my design.",
         result: "",
         link: "/works?stream=design",
         link_label: "See all my designs",
         // Six things, not one letter: the first is large, and each leads to its work.
         pictures: [
           "/works/kidnesia/tags.webp | Two KidNesia price tags on yellow, one blue and one red, each with the logo, the size and the price",
-          "/works/commtech/cover.webp | The opening slide of a CommTECH program: its logo on a pale landscape, framed by batik in navy, magenta, cyan and yellow",
-          "/works/kidnesia/sign.webp | The KidNesia logo on a shop sign, with its shapes hanging in the window",
-          "/works/urbncuts/cover.webp | The website of a barbershop on a laptop, in heavy black letters on orange",
-          "/works/commtech/card.webp | The batik of CommTECH up close: flowers, leaves and gems on navy",
-          "/works/paypalz/cover.webp | Three phone screens of Paypalz, an app that remembers who owes whom",
+          "/works/commtech/card.webp | A CommTECH slide and a certificate on magenta, both framed by batik in navy, magenta, cyan and yellow",
+          "/works/urbncuts/card.webp | The website of a barbershop, in heavy black letters on orange",
+          "/works/onspace/card.webp | The first page of onSpace: its blue logo, and the app on a phone",
+          "/works/commtech/pattern.webp | The batik of CommTECH up close: flowers, leaves and gems on navy",
+          "/works/paypalz/card.webp | Paypalz on a phone: what you owe in red, and what your friends owe you in green",
         ].join("\n"),
       },
       {

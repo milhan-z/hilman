@@ -11,7 +11,7 @@ import { Kicker } from "./ui";
  */
 export function PageTop({ title, aside, pen, children }: { title: string; aside: string; /** A stroke drawn under or around the title. */ pen?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="grid gap-x-12 gap-y-3 lg:grid-cols-[auto_minmax(0,44rem)] lg:items-center lg:justify-between">
+    <header className="grid gap-x-12 gap-y-3 sm:gap-y-5 lg:grid-cols-[auto_minmax(0,44rem)] lg:items-center lg:justify-between">
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 sm:gap-x-8">
         <div className="relative inline-block">
           <h1 className="font-display text-4xl font-bold leading-tight tracking-tight">{title}</h1>

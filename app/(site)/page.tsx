@@ -6,7 +6,7 @@ import { Button } from "@/components/ui";
 import { mediaSrc } from "@/lib/cloudinary";
 import { getJournalPosts, getPage, getProjects, getSettings, load } from "@/lib/data";
 import { shortDay } from "@/lib/dates";
-import { homeFacts, storyPages, withOpenLinks, workRows } from "@/lib/home-story";
+import { hangWalls, homeFacts, storyPages, withOpenLinks, workRows } from "@/lib/home-story";
 import { resolveProfileData } from "@/lib/profile";
 import type { JournalPost } from "@/lib/types";
 
@@ -30,7 +30,7 @@ export default async function HomePage() {
   const entries = journalRes.ok ? journalRes.value : [];
   const lead = entries.find((post) => post.featured) ?? entries[0];
   const sheets = storyPages(home.story, lead);
-  const pages = projectsRes.ok ? withOpenLinks(sheets, projects.map((project) => project.slug)) : sheets;
+  const pages = projectsRes.ok ? withOpenLinks(hangWalls(sheets, projects), projects) : sheets;
   // The ruled sheet shows the lead entry, and the next few on the lines under it.
   const onSheet = pages.some((page) => page.look === "note" && page.link === `/journal/${lead?.slug}`);
   const notes = onSheet ? entries.filter((post) => post.id !== lead?.id).slice(0, 3).map(toNote) : [];

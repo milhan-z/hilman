@@ -196,7 +196,7 @@ export function HomeStory({
       {pages.length > 0 && (
         <div className="story-pages" style={{ "--story-lines": lines.join(", "), "--n": pages.length } as Vars}>
           {pages.map((page, index) => (
-            <StorySheet key={page.id} page={page} index={index} line={lines[index]} next={lines[index + 1]} notes={page.look === "note" ? notes : []} />
+            <StorySheet key={page.id} page={page} index={index} line={lines[index]} next={lines[index + 1]} notes={page.look === "note" ? notes : []} after={pages[index - 1]?.look} />
           ))}
         </div>
       )}
@@ -235,16 +235,16 @@ function Fact({ fact }: { fact: HomeFact }) {
     : <Link href={fact.link} className="story-factline">{words}</Link>;
 }
 
-function StorySheet({ page, index, line, next, notes }: { page: StoryPage; index: number; line: string; next?: string; notes: StoryNote[] }) {
+function StorySheet({ page, index, line, next, notes, after }: { page: StoryPage; index: number; line: string; next?: string; notes: StoryNote[]; /** What lies on the sheet before this one: some take longer to look at. */ after?: StoryPage["look"] }) {
   const heading = `${page.id}-title`;
   const vars = { "--story-line": line, "--i": index, ...(next && { "--story-next": next }) } as Vars;
   const external = /^https?:/.test(page.link);
   return (
     <>
-      {index > 0 && <div aria-hidden className="story-hold" />}
+      {index > 0 && <div aria-hidden className="story-hold" data-after={after} />}
       {/* Where /#design lands. The sheet itself is sticky, so once it has
           been covered the browser would think it is already on screen. */}
-      <div id={page.id} className="story-target" data-story-target="">
+      <div id={page.id} className="story-target" data-story-target="" data-look={page.look}>
         <i aria-hidden className="story-ruler" style={{ "--story-line": line } as Vars} />
       </div>
       <section className="story-page" data-look={page.look} data-story-page={page.id} aria-labelledby={heading} style={vars}>
@@ -323,7 +323,12 @@ function StoryObject({ page }: { page: StoryPage }) {
         {pictures.slice(0, WALL_ROOM).map((photo, index) => {
           const picture = <Pic src={photo.src} alt={photo.alt} width={960} height={600} sizes={index === 0 ? "(max-width: 1023px) 92vw, 560px" : "(max-width: 1023px) 46vw, 280px"} />;
           return photo.href
-            ? <Link key={photo.src} href={photo.href} className="story-tile">{picture}</Link>
+            ? (
+              <Link key={photo.src} href={photo.href} className="story-tile">
+                {picture}
+                {photo.name && <span className="story-tile-name font-hand">{photo.name}</span>}
+              </Link>
+            )
             : <span key={photo.src} className="story-tile">{picture}</span>;
         })}
         </div>

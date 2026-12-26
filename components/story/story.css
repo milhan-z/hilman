@@ -60,6 +60,12 @@
     --story-read: 65;
     --story-hold: 14;
   }
+  /* Six pictures take longer to look at than one, and the last three of them
+     are the first the next sheet covers. */
+  .story-target[data-look="wall"],
+  .story-hold[data-after="wall"] {
+    --story-hold: 30;
+  }
 }
 /* That height as a thing <StoryGuard> can measure. */
 .story-room {
@@ -696,6 +702,23 @@
 }
 .story-tile:focus-visible {
   outline-offset: -4px;
+}
+/* Whose it is, on a strip of paper in its top corner, where a picture has the
+   least to say. */
+.story-tile-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0.1rem 0.6rem 0.15rem 0.45rem;
+  border-bottom-right-radius: 4px;
+  background: #fffdf7;
+  color: #17140b;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (min-width: 640px) {
