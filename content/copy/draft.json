@@ -70,7 +70,7 @@
    "cover_public_id": "/works/myits-merch/cover.webp"
   },
   "batchnexus": {
-   "sort_order": 10,
+   "sort_order": 20,
    "insert": [
     {
      "after": "c15e6efd-784a-48c7-acdd-f0f9f530cc74",
@@ -244,7 +244,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "But an invitation also has a boring job. People open it to find out when it is, where it is and what to wear, and then they have to tell you if they’re coming. If my game gets in the way of that, it’s a bad invitation."
+      "text": "But an invitation also has a boring job. People open it to find out when it is, where it is and what to wear, and then they have to tell you if they’re coming. So whatever the game does, that part has to stay easy."
      },
      "id": "5ee50000-0000-4000-8000-000000000001",
      "position": 1
@@ -272,7 +272,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "And it’s a real one. While the pictures and the song are still downloading, I show you flashbacks of the semester: O-Week, Global Night, the cultural camp, Sports Day, Bromo. Under them it tells you what it’s busy with. At some point it’s *frying pisang goreng*."
+      "text": "And it’s a real one. While the pictures and the song are still downloading, I show you flashbacks of the semester: O-Week, Global Night, the cultural camp, Sports Day, Bromo. Under them it tells you what it’s busy with. At some point it’s *frying pisang goreng*, our fried bananas."
      },
      "id": "5ee50000-0000-4000-8000-000000000004",
      "position": 4
@@ -297,7 +297,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "Behind Play there are four buttons: Details, Rundown, Venue and RSVP. The dress code was *Main Character Energy*, which nobody can really explain. So I let you flip through five outfits instead, the way you’d pick a character."
+      "text": "Behind Play there are four buttons: Details, Rundown, Venue and RSVP. The dress code was *Main Character Energy*. That’s hard to explain in words, so I let you flip through five outfits, the way you’d pick a character."
      },
      "id": "5ee50000-0000-4000-8000-000000000007",
      "position": 7
@@ -394,12 +394,12 @@
    "slug": "fs2-digital-passport",
    "title": "FS² Digital Passport",
    "subtitle": "A stamp card that moved into everybody’s phone",
-   "excerpt": "We had a pile of stamp cards we couldn’t use, and we couldn’t print new ones. So I thought, what if we just make it digital?",
+   "excerpt": "We had a pile of stamp cards we couldn’t use, and we couldn’t print new ones. So in four days I made it digital, and about a hundred people used it.",
    "stream": "digital-lab",
    "year": 2026,
    "status": "published",
    "featured": false,
-   "sort_order": 20,
+   "sort_order": 10,
    "thumbnail_public_id": "/works/fs2-digital-passport/card.webp",
    "cover_public_id": "/works/fs2-digital-passport/cover.webp",
    "published_at": "2026-12-26T00:00:00Z",
@@ -497,7 +497,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "Under each stamp you write down three things you learned there. Four booths out of five are enough, so nobody has to run."
+      "text": "Under each stamp you write down three things you learned there. Four booths out of five are enough."
      },
      "id": "5ee50000-0000-4000-8001-000100000009",
      "position": 9
@@ -560,7 +560,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "Then the day came, and about a hundred people used it."
+      "text": "On the day itself, I think a bit more than a hundred people used it."
      },
      "id": "5ee50000-0000-4000-8001-000100000016",
      "position": 16
@@ -568,7 +568,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "Everybody was a little amazed. Nobody had expected that you could do it like this. It made the afternoon easier for all of us, on both sides of the table."
+      "text": "And honestly, nobody had expected that it could be done like this. It made everything easier, for the participants and for the committee."
      },
      "id": "5ee50000-0000-4000-8001-000100000017",
      "position": 17
@@ -590,7 +590,7 @@
    "cover_public_id": "/works/commtech/cover.webp",
    "published_at": "2026-12-26T00:00:00Z",
    "meta": {
-    "role": "The identity and its manual",
+    "role": "The new look and its manual",
     "client": "ITS Global Engagement, CommTECH 2026",
     "links": [
      {
@@ -604,7 +604,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "When I applied to be a volunteer at ITS Global Engagement, the second task was a case. Mine was CommTECH, the short program ITS has for students from other countries."
+      "text": "In 2025 I applied to be a volunteer at ITS Global Engagement, and the second task was a case. Mine was CommTECH, the short program ITS has for students from other countries."
      },
      "id": "5ee50000-0000-4000-8001-000200000000",
      "position": 0
@@ -688,7 +688,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "And that’s where it stopped being a test. They took my design and made it the real one. The whole program has worn it since then, on screens and in print."
+      "text": "So it wasn’t just a test anymore. They used my design for the real program, and they still use it today, on screens and in print."
      },
      "id": "5ee50000-0000-4000-8001-000200000009",
      "position": 9
@@ -709,7 +709,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "The picture at the top is from the edition in August. Still my batik."
+      "text": "The picture at the top is from the edition in August, still in the same design."
      },
      "id": "5ee50000-0000-4000-8001-000200000011",
      "position": 11
@@ -771,7 +771,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "But I could talk about gutters and tanks for ten minutes, and you still wouldn’t see it. So I built it in 3D, and you can open it in your browser. Everything new is turquoise. The well stays."
+      "text": "But a plan like that is hard to imagine. So I built it in 3D, and you can open it in your browser. Everything new is turquoise, and the well stays."
      },
      "id": "5ee50000-0000-4000-8001-000300000002",
      "position": 2
@@ -843,11 +843,11 @@
      "type": "image",
      "data": {
       "src": "/works/tirta-mandiri-3d/drawing.webp",
-      "width": 2000,
-      "height": 1399,
+      "width": 1600,
+      "height": 863,
       "layout": "full",
-      "alt": "The technical drawing on one large sheet: the greenhouse from above, from the side and from the front, a 3D view, a list of the parts and the way of the water",
-      "caption": "the drawing comes out of the same script"
+      "alt": "The greenhouse in the technical drawing, seen from the side: six metres long, 2.60 metres high, with pots inside, and the new gutter, pipes and tank next to it in turquoise",
+      "caption": "one view from the drawing, out of the same script"
      },
      "id": "5ee50000-0000-4000-8001-000300000010",
      "position": 10
@@ -901,7 +901,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "I share a house with friends, and somebody is always buying something for somebody else. Food, most of the time. Or the electricity."
+      "text": "I share a *kontrakan*, a rented house, with friends. And somebody is always buying something for somebody else. Food, most of the time. Or the electricity."
      },
      "id": "5ee50000-0000-4000-8001-000400000000",
      "position": 0
@@ -909,7 +909,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "The problem comes later. I’d ask a friend to bring me something, and then I’d forget to pay. Or I knew I owed somebody money, but not whom."
+      "text": "The problem comes later. I’d ask a friend to bring me something, and then I’d forget to pay. Or I didn’t even know who I should pay."
      },
      "id": "5ee50000-0000-4000-8001-000400000001",
      "position": 1
@@ -925,7 +925,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "I had already drawn one before. But [Paypalz](/works/paypalz) was only a prototype, and this time people were really going to use it. People I live with."
+      "text": "I had already drawn one before. But [Paypalz](/works/paypalz) was only a prototype, and this time my friends were really going to use it."
      },
      "id": "5ee50000-0000-4000-8001-000400000003",
      "position": 3
@@ -1021,7 +1021,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "But it was made for our house, and it only knows our house. So when a final project could be about splitting bills, I already had my case. That one became [PatungApp](/works/patungapp), for everybody else’s."
+      "text": "But it was made for our house, and it only knows our house. So when a final project could be about splitting bills, I already had my case. That became [PatungApp](/works/patungapp), which other houses can use, too."
      },
      "id": "5ee50000-0000-4000-8001-000400000014",
      "position": 14
@@ -1065,7 +1065,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "But he needed somebody to make it work on a phone. So for a few days in September, my brother was my client. And yes, he paid me."
+      "text": "But he needed somebody to make it work on a phone. So for a few days in September, my brother was my client. And yes, he actually paid me."
      },
      "id": "5ee50000-0000-4000-8001-000500000001",
      "position": 1
@@ -1122,7 +1122,7 @@
       "height": 1000,
       "layout": "full",
       "alt": "Two phone screens of the invitation: the couple laughing in the garden above a branch with pink flowers, and the form that asks whether you will come",
-      "caption": "the garden, and the question every invitation has to ask"
+      "caption": "the garden, and the RSVP"
      },
      "id": "5ee50000-0000-4000-8001-000500000007",
      "position": 7
@@ -1166,7 +1166,7 @@
    "id": "5ee50000-0000-4000-8000-000000000106",
    "slug": "rujukgraph-jatim",
    "title": "RujukGraph Jatim",
-   "subtitle": "Should a patient climb the ladder, or go straight there?",
+   "subtitle": "Hospital by hospital, or straight to the right one?",
    "excerpt": "When a small clinic can’t help you, you get sent up, one hospital at a time. Four of us wanted to know what happens if you skip the steps.",
    "stream": "digital-lab",
    "year": 2026,
@@ -1198,7 +1198,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "If a clinic in Indonesia can’t treat you, the national health insurance sends you to a small hospital. If that one can’t either, you go to a bigger one. And so on."
+      "text": "If a clinic in Indonesia can’t treat you, the national health insurance sends you to a small hospital. If that one can’t either, you go to a bigger one, and so on, like a ladder."
      },
      "id": "5ee50000-0000-4000-8001-000600000000",
      "position": 0
@@ -1222,7 +1222,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "That was the question of our final project in Knowledge-Based Systems. There were four of us, and I made the structure of the graph, the route finding, and the page for the clinic."
+      "text": "That was the question of our final project in Knowledge-Based Systems. There were four of us, and I made the structure of the graph, the route finding, and the page for the clinic. (*Rujuk* means to refer somebody, and Jatim is East Java.)"
      },
      "id": "5ee50000-0000-4000-8001-000600000003",
      "position": 3
@@ -1260,7 +1260,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "In our graph, clinics, hospitals and illnesses are the dots, and the lines between them know how long the drive is. To find the way I used Dijkstra, the classic for shortest routes. I only had to teach it that an hour in the waiting room is also an hour."
+      "text": "In our graph, clinics, hospitals and illnesses are the dots, and the lines between them know how long the drive is. To find the way I used Dijkstra, the classic for shortest routes. And I counted the waiting time, too, not only the drive."
      },
      "id": "5ee50000-0000-4000-8001-000600000007",
      "position": 7
@@ -1277,7 +1277,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "On average, going straight there takes 155 minutes, and the ladder takes 268. At first that looks like the answer."
+      "text": "Most patients don’t live that far away, though. On average the ladder takes 268 minutes, and going straight there takes 155. At first that looks like the answer."
      },
      "id": "5ee50000-0000-4000-8001-000600000009",
      "position": 9
@@ -1357,7 +1357,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "If you’ve ever worked on a film, you know that some things can be a day late and nobody will notice. With others, one late day moves the whole premiere."
+      "text": "A film is a lot of tasks that wait for each other. You can’t shoot before the casting is done, and you can’t edit before the shoot."
      },
      "id": "5ee50000-0000-4000-8001-000700000000",
      "position": 0
@@ -1365,7 +1365,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "The hard part is knowing which is which. So that’s what I made for my final project in Design and Analysis of Algorithms."
+      "text": "So one late day somewhere can move the whole premiere, or nobody notices it at all. For my final project in Design and Analysis of Algorithms, I made something that shows you which one it is."
      },
      "id": "5ee50000-0000-4000-8001-000700000001",
      "position": 1
@@ -1373,7 +1373,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "My example film has 11 tasks and takes 27 days. Eight of the tasks are red. If one of those slips, everything slips. The other three have a little room, and the location scout even has four days."
+      "text": "My example film has 11 tasks and takes 27 days. Eight of the tasks are red. If one of those slips, everything slips. The other three can be a little late. The location scout can even be four days late."
      },
      "id": "5ee50000-0000-4000-8001-000700000002",
      "position": 2
@@ -1399,10 +1399,10 @@
      "type": "image",
      "data": {
       "src": "/works/reelpath/what-if.webp",
-      "width": 1920,
-      "height": 1200,
+      "width": 1800,
+      "height": 1240,
       "layout": "full",
-      "alt": "ReelPath in What-if mode: the tasks as connected boxes, the schedule as bars with the critical ones in red, and a slider for every task. The location scout is set to 8 days and the film ends on day 28",
+      "alt": "ReelPath in What-if mode: the tasks as connected boxes, the schedule as bars with the critical ones in red, and sliders for how long each task takes. The location scout is set to 8 days and the film ends on day 28",
       "caption": "one slider, and the red line runs somewhere else"
      },
      "id": "5ee50000-0000-4000-8001-000700000005",
@@ -1458,7 +1458,7 @@
    "slug": "onspace",
    "title": "onSpace",
    "subtitle": "One place for a creator and their community",
-   "excerpt": "Five of us wanted to put everything a creator sells into one app. The funding never came. But I still have the logo and the screens.",
+   "excerpt": "Five of us wanted to put everything a creator sells into one app. We didn’t get the funding, so it stopped at the proposal.",
    "stream": "visual-design",
    "year": 2025,
    "status": "published",
@@ -1558,29 +1558,42 @@
      "position": 8
     },
     {
-     "type": "heading",
+     "type": "paragraph",
      "data": {
-      "level": 2,
-      "text": "It stopped at the proposal"
+      "text": "And this is one of the six from the inside: a page for an event. How long until it starts, what a ticket costs, and one yellow button."
      },
      "id": "5ee50000-0000-4000-8001-000800000009",
      "position": 9
     },
     {
-     "type": "paragraph",
+     "type": "image",
      "data": {
-      "text": "P2MW didn’t pick us, and onSpace stopped there."
+      "src": "/works/onspace/ticket.webp",
+      "width": 1600,
+      "height": 762,
+      "layout": "full",
+      "alt": "An event page: Tech Talk Series 3.0 with its date, its place and a few lines about it, and on the right a card with a countdown, the ticket price of Rp29,000 and the button Buy Ticket Now",
+      "caption": "the event in it is only an example"
      },
      "id": "5ee50000-0000-4000-8001-000800000010",
      "position": 10
     },
     {
-     "type": "paragraph",
+     "type": "heading",
      "data": {
-      "text": "After that it was just sitting in a folder. And that felt like a waste."
+      "level": 2,
+      "text": "It stopped at the proposal"
      },
      "id": "5ee50000-0000-4000-8001-000800000011",
      "position": 11
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "P2MW didn’t pick us, and onSpace stopped there. So the logo and these screens are what we have."
+     },
+     "id": "5ee50000-0000-4000-8001-000800000012",
+     "position": 12
     }
    ]
   },
@@ -1610,7 +1623,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "Booking a barber is a small puzzle. You want one kind of cut, at one hour, and maybe with one person. And usually one of the three doesn’t fit."
+      "text": "When you book a barber, you choose a cut, an hour, and maybe a person. And sometimes the three just don’t fit together."
      },
      "id": "5ee50000-0000-4000-8001-000900000000",
      "position": 0
@@ -1656,8 +1669,8 @@
         "src": "/works/urbncuts/barber.webp",
         "width": 1200,
         "height": 900,
-        "alt": "Step three, Barber tersedia pukul 11:30: three barbers with what they are good at and their rating",
-        "caption": "then whoever is free"
+        "alt": "Step three, Barber tersedia pukul 11:30: three barbers with what they are good at and their rating, and an empty circle for each photo",
+        "caption": "then whoever is free. Their photos are still missing"
        }
       ]
      },
@@ -1676,10 +1689,31 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "The shop needs its own screens, too. There’s one side for the admin, one for the barber, who sees who’s next, and one for the owner, who sees how the month is going."
+      "text": "The shop needs its own screens, too. The admin has all the bookings, and a form for people who just walk in."
      },
      "id": "5ee50000-0000-4000-8001-000900000006",
      "position": 6
+    },
+    {
+     "type": "image",
+     "data": {
+      "src": "/works/urbncuts/walkin.webp",
+      "width": 1600,
+      "height": 825,
+      "layout": "full",
+      "alt": "The admin’s screen: a form for a guest without a booking, and below it three bookings with the cut, the barber, the hour and the status. One is confirmed, two are pending",
+      "caption": "for the admin"
+     },
+     "id": "5ee50000-0000-4000-8001-000900000007",
+     "position": 7
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "The barber sees who’s next, and the owner sees how the month is going."
+     },
+     "id": "5ee50000-0000-4000-8001-000900000008",
+     "position": 8
     },
     {
      "type": "gallery",
@@ -1702,24 +1736,16 @@
        }
       ]
      },
-     "id": "5ee50000-0000-4000-8001-000900000007",
-     "position": 7
-    },
-    {
-     "type": "paragraph",
-     "data": {
-      "text": "I kept it to black, white and one orange, with letters as heavy as on a shop sign. A few of the frames I finished together with my team."
-     },
-     "id": "5ee50000-0000-4000-8001-000900000008",
-     "position": 8
-    },
-    {
-     "type": "paragraph",
-     "data": {
-      "text": "There’s no real shop behind it, so the names and the prices are made up."
-     },
      "id": "5ee50000-0000-4000-8001-000900000009",
      "position": 9
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "I kept it to black, white and orange, with heavy letters like on a shop sign. A few of the frames I finished together with my team. It’s a course project, so there’s no real shop behind it."
+     },
+     "id": "5ee50000-0000-4000-8001-000900000010",
+     "position": 10
     }
    ]
   },
@@ -1749,7 +1775,7 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "You pay for a friend’s *seblak*. The friend forgets. And asking for it somehow feels worse than losing the money."
+      "text": "You pay for a friend’s *seblak*, a spicy snack, and the friend forgets. And then it feels awkward to ask for the money."
      },
      "id": "5ee50000-0000-4000-8001-001000000000",
      "position": 0
@@ -1782,24 +1808,39 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "Below them is the list of what it was all for. And on another page you can look it up by day."
+      "text": "And above them it says *Lunasin utangmu yok*. That’s something like: come on, pay your debts."
      },
      "id": "5ee50000-0000-4000-8001-001000000004",
      "position": 4
     },
     {
-     "type": "paragraph",
+     "type": "gallery",
      "data": {
-      "text": "I’d change one thing now. Red and green don’t work for everybody, so in the apps I made later there’s always a word next to the number."
+      "layout": "columns",
+      "items": [
+       {
+        "src": "/works/paypalz/two.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "The first screen of Paypalz: a greeting, a pink card with Rp934,293 and the button Bayar, and a green card with Rp1,563,322 and the button Tagih",
+        "caption": "what you owe, and what they owe you. The numbers are made up, luckily"
+       },
+       {
+        "src": "/works/paypalz/days.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "The second screen: Friday the 3rd of September, a week of days with small red and green arcs under them, and a green note that says your friends owe you more today",
+        "caption": "the same, day by day"
+       }
+      ]
      },
      "id": "5ee50000-0000-4000-8001-001000000005",
      "position": 5
     },
     {
-     "type": "heading",
+     "type": "paragraph",
      "data": {
-      "level": 2,
-      "text": "It wouldn’t leave my head"
+      "text": "Below that there’s a list of what it was all for, so nobody has to remember it."
      },
      "id": "5ee50000-0000-4000-8001-001000000006",
      "position": 6
@@ -1807,15 +1848,16 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "That could have been it. An assignment, handed in."
+      "text": "Red and green don’t work for everybody, though. So in the apps I made later, there’s always a word next to the number."
      },
      "id": "5ee50000-0000-4000-8001-001000000007",
      "position": 7
     },
     {
-     "type": "paragraph",
+     "type": "heading",
      "data": {
-      "text": "But I kept thinking about it, because my own house had exactly the same problem."
+      "level": 2,
+      "text": "It wouldn’t leave my head"
      },
      "id": "5ee50000-0000-4000-8001-001000000008",
      "position": 8
@@ -1823,10 +1865,18 @@
     {
      "type": "paragraph",
      "data": {
-      "text": "So I built it for real, for the people I live with. That’s [Catatan Kontrakan](/works/catatan-kontrakan). And later I made one that works for any house, [PatungApp](/works/patungapp)."
+      "text": "It was only an assignment. But I kept thinking about it, because my own house had exactly the same problem."
      },
      "id": "5ee50000-0000-4000-8001-001000000009",
      "position": 9
+    },
+    {
+     "type": "paragraph",
+     "data": {
+      "text": "So I built it for real, for the people I live with. That’s [Catatan Kontrakan](/works/catatan-kontrakan). And later I made one that works for any house, [PatungApp](/works/patungapp)."
+     },
+     "id": "5ee50000-0000-4000-8001-001000000010",
+     "position": 10
     }
    ]
   }
