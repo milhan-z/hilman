@@ -129,7 +129,7 @@ export function LoopClipFacade({
             type="button"
             onClick={toggle}
             aria-label={playing ? "Pause this clip" : "Play this clip"}
-            className="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-md bg-black/70 text-white transition-colors hover:bg-black"
+            className="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-md border border-white/30 bg-black/70 text-white transition-colors hover:bg-black"
           >
             <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               {playing ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}

@@ -8,7 +8,7 @@ import { cleanPageData, PAGE_SCHEMAS, readField } from "../components/admin/page
 import { HomeIndex } from "../components/story/home-index";
 import { HomeStory } from "../components/story/home-story";
 import { localTimeLine } from "../components/story/local-time";
-import { formatStoryPhotos, homeFacts, parseInk, sentenceLines, parseStoryPhotos, storyPages, storyPrints, workRows, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
+import { formatStoryPhotos, homeFacts, parseInk, sentenceLines, hangWalls, parseStoryPhotos, storyPages, storyPrints, workRows, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 import { PROFILE_VERSION } from "../lib/profile-version";
 import { publicReaders, READERS_SHOWN_FROM } from "../lib/readers";
@@ -152,11 +152,37 @@ test("the design sheet shows designs, not one letter: six of them, from differen
 test("a picture on the wall knows which work it is from, and leads nowhere while that one is not on the site", () => {
   const [wall] = storyPages([{ look: "wall", title: "Designs", pictures: "/works/here/a.webp | A\n/works/gone/b.webp | B\nhilman/c | C" }]);
   assert.deepEqual(wall.photos.map((photo) => photo.href), ["/works/here", "/works/gone", undefined]);
-  assert.deepEqual(withOpenLinks([wall], ["here"])[0].photos.map((photo) => photo.href), ["/works/here", undefined, undefined]);
+  const [seen] = withOpenLinks([wall], [{ slug: "here", title: "Here It Is", thumbnail_public_id: null, cover_public_id: null }]);
+  assert.deepEqual(seen.photos.map((photo) => photo.href), ["/works/here", undefined, undefined]);
+  // And whose it is stands on it: six pictures without a name were forgotten
+  // by the next sheet.
+  assert.deepEqual(seen.photos.map((photo) => photo.name), ["Here It Is", undefined, undefined]);
+  const named = renderToStaticMarkup(h(HomeStory, { pages: [seen] } as Parameters<typeof HomeStory>[0]));
+  assert.match(named, /<a class="story-tile" href="\/works\/here"><img [^>]*alt="A"[^>]*\/><span class="story-tile-name font-hand">Here It Is<\/span><\/a>/);
+  assert.equal(named.match(/story-tile-name/g)?.length, 1, "a picture that leads nowhere has no name on it");
   const many = renderToStaticMarkup(h(HomeStory, { pages: storyPages([{ look: "wall", title: "Many", pictures: Array.from({ length: 9 }, (_, at) => `https://x.test/${at}.jpg | ${at}`).join("\n") }]) }));
   assert.equal(many.match(/class="story-tile"/g)?.length, 6, "a wall has room for six");
   const [fan] = storyPages([{ look: "fan", title: "Phones", pictures: "/works/here/a.webp" }]);
   assert.equal(fan.photos[0].href, undefined, "only on the wall");
+});
+
+test("a picture from his own library finds its work too, when it is that work's card or cover", () => {
+  const [wall] = storyPages([{ look: "wall", title: "Designs", pictures: "hilman/a | A\nhilman/b | B\nhilman/c | C" }]);
+  const [seen] = withOpenLinks([wall], [{ slug: "poster", title: "Poster", thumbnail_public_id: "hilman/a", cover_public_id: null }, { slug: "zine", title: "Zine", thumbnail_public_id: "hilman/x", cover_public_id: "hilman/b" }]);
+  assert.deepEqual(seen.photos.map((photo) => [photo.href, photo.name]), [["/works/poster", "Poster"], ["/works/zine", "Zine"], [undefined, undefined]]);
+});
+
+test("a wall nobody picked pictures for hangs itself: the works of the field it leads to, in his order", () => {
+  const work = (slug: string, stream: string, sort_order: number, thumbnail_public_id: string | null = `hilman/${slug}`) =>
+    ({ id: slug, slug, title: slug, subtitle: `About ${slug}`, stream, sort_order, featured: false, thumbnail_public_id, cover_public_id: null }) as Parameters<typeof hangWalls>[1][number];
+  const works = [work("second", "visual-design", 2), work("first", "visual-design", 1), work("code", "digital-lab", 0), work("bare", "visual-design", 3, null), ...Array.from({ length: 6 }, (_, at) => work(`more-${at}`, "visual-design", 10 + at))];
+  const sheet = (extra: object) => storyPages([{ look: "wall", title: "Designs", link: "/works?stream=design", ...extra }]);
+  const [design] = hangWalls(sheet({}), works);
+  assert.deepEqual(design.photos.map((photo) => photo.href), ["/works/first", "/works/second", "/works/more-0", "/works/more-1", "/works/more-2", "/works/more-3"], "six, and none without a picture");
+  assert.equal(design.photos[0].alt, "first: About first");
+  assert.equal(hangWalls(sheet({ link: "/works" }), works)[0].photos[0].href, "/works/code", "of every field when the link is to all of them");
+  assert.deepEqual(hangWalls(sheet({ pictures: "/works/x/a.webp | A" }), works)[0].photos.map((photo) => photo.src), ["/works/x/a.webp"], "what he picked himself stays");
+  assert.deepEqual(hangWalls(storyPages([{ look: "fan", title: "Phones" }]), works)[0].photos, [], "only a wall");
 });
 
 test("and its print beside his portrait is a pile of them", () => {
@@ -236,23 +262,25 @@ test("two sheets never share an address, and none takes the page's own", () => {
   assert.deepEqual(ids, ["main-page", "design", "design-2", "page"]);
 });
 
+const HERE = [{ slug: "here", title: "Here It Is", thumbnail_public_id: null, cover_public_id: null }];
+
 test("a sheet never points at a work nobody can open", () => {
   const sheet = (link: string) => storyPages([{ title: "One", link, link_label: "See how it was made" }]);
-  const [open] = withOpenLinks(sheet("/works/here"), ["here"]);
+  const [open] = withOpenLinks(sheet("/works/here"), HERE);
   assert.equal(open.link, "/works/here");
   assert.equal(open.linkLabel, "See how it was made");
-  const [gone] = withOpenLinks(sheet("/works/not-there"), ["here"]);
+  const [gone] = withOpenLinks(sheet("/works/not-there"), HERE);
   assert.equal(gone.link, "/works", "a work that is not on the site leads to the list instead");
   assert.equal(gone.linkLabel, "See my work");
   for (const link of ["/works", "/about#people", "https://fs2-oct.vercel.app", ""]) {
     assert.equal(withOpenLinks(sheet(link), [])[0].link, link, "every other link is left alone");
   }
-  const [chapter] = withOpenLinks(sheet("/works/here#block-2"), ["here"]);
+  const [chapter] = withOpenLinks(sheet("/works/here#block-2"), HERE);
   assert.equal(chapter.link, "/works/here#block-2");
 });
 
 test("Home checks its sheets against the list, unless the list could not be read", () => {
-  assert.match(read("app/(site)/page.tsx"), /projectsRes\.ok \? withOpenLinks\(sheets, projects\.map\(\(project\) => project\.slug\)\) : sheets/);
+  assert.match(read("app/(site)/page.tsx"), /projectsRes\.ok \? withOpenLinks\(hangWalls\(sheets, projects\), projects\) : sheets/);
 });
 
 test("an unknown or missing look still draws, and a sheet can be words alone", () => {

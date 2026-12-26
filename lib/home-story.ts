@@ -2,7 +2,7 @@ import { rolesWithOpenLinks } from "./about-roles";
 import { firstWords } from "./first-words";
 import type { JournalPost, Project } from "./types";
 import { slugify } from "./utils";
-import { opens } from "./works-fields";
+import { fieldFrom, inShelfOrder, opens } from "./works-fields";
 
 /**
  * Home's one long scroll, as data.
@@ -32,7 +32,7 @@ export type StoryLook = (typeof STORY_LOOKS)[number];
 export const STORY_LOOK_CHOICES: Record<StoryLook, { label: string; hint: string }> = {
   wall: {
     label: "A wall of designs, up to six pictures",
-    hint: "The first one is the largest. A picture from the page of a work leads to that work.",
+    hint: "The first one is the largest. A work’s own picture leads to that work and has its name on it. Without any pictures it shows your works by itself, in the order of Works.",
   },
   fan: {
     label: "Up to three upright pictures, fanned out",
@@ -61,6 +61,8 @@ export interface StoryPhoto {
   alt: string;
   /** Where pressing it leads, for a picture on a wall. */
   href?: string;
+  /** Whose it is: the title of the work it leads to. */
+  name?: string;
 }
 
 /** How many a wall has room for. */
@@ -196,15 +198,45 @@ export function storyPages(rows: unknown, note?: JournalPost | null): StoryPage[
 }
 
 /**
+ * A wall without pictures of its own hangs itself: the works of the field its
+ * link opens, in the order of Works, each with its card. So a new design is
+ * on Home the day it is published, and nobody has to think of it.
+ */
+export function hangWalls(pages: StoryPage[], projects: Project[]): StoryPage[] {
+  return pages.map((page) => {
+    if (page.look !== "wall" || page.photos.length > 0) return page;
+    const field = fieldFrom(page.link.match(/^\/works\?stream=([\w-]+)/)?.[1] ?? null);
+    const works = inShelfOrder(projects).filter((work) => work.thumbnail_public_id && (!field || work.stream === field));
+    return {
+      ...page,
+      photos: works.slice(0, WALL_ROOM).map((work) => ({
+        src: work.thumbnail_public_id!,
+        alt: [work.title, work.subtitle].filter(Boolean).join(": "),
+        href: `/works/${work.slug}`,
+      })),
+    };
+  });
+}
+
+type WorkOnSite = Pick<Project, "slug" | "title" | "thumbnail_public_id" | "cover_public_id">;
+
+/**
  * A sheet that points at one work points at the list while that work is not
  * on the site: before it is published, or after it was taken down in Studio.
- * A picture of such a work is only a picture.
+ * A picture of such a work is only a picture. One of a work that is there
+ * says whose it is, also when it came from his own library and is only known
+ * as that work's card or cover.
  */
-export function withOpenLinks(pages: StoryPage[], works: string[]): StoryPage[] {
+export function withOpenLinks(pages: StoryPage[], works: WorkOnSite[]): StoryPage[] {
+  const slugs = works.map((work) => work.slug);
   return pages.map((page) => ({
     ...page,
-    photos: page.photos.map((photo) => (photo.href && !opens(photo.href, works) ? { src: photo.src, alt: photo.alt } : photo)),
-    ...(!opens(page.link, works) && { link: "/works", linkLabel: "See my work" }),
+    photos: page.photos.map((photo) => {
+      if (page.look !== "wall") return photo;
+      const work = works.find((own) => (photo.href ? photo.href === `/works/${own.slug}` : photo.src === own.thumbnail_public_id || photo.src === own.cover_public_id));
+      return { src: photo.src, alt: photo.alt, ...(work && { href: `/works/${work.slug}`, name: work.title }) };
+    }),
+    ...(!opens(page.link, slugs) && { link: "/works", linkLabel: "See my work" }),
   }));
 }
 
