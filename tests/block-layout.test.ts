@@ -364,14 +364,15 @@ const code = (path: string) =>
  * defended is the direction of the change, not the exact number.
  */
 
-test("prints stay two across until a laptop has room for four", () => {
+test("prints lie two across on a tablet and four across from the smallest laptop", () => {
   // Two or four and nothing between: a shelf's first works fill what would
   // stay empty (lib/works-places.ts), and that sum only works for those two.
-  // At 1024 a print is 445px wide; four would leave it 215px there.
+  // At 1024 a print is 215px wide. That once seemed too small; Hilman would
+  // rather see many of them at a time.
   const explorer = code("components/works-explorer.tsx");
   const grid = explorer.match(/className="([^"]*\bsm:grid sm:grid-cols-2\b[^"]*)"/)?.[1] ?? "";
-  assert.match(grid, /xl:grid-cols-4/);
-  assert.doesNotMatch(grid, /(md|lg):grid-cols-/);
+  assert.match(grid, /lg:grid-cols-4/);
+  assert.doesNotMatch(grid, /(md|xl):grid-cols-/);
 });
 
 test("a carousel slide is never smaller on a tablet than on a phone", () => {

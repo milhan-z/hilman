@@ -37,18 +37,14 @@ export default async function WorksPage() {
   const tags = tagsRes.ok ? tagsRes.value.filter((tag) => used.has(tag.id)) : [];
 
   return (
-    <div className="mx-auto max-w-wide px-5 pb-10 pt-5 sm:px-8 sm:pb-14 sm:pt-9 lg:px-12">
+    <div className="mx-auto max-w-wide px-5 pb-10 pt-5 sm:px-8 sm:pb-14 sm:pt-7 lg:px-12">
       <PageTop
         title="Works"
         aside="ideas, made into something"
         pen={<div className="absolute inset-x-0 -bottom-1.5"><HandDrawnReveal variant="underline" tone="hl" fluid strokeWidth={4} /></div>}
       >
-        {/* On a phone the tabs right under it say this already. */}
-        <p className="max-sm:hidden">
-          Looking for something specific? Pick code, film or design below. On each
-          page you’ll find what my part was, how it came together, and usually
-          something that went wrong.
-        </p>
+        {/* A phone goes straight to where to start. */}
+        <p className="max-sm:hidden">On each page: my part, how it came together, and usually something that went wrong.</p>
         <WorksStart projects={projects} />
       </PageTop>
 
@@ -61,7 +57,7 @@ export default async function WorksPage() {
         <WorksExplorer projects={projects} tags={tags} />
       ) : (
         <div className="mt-10">
-          <ContentUnavailable what="the archive" detail={projectsRes.error} />
+          <ContentUnavailable what="my works" detail={projectsRes.error} />
         </div>
       )}
     </div>

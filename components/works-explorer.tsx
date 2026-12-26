@@ -144,7 +144,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
 
   return (
     <div ref={root} onClickCapture={remember}>
-      <div ref={top} className="mt-3 grid scroll-mt-20 grid-cols-[minmax(0,1fr)_auto] items-end border-b-2 border-line-strong sm:mt-7 sm:flex sm:flex-wrap sm:justify-between sm:gap-x-8 sm:gap-y-4">
+      <div ref={top} className="mt-3 grid scroll-mt-20 grid-cols-[minmax(0,1fr)_auto] items-end border-b-2 border-line-strong sm:mt-5 lg:flex lg:justify-between lg:gap-x-8">
         {/* Index tabs on one line. All four have to be in sight on a phone, or
             whoever came for the last one never learns it is there: the numbers
             stay off it there, and very large text can still be swiped. */}
@@ -172,19 +172,20 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
         </nav>
         {projects.length >= ENOUGH_TO_SEARCH && (
           <>
-            {/* On a phone the field would push a work off the first screen, so
-                it waits behind its glass until somebody wants it. */}
+            {/* On a phone the field would push a work off the first screen, and
+                on a tablet it doesn't fit beside the tabs, so there it waits
+                behind its glass until somebody wants it. */}
             <button
               type="button"
               onClick={() => setSearching(true)}
               aria-expanded={searching}
               aria-controls="works-search"
-              className={cn("-mr-2.5 flex h-11 w-11 items-center justify-center text-ink sm:hidden", searching && "hidden")}
+              className={cn("-mr-2.5 flex h-11 w-11 items-center justify-center text-ink lg:hidden", searching && "hidden")}
             >
               <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
               <span className="sr-only">Search works</span>
             </button>
-            <label id="works-search" className={cn("col-span-2 w-full py-2.5 sm:w-72 sm:pb-3 sm:pt-0", !searching && "max-sm:hidden")}>
+            <label id="works-search" className={cn("col-span-2 w-full py-2.5 lg:w-72 lg:pb-2 lg:pt-0", !searching && "max-lg:hidden")}>
               <span className="sr-only">Search works</span>
               <input
                 ref={field}
@@ -237,7 +238,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduced ? undefined : { opacity: 0 }}
                   transition={{ duration: 0.35, ease: EASE }}
-                  className={index === 0 ? "pt-4 sm:pt-6" : "pt-7 sm:pt-12"}
+                  className={index === 0 ? "pt-4 sm:pt-5" : "pt-7 sm:pt-11"}
                 >
                   <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                     <h2 id={`shelf-${shelf.stream}`} className="font-display text-2xl font-semibold tracking-tight">{STREAMS[shelf.stream].name}</h2>
@@ -247,7 +248,7 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                   {/* Four prints across on a laptop, two on a tablet, and never
                       an empty place at the end (lib/works-places.ts). A phone
                       has them line under line. */}
-                  <div className="mt-1.5 max-sm:divide-y max-sm:divide-line sm:mt-5 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 xl:grid-cols-4">
+                  <div className="mt-1.5 max-sm:divide-y max-sm:divide-line sm:mt-4 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-4">
                     {places(works.length).map((place, at) => {
                       const project = works[at];
                       return <ProjectCard key={project.id} project={project} place={place} first={index === 0 && at === 0} className={phoneCut && at >= ON_A_PHONE ? "max-sm:hidden" : undefined} />;
