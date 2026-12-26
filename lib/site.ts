@@ -45,10 +45,6 @@ if (siteUrlIsPlaceholder) {
   );
 }
 
-export function absoluteUrl(path = "/"): string {
-  return new URL(path, siteUrl).toString();
-}
-
 export const SITE_NAME = "Hilman.";
 
 /**

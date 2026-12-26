@@ -59,6 +59,9 @@ export const SECONDARY_DESTINATIONS: StudioDestination[] = [
   { id: "settings", label: "Settings", href: "/admin/settings", icon: "settings" },
 ];
 
+/** How to change what is on the site: docs/PANDUAN.md, as GitHub shows it. */
+export const GUIDE_URL = "https://github.com/milhan-z/hilman/blob/master/docs/PANDUAN.md";
+
 /** What the site calls one of them. The database says project and journal. */
 export const nounFor = (kind: "project" | "journal") => (kind === "project" ? "work" : "note");
 

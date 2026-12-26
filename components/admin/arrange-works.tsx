@@ -40,7 +40,7 @@ export function ArrangeWorks({ items, saving, onSave, onCancel }: { items: Direc
   return (
     <div>
       <p className="mb-4 max-w-prose text-sm leading-relaxed text-soft">
-        Drag them by the dots, or use the arrows. Home shows the first five, and every shelf on Works keeps this order.
+        Drag them by the dots, or use the arrows. The first six are listed at the end of Home. On Works every field keeps this order, and the first of each is where somebody with a minute is told to start.
       </p>
 
       <div className="border-y border-line">
