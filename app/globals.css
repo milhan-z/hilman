@@ -430,6 +430,52 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   }
 }
 
+/* ── Type — the same steps everywhere, closer together on a phone ───
+   On a laptop a heading is 1.25 times what comes under it. With that ratio a
+   phone's screen was full after a title and two sentences, and nobody could
+   see what else there was. There the steps are nearer to 1.15 and the text is
+   15px. `data-site` is the public site: Studio keeps the wide steps it was
+   laid out with. tailwind.config.ts names them (text-lg, text-4xl). */
+:root {
+  --step-base: 1rem;
+  --step-lg: 1.25rem;
+  --step-xl: 1.563rem;
+  --step-2xl: 1.953rem;
+  --step-3xl: 2.441rem;
+  --step-4xl: 3.052rem;
+  --step-5xl: 3.815rem;
+  --step-6xl: 4.768rem;
+  --lead-base: 1.7;
+  --lead-lg: 1.55;
+}
+@media (max-width: 639px) {
+  [data-site] {
+    --step-base: 0.9375rem;
+    --step-lg: 1.0625rem;
+    --step-xl: 1.1875rem;
+    --step-2xl: 1.375rem;
+    --step-3xl: 1.625rem;
+    --step-4xl: 1.9375rem;
+    --step-5xl: 2.375rem;
+    --step-6xl: 2.875rem;
+    --lead-base: 1.55;
+    --lead-lg: 1.5;
+  }
+}
+
+/* The site's header, for itself and for everything that stops under it, and
+   how far the footer keeps from the page above it. */
+:root {
+  --site-header: 4rem;
+  --site-gap: 5rem;
+}
+@media (max-width: 639px) {
+  :root {
+    --site-header: 3.25rem;
+    --site-gap: 2.75rem;
+  }
+}
+
 /* Studio on a phone: how tall its tab bar is, for whatever has to stop on top
    of it. A row of 56px, its 4px above, its line, and what the phone keeps at
    the bottom for itself. There is no tab bar from lg up. */
@@ -453,7 +499,7 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
      this, a link reached backwards with the keyboard, or an address with a #,
      stops exactly behind it. Its height, its line and a little air. */
   html:has([data-site-header]) {
-    scroll-padding-top: calc(4rem + 1px + 0.5rem);
+    scroll-padding-top: calc(var(--site-header) + 1px + 0.5rem);
   }
   html {
     scroll-behavior: smooth;
@@ -557,7 +603,7 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
      16px across a 632px column is about 79 characters a line, which is past
      the point where the eye starts losing its place on the return sweep. The
      column is the right width for an article; the type was simply too small
-     for it. 17px on a phone and 20px from a laptop up brings the measure to
+     for it. 16px on a phone and 20px from a laptop up brings the measure to
      about 65 characters without moving the column at all. */
   /* How far media is allowed to step outside the reading column: no further
      than leaves room for the words above or below it. A 16:9 picture is
@@ -619,7 +665,12 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
     }
     .work-chapters a:target-current {
       color: var(--ink);
-      box-shadow: inset 3px 0 0 var(--hl);
+      text-decoration-color: var(--hl);
+    }
+    @media (min-width: 640px) {
+      .work-chapters a:target-current {
+        box-shadow: inset 3px 0 0 var(--hl);
+      }
     }
   }
 
@@ -661,9 +712,15 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
 
   .prose-h {
     @apply text-ink;
-    font-size: 1.0625rem;
-    line-height: 1.7;
+    font-size: 1rem;
+    line-height: 1.6;
     max-width: 42rem;
+  }
+  @media (min-width: 640px) {
+    .prose-h {
+      font-size: 1.0625rem;
+      line-height: 1.7;
+    }
   }
   @media (min-width: 1024px) {
     .prose-h {

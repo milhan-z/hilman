@@ -11,11 +11,12 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
     // The sentence on the yellow page. Words between asterisks get the pen.
     // The three words are the three sheets that follow it.
     statement: "I like making things. Sometimes it’s a *logo*, sometimes an *invitation*, sometimes a *film*.",
-    statement_note: "Here’s one of each. The people come right after.",
+    statement_note: "Here’s a bit of each. The people come right after.",
     // Beside it, for somebody with one minute: what can be checked.
     facts: [
       { mark: "1st", text: "Nufian Creative League 2024", detail: "graphic design, in a team of three", link: "/works/kidnesia" },
       { mark: "3rd", text: "CyberHack 2026", detail: "a web app for a factory, as a team", link: "/works/batchnexus" },
+      { mark: "100+", text: "People used my FS² Digital Passport", detail: "I made it in four days", link: "/works/fs2-digital-passport" },
       { mark: "2026", text: "Vice Coordinator of CommTECH", detail: "programs for international students", link: "/about#about-experience" },
       { mark: "2026", text: "Media, ITS Global Engagement", detail: "the international side of my university", link: "/about#about-experience" },
     ],
@@ -24,14 +25,21 @@ export const PROFILE_DEFAULTS: Record<string, Record<string, any>> = {
     story: [
       {
         tab: "Design",
-        look: "screen",
-        title: "A letter that looks back at you.",
-        text: "KidNesia is a children’s clothing brand that three of us made up in 2024. I did the research, set the direction, made the lettering and chose the colours.",
-        result: "First place, Nufian Creative League 2024",
-        link: "/works/kidnesia",
-        link_label: "See the whole brand",
-        // One picture: on a phone only its left half is seen, and there are the eyes.
-        pictures: "/story/kidnesia.webp | Two details of the KidNesia logo, very large: the yellow dot of the i with two round eyes on blue, and a red e with a smile cut into it on yellow",
+        look: "wall",
+        title: "From a price tag to a whole program.",
+        text: "KidNesia is a children’s brand that three of us made up, and I did the lettering and the colours. CommTECH is a real program at my university. My design is on its slides, its posts and its certificates.",
+        result: "",
+        link: "/works?stream=design",
+        link_label: "See all my designs",
+        // Six things, not one letter: the first is large, and each leads to its work.
+        pictures: [
+          "/works/kidnesia/tags.webp | Two KidNesia price tags on yellow, one blue and one red, each with the logo, the size and the price",
+          "/works/commtech/cover.webp | The opening slide of a CommTECH program: its logo on a pale landscape, framed by batik in navy, magenta, cyan and yellow",
+          "/works/kidnesia/sign.webp | The KidNesia logo on a shop sign, with its shapes hanging in the window",
+          "/works/urbncuts/cover.webp | The website of a barbershop on a laptop, in heavy black letters on orange",
+          "/works/commtech/card.webp | The batik of CommTECH up close: flowers, leaves and gems on navy",
+          "/works/paypalz/cover.webp | Three phone screens of Paypalz, an app that remembers who owes whom",
+        ].join("\n"),
       },
       {
         tab: "Build",

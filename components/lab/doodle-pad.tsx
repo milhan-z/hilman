@@ -128,7 +128,7 @@ export function DoodlePad() {
       </div>
       <canvas
         ref={canvasRef}
-        className="ruled h-[340px] w-full cursor-crosshair touch-none sm:h-[420px]"
+        className="ruled h-[250px] w-full cursor-crosshair touch-none sm:h-[380px]"
         aria-label="Doodle pad. Draw with the ink pen, highlighter, or red pen."
         role="img"
       />

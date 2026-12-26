@@ -103,7 +103,7 @@ test("whoever has a minute is told where to start: the first work of every field
 
 test("a work's picture is small enough to see its neighbours", () => {
   const list = readFileSync(new URL("../components/works-explorer.tsx", import.meta.url), "utf8");
-  assert.match(list, /grid grid-cols-2 [^"]*xl:grid-cols-4/, "two next to each other on a phone, four on a laptop");
+  assert.match(list, /sm:grid-cols-2 [^"]*xl:grid-cols-4/, "two next to each other on a tablet, four on a laptop");
   const card = readFileSync(new URL("../components/project-card.tsx", import.meta.url), "utf8");
-  assert.match(card, /sizes: "\(max-width: 639px\) 46vw, \(max-width: 1279px\) 46vw, 300px"/, "and no more is fetched than is shown");
+  assert.match(card, /sizes: "\(max-width: 639px\) 88px, \(max-width: 1279px\) 46vw, 300px"/, "and no more is fetched than is shown");
 });

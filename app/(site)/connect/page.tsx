@@ -32,20 +32,20 @@ export default async function ConnectPage() {
 
   return (
     <div className="connect">
-      <div className="mx-auto grid max-w-wide gap-x-14 gap-y-10 px-5 pb-14 pt-9 sm:px-8 lg:min-h-[calc(100svh-4rem-1px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:items-center lg:px-12 lg:py-10">
+      <div className="mx-auto grid max-w-wide gap-x-14 gap-y-6 px-5 pb-8 pt-5 sm:gap-y-10 sm:px-8 sm:pb-14 sm:pt-9 lg:min-h-[calc(100svh-4rem-1px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:items-center lg:px-12 lg:py-10">
         <header>
-          <h1 className="relative inline-block font-display text-[clamp(3.25rem,15vw,5.5rem)] font-semibold leading-none tracking-[-0.03em] lg:text-[clamp(3.5rem,min(6.4vw,13svh),6rem)]">
+          <h1 className="relative inline-block font-display text-[clamp(2.375rem,11vw,4.5rem)] font-semibold leading-none tracking-[-0.03em] lg:text-[clamp(3rem,min(5.2vw,11svh),5rem)]">
             Let’s talk.
             <span aria-hidden className="absolute -bottom-[0.16em] left-0 w-[86%]">
               <HandDrawnReveal variant="underline2" tone="red" fluid strokeWidth={4} />
             </span>
           </h1>
-          {d.lede && <p className="mt-8 max-w-md text-pretty text-lg leading-snug lg:mt-9">{d.lede}</p>}
-          {d.availability && <p className="mt-4 max-w-md text-pretty font-semibold leading-snug">{d.availability}</p>}
-          <div className="mt-7 max-w-md">
+          {d.lede && <p className="mt-5 max-w-md text-pretty text-lg leading-snug sm:mt-8">{d.lede}</p>}
+          {d.availability && <p className="mt-2.5 max-w-md text-pretty font-semibold leading-snug sm:mt-4">{d.availability}</p>}
+          <div className="mt-4 max-w-md sm:mt-7">
             <WaysToReach ways={waysToReach({ email: d.email, socials: settings.socials, cv: about.cv_url })} />
           </div>
-          <LocalTime className="mt-4 text-sm text-[color:var(--soft-on-yellow)]" />
+          <LocalTime className="mt-2.5 text-sm sm:mt-4 text-[color:var(--soft-on-yellow)]" />
         </header>
 
         <ConnectForm

@@ -38,9 +38,9 @@ export type BlockFC = (props: { data: Record<string, any> }) => React.JSX.Elemen
 const HeadingBlock: BlockFC = ({ data }) => {
   const level = data.level === 4 ? "h4" : data.level === 3 ? "h3" : "h2";
   const cls = {
-    h2: "font-display text-2xl font-semibold mt-12",
-    h3: "font-display text-xl font-semibold mt-10",
-    h4: "text-lg font-semibold mt-8",
+    h2: "font-display text-2xl font-semibold mt-6 sm:mt-12",
+    h3: "font-display text-xl font-semibold mt-5 sm:mt-10",
+    h4: "text-lg font-semibold mt-4 sm:mt-8",
   }[level];
   const H = level as any;
   return <H className={cls}>{data.text}</H>;
@@ -160,7 +160,7 @@ const EmbedBlock: BlockFC = ({ data }) => {
 };
 
 const QuoteBlock: BlockFC = ({ data }) => (
-  <blockquote className="my-2 border-l-[3px] border-hl py-1 pl-5">
+  <blockquote className="my-1 border-l-[3px] border-hl py-0.5 pl-4 sm:my-2 sm:py-1 sm:pl-5">
     <p className="font-display text-xl italic leading-relaxed text-ink">“{data.text}”</p>
     {data.source && <cite className="mt-2 block font-hand text-lg not-italic text-faint">— {data.source}</cite>}
   </blockquote>
@@ -179,7 +179,7 @@ const CodeBlock: BlockFC = ({ data }) => (
       tabIndex={0}
       role="region"
       aria-label={data.language ? `${data.language} code` : "Code"}
-      className="overflow-x-auto rounded-md rounded-tl-none border border-line bg-[#1c1813] p-5 text-sm leading-relaxed text-[#f1ede2]"
+      className="overflow-x-auto rounded-md rounded-tl-none border border-line bg-[#1c1813] p-3.5 text-sm leading-relaxed max-sm:text-[0.8125rem] sm:p-5 text-[#f1ede2]"
     >
       <code className="[font-variant-ligatures:none]">{data.code}</code>
     </pre>

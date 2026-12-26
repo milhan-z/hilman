@@ -22,9 +22,9 @@ const work = (slug: string, extra: Partial<Project> = {}): Project => ({
 }) as Project;
 const card = (project: Project, props = {}) => renderToStaticMarkup(React.createElement(ProjectCard, { project, ...props }));
 
-/* How many places each one takes: four across on a laptop, two on a phone. */
+/* How many places each one takes: four across on a laptop, two on a tablet. */
 const LAPTOP = { alone: 4, lead: 4, wide: 2, pair: 2, one: 1 } as const;
-const PHONE = { alone: 2, lead: 2, wide: 2, pair: 1, one: 1 } as const;
+const TABLET = { alone: 2, lead: 2, wide: 2, pair: 1, one: 1 } as const;
 
 test("a shelf never ends in an empty place, however many works lie on it", () => {
   for (let count = 1; count <= 40; count++) {
@@ -32,7 +32,7 @@ test("a shelf never ends in an empty place, however many works lie on it", () =>
     assert.equal(laid.length, count);
     const room = (size: Record<string, number>) => laid.reduce((sum, place) => sum + size[place], 0);
     assert.equal(room(LAPTOP) % 4, 0, `${count} works, four across`);
-    assert.equal(room(PHONE) % 2, 0, `${count} works, two across`);
+    assert.equal(room(TABLET) % 2, 0, `${count} works, two across`);
   }
   assert.deepEqual(places(0), []);
 });
@@ -50,7 +50,7 @@ test("the shelf lays them out that way, in the HTML the server sends", () => {
   const film = ["f", "g"].map((slug, sort_order) => work(slug, { sort_order: 10 + sort_order, stream: "visual-stories" }));
   const out = renderToStaticMarkup(React.createElement(WorksExplorer, { projects: [...five, ...film], tags: [] }));
   assert.deepEqual([...out.matchAll(/data-place="(\w+)"/g)].map((match) => match[1]), ["lead", "one", "one", "one", "one", "pair", "pair"]);
-  assert.match(read("components/works-explorer.tsx"), /grid-cols-2[^"]*xl:grid-cols-4/, "two across on a phone too, so it reads as a collection");
+  assert.match(read("components/works-explorer.tsx"), /sm:grid-cols-2[^"]*xl:grid-cols-4/, "two across on a tablet; a phone has a list (phone-density.test.ts)");
 });
 
 test("one card, one link, one picture, and few words", () => {
@@ -106,7 +106,7 @@ test("a full shelf shows its front and says how many there are, until somebody a
   assert.match(out, /<button type="button"[^>]*>See all 22<span class="sr-only"> in Code<\/span>/);
   const few = renderToStaticMarkup(React.createElement(WorksExplorer, { projects: many.slice(0, 11), tags: [] }));
   assert.equal(few.match(/href="\/works\/w\d+"/g)?.length, 11, "two more are not worth a button");
-  assert.doesNotMatch(few, /See all/);
+  assert.equal(few.match(/<button type="button" class="[^"]*\bsm:hidden\b[^"]*">See all/g)?.length, few.match(/See all/g)?.length, "except on a phone");
   const explorer = read("components/works-explorer.tsx");
   assert.match(explorer, /const pick = [\s\S]*?pushState\(/, "choosing a field is a step: Back leads to where it was chosen");
   assert.doesNotMatch(explorer, /replaceState/);

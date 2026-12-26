@@ -42,11 +42,13 @@ const out = renderToStaticMarkup(
   })
 );
 
+const css = read("components/story/story.css").replace(/\/\*[\s\S]*?\*\//g, "");
+
 /* ── what is on the page ──────────────────────────────────── */
 
 test("the first screen says who he is, what he does, and where the work is", () => {
   assert.equal(out.match(/<h1\b/g)?.length, 1);
-  assert.match(out, /<h1[^>]*>Hello, I’m<br\/>.*?Hilman/);
+  assert.match(out, /<h1[^>]*>Hello, I’m <br class="story-break"\/>.*?Hilman/, "two lines on a laptop; on a phone, where the break is gone, there is still a space");
   assert.ok(home.headline.split(/\s+/).length <= 12, "in about ten words");
   const words = out.replace(/<[^>]+>/g, "");
   assert.ok(words.includes(home.headline.replaceAll("*", "")), "said in one plain sentence");
@@ -100,7 +102,7 @@ test("the yellow page says one thing per line", () => {
 });
 
 test("and beside it, what a stranger asks next: what he won, and what he was trusted with", () => {
-  assert.ok(facts.length >= 3 && facts.length <= 4, "few enough to be read in passing");
+  assert.ok(facts.length >= 3 && facts.length <= 5, "few enough to be read in passing");
   const list = out.slice(out.indexOf('class="story-facts"'), out.indexOf("data-look="));
   for (const fact of facts) {
     assert.ok(list.includes(fact.text) && list.includes(fact.mark!));
@@ -132,9 +134,67 @@ test("a sheet that leads off the site says so", () => {
 
 test("the sentence and the sheets are about the same three: one designed, one built, one filmed", () => {
   assert.deepEqual(parseInk(home.statement).filter((part) => part.ink).map((part) => part.text), ["logo", "invitation", "film"]);
-  assert.deepEqual(pages.slice(0, 3).map((page) => [page.tab, page.link]), [["Design", "/works/kidnesia"], ["Build", "/works/see-you-soon"], ["Film", "/works/bundle-of-joy"]]);
+  assert.deepEqual(pages.slice(0, 3).map((page) => [page.tab, page.link]), [["Design", "/works?stream=design"], ["Build", "/works/see-you-soon"], ["Film", "/works/bundle-of-joy"]]);
   // See You Soon is a website he wrote, so it never stands for his design work.
   assert.doesNotMatch(JSON.stringify(home.story[0]), /See You Soon|invitation/);
+});
+
+test("the design sheet shows designs, not one letter: six of them, from different works, each a way to its own", () => {
+  const [design] = pages;
+  assert.equal(design.look, "wall");
+  assert.equal(design.photos.length, 6);
+  assert.ok(new Set(design.photos.map((photo) => photo.href)).size >= 4, "from at least four works");
+  const sheet = out.slice(out.indexOf('data-look="wall"'), out.indexOf('data-look="fan"'));
+  assert.equal(sheet.match(/class="story-tile"/g)?.length, 6);
+  for (const photo of design.photos) assert.ok(sheet.includes(`href="${photo.href}"`), photo.src);
+});
+
+test("a picture on the wall knows which work it is from, and leads nowhere while that one is not on the site", () => {
+  const [wall] = storyPages([{ look: "wall", title: "Designs", pictures: "/works/here/a.webp | A\n/works/gone/b.webp | B\nhilman/c | C" }]);
+  assert.deepEqual(wall.photos.map((photo) => photo.href), ["/works/here", "/works/gone", undefined]);
+  assert.deepEqual(withOpenLinks([wall], ["here"])[0].photos.map((photo) => photo.href), ["/works/here", undefined, undefined]);
+  const many = renderToStaticMarkup(h(HomeStory, { pages: storyPages([{ look: "wall", title: "Many", pictures: Array.from({ length: 9 }, (_, at) => `https://x.test/${at}.jpg | ${at}`).join("\n") }]) }));
+  assert.equal(many.match(/class="story-tile"/g)?.length, 6, "a wall has room for six");
+  const [fan] = storyPages([{ look: "fan", title: "Phones", pictures: "/works/here/a.webp" }]);
+  assert.equal(fan.photos[0].href, undefined, "only on the wall");
+});
+
+test("and its print beside his portrait is a pile of them", () => {
+  const [print] = storyPrints(pages);
+  assert.equal(print.under?.length, 2);
+  const pinned = out.slice(out.indexOf('data-spot="0"'), out.indexOf('data-spot="1"'));
+  assert.equal(pinned.match(/class="story-under"/g)?.length, 2);
+  assert.equal(storyPrints(pages)[1].under, undefined, "the others are one picture each");
+});
+
+test("a phone's menu is behind a button, so the first screen says what is in here", () => {
+  const contents = [{ href: "/works", label: "Works", count: 20 }, { href: "/lab", label: "Lab" }];
+  const html = renderToStaticMarkup(h(HomeStory, { headline: home.headline, pages, contents }));
+  const row = html.slice(html.indexOf('class="story-contents"'), html.indexOf("</nav>", html.indexOf('class="story-contents"')));
+  assert.match(row, /<a [^>]*href="\/works"[^>]*>Works<span[^>]*> 20<\/span><\/a>/);
+  assert.match(row, /<a [^>]*href="\/lab"[^>]*>Lab<\/a>/);
+  assert.ok(html.indexOf('class="story-contents"') < html.indexOf('class="story-figure"'));
+  assert.match(css, /@media \(min-width: 768px\) \{\s*\.story-contents \{\s*display: none;/, "gone where the menu itself is in sight");
+  assert.doesNotMatch(out, /story-contents/, "and not there when it has nothing to say");
+});
+
+test("the Journal's sheet has the entries after the newest one on the lines that were left", () => {
+  const notes = [{ href: "/journal/older", title: "An older note", day: "18 Sep", iso: "2026-09-17T18:01:21Z" }];
+  const html = renderToStaticMarkup(h(HomeStory, { pages, notes }));
+  const sheet = html.slice(html.indexOf('data-look="note"'));
+  assert.match(sheet, /<h3>Also in here<\/h3><ol><li><a [^>]*href="\/journal\/older"[^>]*><time dateTime="2026-09-17T18:01:21Z">18 Sep<\/time><span>An older note<\/span><\/a><\/li><\/ol>/);
+  assert.equal(html.match(/story-notes/g)?.length, 1, "on that sheet and no other");
+  assert.doesNotMatch(out, /story-notes/, "and not while there is only one");
+  const page = read("app/(site)/page.tsx");
+  assert.match(page, /filter\(\(post\) => post\.id !== lead\?\.id\)\.slice\(0, 3\)/);
+  assert.doesNotMatch(page, /title: "Journal"/, "so the list at the end does not name them again");
+});
+
+test("on a phone the sheets come sooner after each other", () => {
+  assert.match(css, /--story-hold: 34;/);
+  assert.match(css, /@media \(max-width: 1023px\) \{\s*\.story \{[^}]*--story-hold: 14;/);
+  assert.match(css, /\.story-hold \{\s*height: calc\(var\(--story-hold\) \* 1svh\)/);
+  assert.match(css, /height: calc\(\(100 \+ var\(--story-hold\)\) \* 1lvh - var\(--story-nav\)\)/, "and the ruler that times what moves on them knows it");
 });
 
 test("the contents name six works, and a prize stands where the year would", () => {
@@ -154,7 +214,7 @@ test("the starting pictures are files this site ships, each described", () => {
   }
   for (const img of out.match(/<img [^>]*>/g) ?? []) {
     // The prints around his portrait stand beside their own word, in one link.
-    if (img.includes("story-pinned-photo")) assert.match(img, /alt=""/);
+    if (/story-(pinned|under)-photo/.test(img)) assert.match(img, /alt=""/);
     else assert.match(img, /alt="[^"]+"/);
   }
   assert.match(out, /<source media="\(max-width: 1023px\)" srcSet="\/works\/bundle-of-joy\/room-tall-poster\.webp"\/>/, "the upright cut on a phone");
@@ -254,8 +314,6 @@ test("a default that was stored by accident gives way; one that was chosen does 
 
 /* ── how it moves ─────────────────────────────────────────── */
 
-const css = read("components/story/story.css").replace(/\/\*[\s\S]*?\*\//g, "");
-
 test("the plain page comes first: nothing sticks or moves outside its conditions", () => {
   const plain = css.slice(0, css.indexOf("@media screen and (prefers-reduced-motion: no-preference)"));
   assert.ok(plain.length > 2000);
@@ -333,7 +391,7 @@ test("the film's button stays where it is and says what it will do", () => {
 
 test("what the keyboard reaches is not left behind the header", () => {
   assert.match(read("components/site-nav.tsx"), /<header[^>]*data-site-header/);
-  assert.match(read("app/globals.css"), /html:has\(\[data-site-header\]\) \{\s*scroll-padding-top: calc\(4rem \+ 1px \+ 0\.5rem\)/);
+  assert.match(read("app/globals.css"), /html:has\(\[data-site-header\]\) \{\s*scroll-padding-top: calc\(var\(--site-header\) \+ 1px \+ 0\.5rem\)/);
   assert.match(css, /\.story-target \{[^}]*scroll-margin-top: -0\.5rem/, "and a sheet still lands right under it");
 });
 

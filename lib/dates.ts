@@ -137,6 +137,12 @@ export function formatDateParts(iso: string | null | undefined): DateParts {
   };
 }
 
+/** `22 Sep`, as it is written in the margin of the Journal. */
+export function shortDay(iso: string | null): string {
+  const { day, month } = formatDateParts(iso);
+  return `${Number(day) || day} ${month.charAt(0)}${month.slice(1).toLowerCase()}`;
+}
+
 /**
  * The year an entry belongs to, for the listing's archive headings.
  *

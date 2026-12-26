@@ -84,7 +84,7 @@ function Card({ fresh, onAnother, picture, note, email }: { fresh: boolean; onAn
       <div className="postcard-message">
         <label htmlFor="body" className="postcard-label">Your message</label>
         <textarea ref={first} {...field("body")} rows={6} maxLength={5000} aria-describedby={note ? "body-note" : undefined} className="postcard-field ruled" />
-        {note && <p id="body-note" className="mt-2 font-hand text-xl leading-tight text-soft">{note}</p>}
+        {note && <p id="body-note" className="mt-1.5 font-hand text-xl leading-tight text-soft sm:mt-2">{note}</p>}
       </div>
 
       <div className="postcard-sign">
@@ -127,7 +127,7 @@ function Card({ fresh, onAnother, picture, note, email }: { fresh: boolean; onAn
               </button>
             )}
           </div>
-          <p id="connect-feedback" role="status" aria-atomic="true" className="mt-3 text-sm leading-relaxed text-soft">
+          <p id="connect-feedback" role="status" aria-atomic="true" className="mt-2 text-sm leading-relaxed text-soft sm:mt-3">
             {pending ? "On its way…" : sent ? "It’s on my desk now. I’ll get back to you soon." : state.status === "error" ? "Your message is still here. You can try again." : "It lands on my desk, and I’ll answer to your email."}
           </p>
           {state.status === "error" && !pending && (

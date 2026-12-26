@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
+import { LabContents } from "@/components/lab/contents";
 import { LabIdeas } from "@/components/lab/ideas";
 import { CustomBlock } from "@/components/lab/registry";
 import { SmallDrawings } from "@/components/lab/small-drawings";
 import { SectionReveal } from "@/components/motion";
-import { ArrowLink, Kicker } from "@/components/ui";
+import { PageTop } from "@/components/page-top";
+import { ArrowLink } from "@/components/ui";
 import { getPage, getProjects, load } from "@/lib/data";
 import { labIdeas } from "@/lib/lab";
 import { resolveProfileData } from "@/lib/profile";
@@ -32,46 +34,56 @@ export default async function LabPage() {
   const works = projectsRes.ok ? projectsRes.value.map((project) => project.slug) : [];
   const ideas = labIdeas(d.ideas, projectsRes.ok ? works : undefined);
 
+  // What there is, before anybody has scrolled: a page of large things hides
+  // the ones further down.
+  const contents = [
+    {
+      label: "To try",
+      things: [
+        ...ideas.flatMap((idea, at) => (idea.play ? [{ name: idea.title, href: `#idea-${at}` }] : [])),
+        ...toys.map((toy) => ({ name: toy.title, href: `#toy-${toy.component}` })),
+        { name: "Three small drawings", href: "#small-drawings" },
+      ],
+    },
+    { label: "Still an idea", things: ideas.flatMap((idea, at) => (idea.play ? [] : [{ name: idea.title, href: `#idea-${at}` }])) },
+  ];
+
   return (
-    <div className="mx-auto max-w-wide px-5 pb-14 pt-9 sm:px-8 sm:pt-10 lg:px-12">
-      <header className="grid gap-x-16 gap-y-4 lg:grid-cols-[auto_minmax(0,36rem)] lg:items-end lg:justify-between">
-        <div>
-          <Kicker>what if</Kicker>
-          <div className="relative ml-4 mt-3 inline-block">
-            <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Lab</h1>
-            {/* A pen that goes all the way round the word, so it circles it and
-                doesn't cross it out. */}
-            <div aria-hidden className="absolute -inset-x-5 -bottom-4 -top-2 [&_svg]:h-full [&_svg]:w-full">
-              <HandDrawnReveal variant="circle" tone="cyan" fluid strokeWidth={3} />
-            </div>
-          </div>
-        </div>
-        <p className="text-lg text-pretty leading-relaxed text-soft">{d.intro}</p>
-      </header>
+    <div className="mx-auto max-w-wide px-5 pb-4 pt-5 sm:px-8 sm:pb-14 sm:pt-9 lg:px-12">
+      <PageTop
+        title="Lab"
+        aside="what if"
+        // A pen that goes all the way round the word, so it circles it and
+        // doesn't cross it out.
+        pen={<div aria-hidden className="absolute -inset-x-3.5 -bottom-2.5 -top-1.5 sm:-inset-x-5 sm:-bottom-4 sm:-top-2 [&_svg]:h-full [&_svg]:w-full"><HandDrawnReveal variant="circle" tone="cyan" fluid strokeWidth={3} /></div>}
+      >
+        <p>{d.intro}</p>
+        <LabContents rows={contents} />
+      </PageTop>
 
       <LabIdeas ideas={ideas} />
 
-      <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3 border-t border-line py-8">
-        <p className="font-hand text-2xl text-ink">Is one of these stuck in your head too?</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-10 border-t border-line py-2.5 sm:gap-y-3 sm:py-7">
+        <p className="font-hand text-xl text-ink sm:text-2xl">Is one of these stuck in your head too?</p>
         <ArrowLink href="/connect">Tell me about it</ArrowLink>
       </div>
 
-      <section aria-labelledby="small-heading" className="border-t border-line pt-10 sm:pt-14">
-        <h2 id="small-heading" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Small things to play with</h2>
-        <div className="mt-8 grid gap-x-8 gap-y-12 lg:grid-cols-2">
+      <section aria-labelledby="small-heading" className="border-t border-line pt-5 sm:pt-12">
+        <h2 id="small-heading" className="font-display text-2xl font-semibold tracking-tight">Small things to play with</h2>
+        <div className="mt-3 grid gap-x-8 gap-y-6 sm:mt-7 sm:gap-y-12 lg:grid-cols-2">
           {toys.map((toy) => (
             <SectionReveal key={toy.component}>
               <section aria-labelledby={`toy-${toy.component}`} className="flex h-full flex-col">
-                <h3 id={`toy-${toy.component}`} className="font-display text-xl font-semibold tracking-tight sm:text-2xl">{toy.title}</h3>
-                <p className="mb-5 mt-1.5 max-w-md text-soft">{toy.note}</p>
+                <h3 id={`toy-${toy.component}`} className="font-display text-xl font-semibold tracking-tight">{toy.title}</h3>
+                <p className="mb-2.5 mt-0.5 max-w-md text-soft max-sm:text-sm sm:mb-5 sm:mt-1.5">{toy.note}</p>
                 <div className="mt-auto"><CustomBlock component={toy.component} /></div>
               </section>
             </SectionReveal>
           ))}
         </div>
-        <section aria-labelledby="small-drawings" className="mt-16 sm:mt-20">
-          <h3 id="small-drawings" className="font-display text-xl font-semibold tracking-tight sm:text-2xl">Three small drawings</h3>
-          <p className="mb-8 mt-1.5 max-w-md text-soft">From a logo, a film and an app I made. Press one and it draws itself again.</p>
+        <section aria-labelledby="small-drawings" className="mt-7 sm:mt-16">
+          <h3 id="small-drawings" className="font-display text-xl font-semibold tracking-tight">Three small drawings</h3>
+          <p className="mb-3 mt-0.5 max-w-md text-soft max-sm:text-sm sm:mb-8 sm:mt-1.5">From a logo, a film and an app I made. Press one and it draws itself again.</p>
           <SmallDrawings works={works} />
         </section>
       </section>

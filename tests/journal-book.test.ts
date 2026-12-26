@@ -4,7 +4,7 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { JournalBook } from "../components/journal/journal-book";
+import { JournalIndex } from "../components/journal/journal-index";
 import { JournalSheets } from "../components/journal/journal-sheets";
 import { NextPage } from "../components/journal/next-page";
 import { diaryDate, diaryTime } from "../lib/dates";
@@ -13,16 +13,18 @@ import { journalSheets } from "../lib/journal-pages";
 import type { Block, JournalPost } from "../lib/types";
 
 /**
- * The Journal is a book, not a list of posts: you open it, you turn its
- * pages, and it remembers where you were. What is pinned here is what keeps
- * somebody reading: an entry in pages that each say what comes next, nothing
- * lost on the way, and one way on at the end.
+ * The Journal is a page with a list on it, and behind every line an entry in
+ * pages. What is pinned here is what gets somebody in and keeps them reading:
+ * the list at once and as much of it as fits, an entry in pages that each say
+ * what comes next, nothing lost on the way, and one way on at the end.
  */
 
 const h = React.createElement;
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const render = (element: React.ReactElement) => renderToStaticMarkup(element);
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+const css = read("components/journal/journal.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
 let at = 0;
 const block = (type: Block["type"], data: Record<string, unknown> = {}): Block => ({ id: `b${at}`, type, position: at++, data }) as Block;
@@ -135,18 +137,36 @@ test("after the newest entry the next page is honestly empty, with the one befor
 /* ── the contents ─────────────────────────────────────────── */
 
 const posts = [post({ slug: "second", id: "22222222-2222-4222-8222-222222222222", title: "When AI stops being just a tool", published_at: "2026-09-22T06:09:58Z" }), post()];
-const book = render(h(JournalBook, { posts }));
+const book = render(h(JournalIndex, { posts }));
 
-test("the Journal opens like a book: whose it is, and what is in it", () => {
+test("the Journal opens on what is in it, with nothing in front of the list", () => {
   assert.equal(book.match(/<h1\b/g)?.length, 1);
-  assert.match(words(book), /In case of loss, please return to/);
-  assert.match(book, /href="\/connect#card"/, "which is an address that works");
+  assert.match(words(book), /^This journal belongs to Hilman\./);
   for (const item of posts) {
     assert.equal(book.split(`href="/journal/${item.slug}"`).length - 1, 1, item.slug);
     assert.ok(words(book).includes(item.title), item.title);
   }
-  assert.match(words(book), /the next page is still empty/i);
+  assert.match(words(book), /the next line is still empty/i);
   assert.doesNotMatch(book, /type="search"/, "two entries are read faster than searched");
+  assert.doesNotMatch(css, /journal-cover|perspective|rotateY|rotate: y/, "no cover, and nothing that opens");
+});
+
+test("a line of it is a day in the margin, a title, one line of how it begins, and how long it takes", () => {
+  const line = book.slice(book.indexOf('<li class="journal-line"'), book.indexOf("</li>"));
+  assert.match(words(line), /^22 Sep When AI stops being just a tool 4 min It started with a PDF\.$/);
+  const first = css.match(/\.journal-line-first \{([^}]*)\}/)?.[1] ?? "";
+  assert.match(first, /white-space: nowrap/, "one line, so every row stays a row");
+  assert.match(first, /text-overflow: ellipsis/);
+  assert.match(css, /\.journal-list \{[^}]*linear-gradient\(to right, transparent var\(--margin\)/, "the red rule of the margin, past every line");
+});
+
+test("eight entries fit on a phone's screen", () => {
+  // What a row takes there: its own height, or its two lines and the air around them.
+  const rem = (rule: string, name: string) => Number(css.match(new RegExp(`${rule} \\{[^}]*\\b${name}: ([\\d.]+)`))?.[1]);
+  const title = rem("\\.journal-line-title", "font-size") * rem("\\.journal-line-title", "line-height");
+  const first = rem("\\.journal-line-first", "font-size") * rem("\\.journal-line-first", "line-height");
+  const row = Math.max(rem("\\.journal-line > a:first-child", "min-height"), title + first + 0.95);
+  assert.ok(row * 16 * 8 < 700 - 52 - 130, `${Math.round(row * 16)}px each, under the header and what the page says about itself`);
 });
 
 /** Three years of writing: newest first, as the list always is. */
@@ -158,38 +178,28 @@ const years = (count: number) =>
 
 test("the contents say how an entry begins, and the entry itself does not say it all again", () => {
   const long = post({ excerpt: "My first portfolio was a PDF I sent everywhere. This is how it turned into a place that finally feels like me." });
-  const list = words(render(h(JournalBook, { posts: [long] })));
+  const list = words(render(h(JournalIndex, { posts: [long] })));
   assert.match(list, /My first portfolio was a PDF I sent everywhere\./);
   assert.doesNotMatch(list, /This is how it turned/, "the rest of it is waiting inside");
   assert.match(words(render(h(JournalSheets, { post: long }))), /This is how it turned into a place/);
 });
 
-test("where the Journal asks for a card, it leads to the card", () => {
-  const book = render(h(JournalBook, { posts: [post({})] }));
-  assert.match(book, /href="\/connect#card"/);
+test("where an entry asks for a card, it leads to the card", () => {
   assert.match(readFileSync(new URL("../components/journal/reading-mark.tsx", import.meta.url), "utf8"), /href="\/connect#card">write me a card/);
   assert.match(readFileSync(new URL("../components/connect/connect-form.tsx", import.meta.url), "utf8"), /id="card"/);
 });
 
 test("and once there is a lot in it, it can be searched", () => {
-  assert.match(render(h(JournalBook, { posts: years(14) })), /<input[^>]*type="search"/);
+  assert.match(render(h(JournalIndex, { posts: years(14) })), /<input[^>]*type="search"/);
 });
 
 test("three years of entries are still one page: the newest, and every year behind its number", () => {
-  const out = render(h(JournalBook, { posts: years(60) }));
+  const out = render(h(JournalIndex, { posts: years(60) }));
   const [fresh, ...older] = out.split("<details");
-  assert.equal(fresh.match(/class="journal-line"/g)?.length, 8, "the newest eight lie open");
-  assert.deepEqual(older.map((part) => words(part.slice(part.indexOf("<summary"), part.indexOf("</summary>"))).replace(" ,", ",")), ["2028, 16 more", "2027, 26 entries", "2026, 10 entries"]);
+  assert.equal(fresh.match(/class="journal-line"/g)?.length, 20, "the newest twenty lie open");
+  assert.deepEqual(older.map((part) => words(part.slice(part.indexOf("<summary"), part.indexOf("</summary>"))).replace(" ,", ",")), ["2028, 4 more", "2027, 26 entries", "2026, 10 entries"]);
   for (let index = 0; index < 60; index++) assert.equal(out.split(`href="/journal/entry-${index}"`).length - 1, 1, `entry ${index} is in the HTML, whether it lies open or not`);
   assert.doesNotMatch(out, /<details[^>]*\bopen\b/);
-});
-
-test("only the newest say how they begin, once there are many", () => {
-  const begins = (count: number) => render(h(JournalBook, { posts: years(count) })).match(/The first words of/g)?.length ?? 0;
-  assert.equal(begins(2), 2);
-  assert.equal(begins(6), 6);
-  assert.equal(begins(9), 3);
-  assert.equal(begins(60), 3);
 });
 
 /* ── the bookmark ─────────────────────────────────────────── */
@@ -212,8 +222,6 @@ test("and whatever else is in the browser's storage, the page still opens", () =
 
 /* ── how it looks and moves ───────────────────────────────── */
 
-const css = read("components/journal/journal.css").replace(/\/\*[\s\S]*?\*\//g, "");
-
 test("handwriting is for a few words; what is read is set in a book's letters", () => {
   const text = css.match(/\.journal-text \{([^}]*)\}/)?.[1] ?? "";
   assert.match(text, /font-family: var\(--font-display\)/);
@@ -229,7 +237,7 @@ test("nothing in the book moves for whoever asked for less motion", () => {
 
 test("the bookmark is the only thing that follows the reading, and no script moves it", () => {
   assert.match(css, /@supports \(animation-timeline: scroll\(\)\)/);
-  for (const file of ["reading-mark", "journal-book", "journal-contents", "journal-sheets", "next-page"]) {
+  for (const file of ["reading-mark", "journal-index", "journal-contents", "journal-sheets", "next-page"]) {
     assert.doesNotMatch(read(`components/journal/${file}.tsx`), /"(scroll|wheel|touchmove)"|requestAnimationFrame|preventDefault|framer-motion/, file);
   }
 });

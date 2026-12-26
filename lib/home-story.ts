@@ -18,17 +18,22 @@ import { opens } from "./works-fields";
 /**
  * What lies on the page, which also decides its paper.
  *
+ *   wall    up to six designs, side by side, the first one large — black paper
  *   fan     up to three phone screens, spread like prints — cream paper
  *   screen  one wide screenshot with a small print dropped on it — black paper
  *   film    a short muted clip, or a wide still — yellow paper
  *   stamps  up to three stamps, pressed on as you read — cream paper
  *   note    the latest Journal entry, by hand — ruled paper
  */
-export const STORY_LOOKS = ["fan", "screen", "film", "stamps", "note"] as const;
+export const STORY_LOOKS = ["wall", "fan", "screen", "film", "stamps", "note"] as const;
 export type StoryLook = (typeof STORY_LOOKS)[number];
 
 /** How Studio names each look, and what to put on it. */
 export const STORY_LOOK_CHOICES: Record<StoryLook, { label: string; hint: string }> = {
+  wall: {
+    label: "A wall of designs, up to six pictures",
+    hint: "The first one is the largest. A picture from the page of a work leads to that work.",
+  },
   fan: {
     label: "Up to three upright pictures, fanned out",
     hint: "Phone screens or upright photos. The first one lies on top.",
@@ -54,7 +59,15 @@ export const STORY_LOOK_CHOICES: Record<StoryLook, { label: string; hint: string
 export interface StoryPhoto {
   src: string;
   alt: string;
+  /** Where pressing it leads, for a picture on a wall. */
+  href?: string;
 }
+
+/** How many a wall has room for. */
+export const WALL_ROOM = 6;
+
+/** The work a picture was made for: the ones this site ships lie in a folder of their work's own name. */
+const workOf = (src: string) => src.match(/^\/works\/([^/]+)\//)?.[1];
 
 export interface StoryPage {
   /** The address of this page on Home (`/#design`), and its React key. */
@@ -174,7 +187,10 @@ export function storyPages(rows: unknown, note?: JournalPost | null): StoryPage[
       link: string(row.link) || (borrowed ? `/journal/${borrowed.slug}` : ""),
       linkLabel: string(row.link_label) || (borrowed ? "Read this note" : "See more"),
       look,
-      photos: parseStoryPhotos(row.pictures).map((photo) => ({ src: photo.src, alt: photo.alt.trim() })),
+      photos: parseStoryPhotos(row.pictures).map((photo) => {
+        const work = look === "wall" ? workOf(photo.src) : undefined;
+        return { src: photo.src, alt: photo.alt.trim(), ...(work && { href: `/works/${work}` }) };
+      }),
     }];
   });
 }
@@ -182,14 +198,21 @@ export function storyPages(rows: unknown, note?: JournalPost | null): StoryPage[
 /**
  * A sheet that points at one work points at the list while that work is not
  * on the site: before it is published, or after it was taken down in Studio.
+ * A picture of such a work is only a picture.
  */
 export function withOpenLinks(pages: StoryPage[], works: string[]): StoryPage[] {
-  return pages.map((page) => (opens(page.link, works) ? page : { ...page, link: "/works", linkLabel: "See my work" }));
+  return pages.map((page) => ({
+    ...page,
+    photos: page.photos.map((photo) => (photo.href && !opens(photo.href, works) ? { src: photo.src, alt: photo.alt } : photo)),
+    ...(!opens(page.link, works) && { link: "/works", linkLabel: "See my work" }),
+  }));
 }
 
 export interface StoryPrint extends StoryPhoto {
   label: string;
   href: string;
+  /** What lies under it, when it is the top of a pile. */
+  under?: StoryPhoto[];
 }
 
 /**
@@ -201,11 +224,14 @@ export interface StoryPrint extends StoryPhoto {
  */
 export function storyPrints(pages: StoryPage[]): StoryPrint[] {
   return pages
-    .filter((page) => page.look === "fan" || page.look === "screen" || page.look === "film")
+    .filter((page) => page.look === "wall" || page.look === "fan" || page.look === "screen" || page.look === "film")
     .flatMap((page) => {
       const stills = page.photos.filter((photo) => !isClip(photo.src));
       const still = stills[page.photos.length - stills.length] ?? stills[0];
-      return still ? [{ ...still, label: page.tab, href: `#${page.id}` }] : [];
+      if (!still) return [];
+      // One design says "a logo". A pile of them says what he does.
+      const under = page.look === "wall" ? stills.slice(1, 3) : [];
+      return [{ ...still, label: page.tab, href: `#${page.id}`, ...(under.length > 0 && { under }) }];
     })
     .slice(0, 3);
 }
