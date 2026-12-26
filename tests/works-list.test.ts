@@ -5,6 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { WorksExplorer } from "../components/works-explorer";
+import { WorksStart } from "../components/works-start";
 import type { Project } from "../lib/types";
 import { fieldAddress, fieldFrom, inShelfOrder, shelves, toolsIn } from "../lib/works-fields";
 
@@ -85,6 +86,19 @@ test("the tools of a field are read off its works, most used first, each named o
     ["Premiere Pro", "Blender", "Scaniverse", "After Effects", "Photoshop", "Google Sheets"],
     "named last in many of them is still a helper"
   );
+});
+
+test("whoever has a minute is told where to start: the first work of every field", () => {
+  const many = [
+    ...Array.from({ length: 6 }, (_, at) => work(`code-${at}`, "digital-lab", { sort_order: 10 + at })),
+    work("film", "visual-stories", { sort_order: 1 }), work("second-film", "visual-stories", { sort_order: 2 }), work("logo", "visual-design", { sort_order: 90 }),
+  ];
+  const start = (projects: Project[]) => renderToStaticMarkup(React.createElement(WorksStart, { projects }));
+  assert.equal(start(many).replace(/<[^>]+>/g, ""), "If you only have a minute, start with The film, The code-0 or The logo.");
+  assert.deepEqual([...start(many).matchAll(/href="([^"]+)"/g)].map((match) => match[1]), ["/works/film", "/works/code-0", "/works/logo"]);
+  assert.equal(start(many.slice(0, 7)), "", "seven works are looked through in a minute anyway");
+  assert.equal(start([...many.slice(0, 6), ...many.slice(0, 6)]), "", "and one field has its own first work in front already");
+  assert.match(readFileSync(new URL("../app/(site)/works/page.tsx", import.meta.url), "utf8"), /<WorksStart projects=\{projects\} \/>/);
 });
 
 test("a work's picture is small enough to see its neighbours", () => {

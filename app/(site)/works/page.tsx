@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
 import { ArrowLink, Button, Kicker } from "@/components/ui";
 import { WorksExplorer } from "@/components/works-explorer";
+import { WorksStart } from "@/components/works-start";
 import { getProjects, getTags, load } from "@/lib/data";
 import { ContentUnavailable } from "@/components/content-unavailable";
 import { STREAMS, type Stream } from "@/lib/types";
@@ -46,11 +47,14 @@ export default async function WorksPage() {
             </div>
           </div>
         </div>
-        <p className="text-lg text-pretty leading-relaxed text-soft">
-          Looking for something specific? Pick code, film or design below. On each
-          page you’ll find what my part was, how it came together, and usually
-          something that went wrong.
-        </p>
+        <div>
+          <p className="text-lg text-pretty leading-relaxed text-soft">
+            Looking for something specific? Pick code, film or design below. On each
+            page you’ll find what my part was, how it came together, and usually
+            something that went wrong.
+          </p>
+          <WorksStart projects={projects} />
+        </div>
       </header>
 
       {projectsRes.ok && projects.length === 0 ? (
