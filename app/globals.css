@@ -816,20 +816,6 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
     @apply rounded-lg;
   }
 
-  /* heading sitting on a ruled baseline */
-  .rule-baseline {
-    position: relative;
-    padding-bottom: 0.5rem;
-  }
-  .rule-baseline::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-bottom: 1px solid var(--line-strong);
-  }
-
   /* A phone seen from the front (components/blocks/media-frames.tsx). The
      metal catches the light once near each edge, and it is the same metal on
      a dark page and on a light one. */

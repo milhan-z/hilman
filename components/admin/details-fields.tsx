@@ -55,7 +55,7 @@ export function DetailsFields({ kind, doc, patch, allTags, published, readingMin
         <MediaField label="Cover" value={doc.coverPublicId} onChange={(value) => patch({ coverPublicId: value })} />
         {isProject && <MediaField label="On its card" value={doc.thumbnailPublicId} onChange={(value) => patch({ thumbnailPublicId: value })} />}
       </div>
-      {isProject && <p className="-mt-3 text-sm text-soft">For the card: one thing on one colour, and no words in it. Left empty, it gets the first letter of the title.</p>}
+      {isProject && <p className="-mt-3 text-sm text-soft">For the card: one thing, up close. A design can show itself; everything else does without words. Left empty, it gets the first letter of the title.</p>}
 
       {isProject && (
         <>

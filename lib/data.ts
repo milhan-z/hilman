@@ -300,8 +300,3 @@ function keepsLastGoodPage(): boolean {
   return process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
 }
 
-/** Falls back to a default value, but still says whether the read failed. */
-export async function loadOr<T>(read: () => Promise<T>, fallback: T): Promise<[T, boolean]> {
-  const res = await load(read);
-  return res.ok ? [res.value, true] : [fallback, false];
-}

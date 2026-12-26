@@ -42,14 +42,3 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={cn(inputCls, props.className)} />;
 }
 
-export function CheckRow({
-  label,
-  ...props
-}: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <label className="flex min-h-12 cursor-pointer items-center gap-2.5 text-sm">
-      <input type="checkbox" {...props} className="h-5 w-5 accent-[var(--pen)]" />
-      {label}
-    </label>
-  );
-}
