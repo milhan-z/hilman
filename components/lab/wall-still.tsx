@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The wall's place on the page. Taller than wide on a phone, so that a hand
- * fits; on a laptop as tall as the screen lets it be, with the line under it
- * still in sight.
+ * The wall's place on the page. A square on a phone, so that a hand fits and
+ * what it is stands on the same screen; on a laptop as tall as the screen lets
+ * it be, with the line under it still in sight.
  */
 export const WALL_SHAPE =
-  "relative aspect-[4/5] overflow-hidden rounded-md border border-line-strong bg-raise sm:aspect-video lg:aspect-auto lg:h-[clamp(24rem,calc(100svh-19.5rem),44rem)]";
+  "relative aspect-square overflow-hidden rounded-md border border-line-strong bg-raise sm:aspect-video lg:aspect-auto lg:h-[clamp(24rem,calc(100svh-19.5rem),44rem)]";
 
 /**
  * The wall before it wakes up, and all there is of it in a browser that

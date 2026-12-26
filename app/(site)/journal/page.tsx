@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ContentUnavailable } from "@/components/content-unavailable";
-import { JournalBook } from "@/components/journal/journal-book";
+import { JournalIndex } from "@/components/journal/journal-index";
 import { getJournalPosts, load } from "@/lib/data";
 import { JOURNAL_SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 
@@ -26,7 +26,7 @@ export default async function JournalPage() {
   }
   return (
     <div className="journal-desk">
-      <JournalBook posts={res.value} />
+      <JournalIndex posts={res.value} />
     </div>
   );
 }

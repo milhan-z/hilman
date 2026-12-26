@@ -5,7 +5,7 @@ import { Pic } from "@/components/cld-image";
 import { Button } from "@/components/ui";
 import { mediaSrc } from "@/lib/cloudinary";
 import { resolveLoopClipSrc } from "@/lib/loop-clip";
-import { isClip, parseInk, sentenceLines, storyPrints, type HomeFact, type StoryPage, type StoryPhoto } from "@/lib/home-story";
+import { isClip, parseInk, sentenceLines, storyPrints, WALL_ROOM, type HomeFact, type StoryPage, type StoryPhoto } from "@/lib/home-story";
 import { fieldAddress, fieldNamed } from "@/lib/works-fields";
 import { StoryFilm, type StoryClip } from "./story-film";
 import { StoryGuard } from "./story-guard";
@@ -17,6 +17,14 @@ export interface StoryPortrait {
   alt: string;
   /** A photograph with its background removed stands on the yellow; any other fills it. */
   cutout: boolean;
+}
+
+/** One line of "Also in here", on the Journal's sheet. */
+export interface StoryNote {
+  href: string;
+  title: string;
+  day: string;
+  iso?: string;
 }
 
 /**
@@ -44,6 +52,8 @@ export function HomeStory({
   statementNote,
   facts = [],
   pages,
+  contents = [],
+  notes = [],
 }: {
   headline?: string;
   intro?: string;
@@ -54,6 +64,10 @@ export function HomeStory({
   statementNote?: string;
   facts?: HomeFact[];
   pages: StoryPage[];
+  /** The notebook's parts, for a screen whose menu is behind a button. */
+  contents?: { href: string; label: string; count?: number }[];
+  /** The entries after the newest one, for the Journal's sheet. */
+  notes?: StoryNote[];
 }) {
   const lines = pages.map((_, index) => `--story-${index}`);
   const prints = storyPrints(pages).filter((print) => mediaSrc(print.src));
@@ -66,8 +80,8 @@ export function HomeStory({
         <div className="story-stage" data-facts={(statement && facts.length > 0) || undefined}>
           <div className="story-hello">
             <h1 id="hello-heading" className="font-display font-semibold">
-              Hello, I’m
-              <br />
+              Hello, I’m{" "}
+              <br className="story-break" />
               {/* The highlighter swept under the name once, as it always was here. */}
               <span className="relative inline-block">
                 Hilman<span className="text-pen">.</span>
@@ -83,6 +97,13 @@ export function HomeStory({
               <Button arrow href="/works">See my work</Button>
               <Button href="/connect" variant="ghost">Say hello</Button>
             </div>
+            {contents.length > 0 && (
+              <nav aria-label="What is in here" className="story-contents">
+                {contents.map((part) => (
+                  <Link key={part.href} href={part.href}>{part.label}{part.count ? <span className="tnum"> {part.count}</span> : null}</Link>
+                ))}
+              </nav>
+            )}
             {pages.length > 0 && (
               <a href={`#${pages[0].id}`} className="story-cue font-hand text-soft">
                 or scroll, I’ll show you around
@@ -99,6 +120,9 @@ export function HomeStory({
               <ul className="story-desk" aria-label="Some of what I make">
                 {prints.map((print, index) => (
                   <li key={print.href} className="story-spot" data-spot={index}>
+                    {print.under?.map((photo) => (
+                      <span key={photo.src} className="story-under"><Pic src={photo.src} alt="" width={240} height={180} sizes="(max-width: 1023px) 32vw, 240px" loading="eager" className="story-under-photo" /></span>
+                    ))}
                     <a href={print.href} className="story-pinned">
                       <Pic src={print.src} alt="" width={480} height={300} sizes="(max-width: 1023px) 32vw, 240px" loading="eager" className="story-pinned-photo" />
                       <span className="font-hand">{print.label}</span>
@@ -172,7 +196,7 @@ export function HomeStory({
       {pages.length > 0 && (
         <div className="story-pages" style={{ "--story-lines": lines.join(", "), "--n": pages.length } as Vars}>
           {pages.map((page, index) => (
-            <StorySheet key={page.id} page={page} index={index} line={lines[index]} next={lines[index + 1]} />
+            <StorySheet key={page.id} page={page} index={index} line={lines[index]} next={lines[index + 1]} notes={page.look === "note" ? notes : []} />
           ))}
         </div>
       )}
@@ -211,7 +235,7 @@ function Fact({ fact }: { fact: HomeFact }) {
     : <Link href={fact.link} className="story-factline">{words}</Link>;
 }
 
-function StorySheet({ page, index, line, next }: { page: StoryPage; index: number; line: string; next?: string }) {
+function StorySheet({ page, index, line, next, notes }: { page: StoryPage; index: number; line: string; next?: string; notes: StoryNote[] }) {
   const heading = `${page.id}-title`;
   const vars = { "--story-line": line, "--i": index, ...(next && { "--story-next": next }) } as Vars;
   const external = /^https?:/.test(page.link);
@@ -243,6 +267,16 @@ function StorySheet({ page, index, line, next }: { page: StoryPage; index: numbe
             )}
           </div>
           <StoryObject page={page} />
+          {notes.length > 0 && (
+            <div className="story-notes font-hand">
+              <h3>Also in here</h3>
+              <ol>
+                {notes.map((note) => (
+                  <li key={note.href}><Link href={note.href}><time dateTime={note.iso}>{note.day}</time><span>{note.title}</span></Link></li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
       </section>
     </>
@@ -281,6 +315,19 @@ function StoryObject({ page }: { page: StoryPage }) {
 
   const pictures = photos.filter((photo) => !isClip(photo.src));
   if (pictures.length === 0) return null;
+
+  if (page.look === "wall") {
+    return (
+      <div className="story-object story-wall">
+        {pictures.slice(0, WALL_ROOM).map((photo, index) => {
+          const picture = <Pic src={photo.src} alt={photo.alt} width={960} height={600} sizes={index === 0 ? "(max-width: 1023px) 92vw, 560px" : "(max-width: 1023px) 46vw, 280px"} />;
+          return photo.href
+            ? <Link key={photo.src} href={photo.href} className="story-tile">{picture}</Link>
+            : <span key={photo.src} className="story-tile">{picture}</span>;
+        })}
+      </div>
+    );
+  }
 
   if (page.look === "fan") {
     return (

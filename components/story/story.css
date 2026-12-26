@@ -24,7 +24,7 @@
 .story {
   position: relative;
   /* The site header, with its hairline. The story lies directly under it. */
-  --story-nav: calc(4rem + 1px);
+  --story-nav: calc(var(--site-header) + 1px);
   --story-tab: 2.75rem;
   --story-pad: 1.25rem;
   /* Beside a sheet, and under it. Two numbers: on a wide window the margins
@@ -33,6 +33,10 @@
   --story-edge: 0.5rem;
   --story-gap: 0.5rem;
   --story-ink: #1a1713;
+  /* How long the yellow page and each sheet lie still before the next one
+     starts to come, in hundredths of the window's height. */
+  --story-read: 85;
+  --story-hold: 34;
   /* How tall a sheet may be to be seen whole, with a phone's toolbar showing. */
   --story-room: calc(100svh - var(--story-nav) - var(--story-tab) - var(--story-gap));
 }
@@ -47,6 +51,14 @@
   .story {
     --story-pad: max(3rem, calc((100vw - 84rem) / 2 + 3rem));
     --story-edge: max(1.5rem, calc((100vw - 84rem) / 2));
+  }
+}
+/* On a phone somebody wants to see what there is: shorter waits, lower tabs. */
+@media (max-width: 1023px) {
+  .story {
+    --story-tab: 2.35rem;
+    --story-read: 65;
+    --story-hold: 14;
   }
 }
 /* That height as a thing <StoryGuard> can measure. */
@@ -70,19 +82,25 @@
 .story-hello {
   position: relative;
   z-index: 1;
-  padding: 1.75rem var(--story-pad) 0;
+  padding: 0.9rem var(--story-pad) 0;
 }
+/* One line on a phone: his name, what he does, what he is free for and his
+   face are one screen there. */
 .story-hello h1 {
-  font-size: clamp(2.9rem, 13.6vw, 5rem);
-  line-height: 0.98;
+  font-size: clamp(2rem, 11vw, 5rem);
+  line-height: 1;
   letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.story-break {
+  display: none;
 }
 .story-lead {
-  margin-top: 1.25rem;
-  max-width: 21rem;
-  font-size: 1.375rem;
+  margin-top: 0.75rem;
+  max-width: 24rem;
+  font-size: 1.125rem;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.45;
   text-wrap: pretty;
 }
 /* Each thing he does, underlined with the highlighter: it opens that work. */
@@ -95,38 +113,84 @@
   white-space: nowrap;
 }
 .story-intro {
-  margin-top: 0.6rem;
+  margin-top: 0.4rem;
   max-width: 26rem;
   color: var(--soft);
-  line-height: 1.5;
+  font-size: 0.90625rem;
+  line-height: 1.45;
 }
 /* What he is free for. Whoever is looking for that has found it here. */
 .story-now {
-  margin-top: 0.6rem;
+  margin-top: 0.35rem;
   max-width: 26rem;
+  font-size: 0.90625rem;
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.45;
   text-wrap: pretty;
 }
 .story-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
 }
-.story-cue {
+/* What is in the notebook, where the menu that says so is behind a button. */
+.story-contents {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.35rem;
+  margin-top: 0.15rem;
+}
+.story-contents a {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-  font-size: 1.3rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+.story-contents span {
+  margin-left: 0.3em;
+  color: var(--soft);
+  font-weight: 400;
+}
+@media (min-width: 640px) {
+  .story-hello {
+    padding-top: 1.75rem;
+  }
+  .story-lead {
+    margin-top: 1.1rem;
+    font-size: 1.375rem;
+    line-height: 1.4;
+  }
+  .story-intro,
+  .story-now {
+    margin-top: 0.6rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .story-actions {
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+}
+@media (min-width: 768px) {
+  .story-contents {
+    display: none;
+  }
+}
+/* On a phone what comes next already shows at the bottom. */
+.story-cue {
+  display: none;
 }
 .story-figure {
   position: relative;
   container-type: size;
   height: min(78vw, 26rem);
-  margin: 1.25rem var(--story-pad) 0;
+  margin: 0.5rem var(--story-pad) 0;
 }
 /* Above the greeting, on purpose: when the yellow grows, it covers the words
    it passes, the way a brush would. */
@@ -184,7 +248,31 @@
   bottom: 6%;
   rotate: -4deg;
 }
+/* The rest of a pile: it looks out from under the print on top. */
+.story-under {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 0.3rem;
+  border-radius: 2px;
+  background: #fffdf7;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.55);
+}
+.story-under img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.story-under:nth-child(1) {
+  rotate: 13deg;
+  translate: 7% -11%;
+}
+.story-under:nth-child(2) {
+  rotate: -9deg;
+  translate: -8% 7%;
+}
 .story-pinned {
+  position: relative;
   display: block;
   padding: 0.3rem 0.3rem 0.1rem;
   border-radius: 2px;
@@ -233,18 +321,18 @@
 .story-statement {
   position: relative;
   z-index: 4;
-  padding: 3rem var(--story-pad) 3.5rem;
+  padding: 1.5rem var(--story-pad) 1.75rem;
   background: var(--hl);
   color: var(--story-ink);
 }
 .story-said {
   display: grid;
-  gap: 1.75rem;
+  gap: 1.1rem;
 }
 /* As large as its longest line allows, so every line stays one. */
 .story-sentence {
-  font-size: clamp(1.6rem, 7.9vw, 3.7rem);
-  line-height: 1.14;
+  font-size: clamp(1.45rem, 6.9vw, 3.7rem);
+  line-height: 1.16;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
@@ -274,21 +362,21 @@
 /* "So far": what can be checked, one line each. The line is the link. */
 .story-facts h2 {
   color: var(--cream-red);
-  font-size: 1.75rem;
+  font-size: 1.4375rem;
   font-weight: 700;
   line-height: 1;
 }
 .story-facts ul {
-  margin-top: 0.6rem;
+  margin-top: 0.35rem;
   border-bottom: 1.5px solid rgb(26 23 19 / 0.25);
 }
 .story-factline {
   display: grid;
   min-height: 2.75rem;
-  grid-template-columns: 3.4rem minmax(0, 1fr);
+  grid-template-columns: 3rem minmax(0, 1fr);
   align-items: baseline;
   gap: 0.6rem;
-  padding-block: 0.5rem;
+  padding-block: 0.4rem;
   border-top: 1.5px solid rgb(26 23 19 / 0.25);
 }
 .story-factline:focus-visible {
@@ -296,17 +384,18 @@
 }
 .story-mark {
   color: var(--cream-red);
-  font-size: 1.75rem;
+  font-size: 1.4375rem;
   font-weight: 700;
   line-height: 1;
 }
 .story-fact {
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.35;
 }
 .story-detail {
   display: block;
-  font-size: 0.9375rem;
+  font-size: 0.84375rem;
   font-weight: 400;
 }
 /* On a phone the next sheet's tab already shows below it, and a very short
@@ -331,30 +420,38 @@
     padding: 3rem 0 3rem var(--story-pad);
   }
   .story-hello h1 {
-    font-size: clamp(4rem, min(7vw, 13.5svh), 7rem);
+    font-size: clamp(3.75rem, min(6.4vw, 12.5svh), 6.5rem);
+    line-height: 0.98;
+  }
+  .story-break {
+    display: inline;
   }
   .story-lead {
     margin-top: clamp(1.25rem, 3.4svh, 2rem);
     max-width: 27rem;
-    font-size: 1.75rem;
+    font-size: 1.5625rem;
     line-height: 1.35;
   }
   .story-intro {
     margin-top: 0.8rem;
     max-width: 27rem;
-    font-size: 1.1875rem;
+    font-size: 1.0625rem;
   }
   .story-now {
     max-width: 29rem;
     margin-top: 0.7rem;
-    font-size: 1.1875rem;
+    font-size: 1.0625rem;
   }
   .story-actions {
     margin-top: clamp(1.25rem, 3.6svh, 2rem);
   }
   .story-cue {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
     margin-top: clamp(0.25rem, 1.4svh, 1.25rem);
-    font-size: 1.5rem;
+    font-size: 1.375rem;
   }
   @media (max-height: 43rem) {
     .story-cue {
@@ -383,6 +480,9 @@
     right: -8%;
     bottom: 6%;
   }
+  .story-under {
+    padding: 0.5rem;
+  }
   .story-pinned {
     padding: 0.5rem 0.5rem 0.2rem;
     font-size: 1.5rem;
@@ -400,25 +500,25 @@
     font-size: clamp(2.4rem, min(4.35vw, 8.8svh), 3.7rem);
   }
   .story-aside {
-    margin-top: 1.75rem;
-    font-size: 1.25rem;
+    margin-top: 1.5rem;
+    font-size: 1.125rem;
   }
   .story-facts h2 {
-    font-size: 2.1rem;
+    font-size: 1.9rem;
   }
   .story-factline {
     grid-template-columns: 4.75rem minmax(0, 1fr);
     gap: 1rem;
-    padding-block: clamp(0.6rem, 1.7svh, 1rem);
+    padding-block: clamp(0.45rem, 1.35svh, 0.85rem);
   }
   .story-mark {
-    font-size: 2.4rem;
+    font-size: 2.1rem;
   }
   .story-fact {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
   .story-detail {
-    font-size: 1.0625rem;
+    font-size: 1rem;
   }
 }
 
@@ -443,7 +543,7 @@
   --sheet-soft: var(--cream-soft);
   --sheet-link: var(--cream-ink);
 }
-.story-page[data-look="screen"] {
+.story-page:is([data-look="screen"], [data-look="wall"]) {
   --sheet: #1b1a18;
   --sheet-ink: #f2efe9;
   --sheet-soft: #b9b5ab;
@@ -507,33 +607,36 @@
 .story-copy {
   position: relative;
   z-index: 2;
-  padding: 1.5rem 1.25rem 0;
+  padding: 1rem 1rem 0;
 }
 .story-copy h2 {
-  max-width: 16ch;
-  font-size: clamp(1.75rem, 7.6vw, 2.5rem);
-  line-height: 1.08;
+  max-width: 21ch;
+  font-size: clamp(1.4375rem, 6.1vw, 2.5rem);
+  line-height: 1.12;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .story-text {
-  margin-top: 0.75rem;
+  margin-top: 0.4rem;
   max-width: 30rem;
   color: var(--sheet-soft);
-  line-height: 1.55;
+  font-size: 0.90625rem;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 .story-result {
-  margin-top: 0.75rem;
+  margin-top: 0.4rem;
+  font-size: 0.90625rem;
   font-weight: 600;
+  line-height: 1.4;
 }
 .story-link {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.35rem;
   color: var(--sheet-link);
+  font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -545,6 +648,48 @@
 .story-object {
   position: relative;
   min-height: 0;
+}
+
+/* wall: what he designed, side by side and never quite the same size. The first
+   is large; on a phone it is as wide as the sheet, with two and then three
+   under it. As tall as the room there is, so nothing of it is cut off. */
+.story-wall {
+  display: grid;
+  min-height: 19rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1.9fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem 0.75rem;
+}
+.story-tile {
+  position: relative;
+  grid-column: span 2;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.story-tile:nth-child(1),
+.story-tile:nth-child(4):last-child {
+  grid-column: 1 / -1;
+}
+.story-tile:nth-child(2),
+.story-tile:nth-child(3),
+.story-tile:nth-child(4):nth-last-child(2),
+.story-tile:nth-child(5):last-child {
+  grid-column: span 3;
+}
+.story-tile:nth-child(2):last-child {
+  grid-column: 1 / -1;
+}
+.story-tile img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.story-tile:focus-visible {
+  outline-offset: -4px;
 }
 
 /* fan: up to three pictures, spread like prints */
@@ -679,29 +824,29 @@
 
 /* note: the newest Journal entry on ruled paper */
 .story-page[data-look="note"] .story-sheet {
-  --rule: 2.25rem;
-  --margin: 2.4rem;
+  --rule: 1.75rem;
+  --margin: 1.6rem;
   grid-template-rows: 1fr;
   background:
     linear-gradient(90deg, transparent var(--margin), rgb(181 22 43 / 0.35) var(--margin) calc(var(--margin) + 1.5px), transparent calc(var(--margin) + 1.5px)),
     var(--sheet);
 }
 .story-page[data-look="note"] .story-copy {
-  padding: 2.25rem 1.25rem 2.25rem 3.4rem;
+  padding: 1.1rem 1rem 1.1rem 2.35rem;
 }
 /* Set like the entry it leads to: the title by hand, the words to be read. */
 .story-page[data-look="note"] .story-copy h2 {
   font-family: var(--font-hand), cursive;
-  font-size: clamp(2.4rem, 11vw, 4.75rem);
+  font-size: clamp(1.875rem, 8.2vw, 4.5rem);
   font-weight: 700;
   letter-spacing: 0;
-  line-height: 0.96;
+  line-height: 0.98;
 }
 .story-page[data-look="note"] .story-text {
-  margin-top: 1rem;
+  margin-top: 0.6rem;
   max-width: 36rem;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.125rem;
+  font-size: 1.03125rem;
   line-height: var(--rule);
   display: -webkit-box;
   overflow: hidden;
@@ -717,14 +862,37 @@
   margin-top: 0;
   line-height: var(--rule);
 }
+/* The other entries, on the lines that were left. */
+.story-page[data-look="note"]:has(.story-notes) .story-sheet {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.story-notes {
+  padding: 0.35rem 1rem 1rem 2.35rem;
+}
+.story-notes h3 {
+  color: var(--cream-red);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: var(--rule);
+}
+.story-notes a {
+  display: grid;
+  min-height: 2.5rem;
+  grid-template-columns: 3.1rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 0.4rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.story-notes time {
+  color: var(--cream-red);
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
 
 /* A short phone gets fewer lines of the entry, not a page without its sheets. */
 @media (max-height: 42rem) {
-  .story-page[data-look="note"] .story-text {
-    -webkit-line-clamp: 9;
-  }
-}
-@media (max-height: 39rem) {
   .story-page[data-look="note"] .story-text {
     -webkit-line-clamp: 8;
   }
@@ -754,31 +922,71 @@
     font-size: clamp(2.2rem, min(3.9vw, 6.8svh), 3.6rem);
   }
   .story-text {
-    margin-top: 1.1rem;
+    margin-top: 1rem;
     max-width: 27rem;
-    font-size: 1.1875rem;
+    font-size: 1.125rem;
     line-height: 1.6;
   }
   .story-result {
-    margin-top: 1.25rem;
-    font-size: 1.125rem;
+    margin-top: 1.1rem;
+    font-size: 1.0625rem;
   }
   .story-link {
-    margin-top: 1rem;
-    font-size: 1.125rem;
+    margin-top: 0.9rem;
+    font-size: 1.0625rem;
+  }
+  /* Whole phone screens (2.05 times as tall as they are wide), as large as the
+     sheet is tall: cut off, they ended halfway through a line of text. */
+  .story-fan {
+    container-type: size;
   }
   .story-fan img {
-    top: 12%;
-    width: min(38%, 19rem);
-    margin-left: calc(min(38%, 19rem) / -2);
+    --print: min(43cqh, 32cqw);
+    top: calc((100cqh - 2.05 * var(--print)) / 2);
+    width: var(--print);
+    margin-left: calc(var(--print) / -2);
+  }
+  .story-fan img:nth-child(n + 2) {
+    translate: -54% 4%;
+  }
+  .story-fan img:nth-child(3) {
+    translate: 54% 4%;
+  }
+  /* The large one, two beside it and three under them. */
+  .story-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 0.6rem;
+    padding: var(--air) 1rem var(--air) var(--air);
+  }
+  .story-tile:nth-child(n) {
+    grid-column: auto;
+  }
+  .story-tile:nth-child(1) {
+    grid-area: 1 / 1 / span 2 / span 2;
+  }
+  .story-tile:only-child {
+    grid-column: 1 / -1;
+  }
+  .story-tile:nth-child(2):last-child {
+    grid-row: span 2;
+  }
+  .story-tile:nth-child(4):last-child {
+    grid-column: 1 / -1;
+  }
+  .story-tile:nth-child(5):last-child {
+    grid-column: span 2;
   }
   /* The wide screen changes sides, and is wide enough here to be seen whole. */
-  .story-page[data-look="screen"] .story-sheet {
+  .story-page:is([data-look="screen"], [data-look="wall"]) .story-sheet {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
-  .story-page[data-look="screen"] .story-copy {
+  .story-page:is([data-look="screen"], [data-look="wall"]) .story-copy {
     order: 2;
     padding: var(--air) 4rem var(--air) 0;
+  }
+  .story-page[data-look="wall"] .story-copy {
+    padding-left: 1.5rem;
   }
   .story-screen {
     display: grid;
@@ -811,9 +1019,28 @@
     font-size: 1.6rem;
   }
   .story-page[data-look="note"] .story-sheet {
-    --rule: 2.6rem;
+    --rule: 2.4rem;
     --margin: 7rem;
     grid-template-columns: 1fr;
+  }
+  .story-page[data-look="note"]:has(.story-notes) .story-sheet {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-rows: minmax(30rem, 1fr);
+  }
+  .story-notes {
+    align-self: center;
+    padding: 0 3.5rem 0 1rem;
+  }
+  .story-notes h3 {
+    font-size: 1.5rem;
+  }
+  .story-notes a {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    padding-block: 0.55rem;
+    font-size: 1.5rem;
+  }
+  .story-notes time {
+    font-size: 1.25rem;
   }
   .story-page[data-look="note"] .story-copy {
     padding: var(--air) 4rem var(--air) 10rem;
@@ -829,12 +1056,12 @@
 
 .story-row {
   display: flex;
-  min-height: 2.75rem;
+  min-height: 2.5rem;
   align-items: baseline;
   /* A title on two lines has its dots at the end of the second. */
   align-items: last baseline;
   gap: 0.6rem;
-  padding-block: 0.5rem;
+  padding-block: 0.4rem;
 }
 .story-dots {
   min-width: 1.5rem;
@@ -862,7 +1089,7 @@
     height: var(--story-room);
     grid-template-rows: auto minmax(0, 1fr);
   }
-  .story[data-story="stacked"] .story-page[data-look="note"] .story-sheet {
+  .story[data-story="stacked"] .story-page[data-look="note"] .story-sheet:not(:has(.story-notes)) {
     grid-template-rows: minmax(0, 1fr);
   }
   @media (max-width: 1023px) {
@@ -875,7 +1102,7 @@
   }
   /* How long a sheet lies still before the next one starts to come. */
   .story[data-story="stacked"] .story-hold {
-    height: 34svh;
+    height: calc(var(--story-hold) * 1svh);
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 1024px) {
@@ -893,7 +1120,7 @@
 @supports (animation-timeline: view()) and (timeline-scope: --story-open) {
   @media screen and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
     .story[data-story="stacked"] .story-open {
-      height: calc(2 * (100lvh - var(--story-nav)) + 85svh);
+      height: calc(2 * (100lvh - var(--story-nav)) + var(--story-read) * 1svh);
       view-timeline: --story-open block;
       view-timeline-inset: var(--story-nav) 0px;
     }
@@ -912,7 +1139,7 @@
     .story[data-story="stacked"] .story-statement {
       position: absolute;
       inset: 0 0 auto;
-      padding-top: 2.25rem;
+      padding-top: 1.5rem;
       background: none;
     }
     .story[data-story="stacked"] .story-pages {
@@ -926,7 +1153,7 @@
       position: absolute;
       inset: 0 auto auto 0;
       width: 1px;
-      height: calc(134lvh - var(--story-nav));
+      height: calc((100 + var(--story-hold)) * 1lvh - var(--story-nav));
       visibility: hidden;
       view-timeline: var(--story-line) block;
       view-timeline-inset: var(--story-nav) 0px;

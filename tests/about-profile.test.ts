@@ -171,11 +171,11 @@ test("one sheet of paper on the page's own background, holding all of About", ()
   // The page is not paper: its background shows around the sheet, and the
   // title sits on it, above the sheet, as on the old page.
   assert.ok(!/-mb-16|data-theme="light" className="paper-linen/.test(page), "not a paper page from edge to edge");
-  const sheetAt = page.indexOf('<div className="paper-linen relative mt-14 rounded-[3px] shadow-lift');
+  const sheetAt = page.search(/<div className="paper-linen relative [^"]*rounded-\[3px\] shadow-lift/);
   assert.ok(sheetAt > page.indexOf("<header"), "one sheet, under the title");
   // Everything else is written on it: the card and what is beside it, then
   // in the light theme the people, the moments and the invitation.
-  const island = page.indexOf('<div data-theme="light" className="px-6');
+  const island = page.indexOf('<div data-theme="light" className="px-');
   assert.ok(sheetAt < page.indexOf("<AboutSheet") && page.indexOf("<AboutSheet") < island);
   for (const mark of ['id="people"', "<PersonalMoments", 'id="about-connect-heading"']) assert.ok(page.indexOf(mark) > island, mark);
   // The card is clipped over the sheet's top-left corner.

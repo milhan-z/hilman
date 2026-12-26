@@ -124,7 +124,7 @@ export function Wall() {
         />
         {projected && <WallCorners canvas={canvas} />}
       </div>
-      <div className="mt-3 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <div className="mt-2 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-1 sm:mt-3">
         {state === "cannot"
           ? <p className="text-sm text-soft">This wall needs WebGL, and this browser has it switched off.</p>
           : <p className="font-hand text-xl leading-tight text-soft">{answer ? answer.toLowerCase().replace(".", "") : "touch the wall, or knock on it"}</p>}

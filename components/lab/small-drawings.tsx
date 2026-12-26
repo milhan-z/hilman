@@ -55,7 +55,7 @@ export function SmallDrawings({ works }: { works: string[] }) {
             >
               <PenDrawing key={times} name={name} trigger={times === 0 ? "view" : "load"} />
             </button>
-            <p className="mt-2 text-center font-hand text-lg leading-tight text-soft sm:text-2xl">
+            <p className="mt-1 text-center font-hand text-lg leading-tight text-soft sm:mt-2 sm:text-xl">
               {works.includes(work) ? <Link href={`/works/${work}`} className="inline-flex min-h-11 items-center underline decoration-line-strong decoration-2 underline-offset-4 hover:text-pen">{from}</Link> : from}
             </p>
           </li>

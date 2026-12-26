@@ -110,7 +110,7 @@ test("no public page reads a date without saying which zone", () => {
   // Patching only the card that showed the symptom would leave the same bug
   // waiting in the grouping, the footer and anything added later.
   for (const path of [
-    "components/journal/journal-book.tsx",
+    "components/journal/journal-index.tsx",
     "components/journal/journal-contents.tsx",
     "components/journal/journal-sheets.tsx",
     "components/journal/next-page.tsx",

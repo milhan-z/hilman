@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const home = resolveProfileData("home", homeRes.ok ? homeRes.value?.data : undefined);
   const chromeDegraded = !settingsRes.ok;
   return (
-    <div className="flex min-h-screen flex-col">
+    <div data-site="" className="flex min-h-screen flex-col text-base">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-hl focus:px-4 focus:py-2 focus:font-medium focus:text-hl-ink"

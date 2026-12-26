@@ -29,7 +29,7 @@ export function GalleryGrid({
     <div
       className={cn(
         "!max-w-none grid gap-4",
-        columns ? "items-start gap-y-6 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3"
+        columns ? "items-start gap-y-3.5 sm:grid-cols-2 sm:gap-y-6" : "grid-cols-2 sm:grid-cols-3"
       )}
     >
       {items.map((item, i) => (
@@ -49,7 +49,7 @@ export function GalleryGrid({
             />
           </ZoomTrigger>
           {item.caption && (
-            <figcaption className="mt-2 font-hand text-lg leading-snug text-soft">{item.caption}</figcaption>
+            <figcaption className="mt-1.5 font-hand text-lg leading-snug text-soft">{item.caption}</figcaption>
           )}
         </figure>
       ))}

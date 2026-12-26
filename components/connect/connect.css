@@ -10,7 +10,7 @@
   /* The red pen as it is on paper, in both themes. */
   --red: #b5162b;
   /* The footer keeps its distance from ordinary pages; this one runs into it. */
-  margin-bottom: -5rem;
+  margin-bottom: calc(-1 * var(--site-gap));
   background: var(--hl);
   color: var(--ink-on-yellow);
 }
@@ -103,7 +103,7 @@
   line-height: 1.5;
 }
 .postcard-to strong {
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   line-height: 1.4;
 }
 .postcard-message {
@@ -246,6 +246,20 @@ textarea.postcard-field {
   .postcard-sign {
     padding-left: 1.75rem;
   }
+}
+
+/* On a phone the whole card is seen at once: whoever starts at the top sees
+   that it ends soon. */
+@media (max-width: 639px) {
+  .connect-ways > div { min-height: 2.75rem; }
+  .postcard { gap: 0.85rem; padding: 1rem; }
+  .postcard-sign { gap: 0.7rem; }
+  .postcard-label { margin-bottom: 0.2rem; font-size: 0.875rem; }
+  .postcard-field { min-height: 2.75rem; }
+  textarea.postcard-field { min-height: 8rem; }
+  .postage { width: 4.1rem; height: 4.95rem; }
+  .postage-picture { inset: 0.4rem; }
+  .postmark { width: 7rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

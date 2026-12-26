@@ -8,7 +8,7 @@ export function WorksStart({ projects }: { projects: Project[] }) {
   const works = startWith(projects);
   if (works.length === 0) return null;
   return (
-    <p className="mt-3 text-lg text-pretty leading-relaxed text-soft">
+    <p>
       If you only have a minute, start with{" "}
       {works.map((work, at) => (
         <Fragment key={work.id}>
