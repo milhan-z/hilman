@@ -8,7 +8,7 @@ import { cleanPageData, PAGE_SCHEMAS, readField } from "../components/admin/page
 import { HomeIndex } from "../components/story/home-index";
 import { HomeStory } from "../components/story/home-story";
 import { localTimeLine } from "../components/story/local-time";
-import { formatStoryPhotos, homeFacts, parseInk, sentenceLines, hangWalls, parseStoryPhotos, storyPages, storyPrints, workRows, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
+import { formatStoryPhotos, homeFacts, sheetFromWork, parseInk, sentenceLines, hangWalls, parseStoryPhotos, storyPages, storyPrints, workRows, STORY_LOOKS, withOpenLinks } from "../lib/home-story";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 import { PROFILE_VERSION } from "../lib/profile-version";
 import { publicReaders, READERS_SHOWN_FROM } from "../lib/readers";
@@ -510,4 +510,39 @@ test("all three stamps are down before their sheet stands", () => {
   const range = css.match(/\.story-stamp \{[^}]*animation-range: entry calc\((\d+)% \+ var\(--s\) \* (\d+)%\) entry calc\((\d+)% \+ var\(--s\) \* (\d+)%\)/);
   assert.ok(range, "measured while the sheet comes in");
   assert.ok(Number(range[3]) + 2 * Number(range[4]) <= 105, "the third one with the sheet's last bit of way");
+});
+
+/* ── one of his works on Home, from Studio ────────────────── */
+
+const BLANK = { tab: "", look: "wall", title: "", text: "", result: "", pictures: "", link: "", link_label: "" };
+const PASSPORT = {
+  url: "/works/passport", title: "Passport", line: "A stamp card that moved into everybody’s phone", summary: "We had a pile of cards we couldn’t use.",
+  stream: "digital-lab" as const, card: "/works/passport/card.webp", cover: "/works/passport/cover.webp", award: "",
+};
+
+test("choosing a work fills a new sheet with what the site already knows about it", () => {
+  assert.deepEqual(sheetFromWork(BLANK, PASSPORT), {
+    tab: "Build", look: "screen", title: "A stamp card that moved into everybody’s phone.", text: "We had a pile of cards we couldn’t use.", result: "",
+    pictures: "/works/passport/cover.webp | Passport: A stamp card that moved into everybody’s phone", link: "/works/passport", link_label: "See Passport",
+  });
+  const film = sheetFromWork(BLANK, { ...PASSPORT, stream: "visual-stories", award: "1st place" });
+  assert.deepEqual([film.tab, film.look, film.result], ["Film", "film", "1st place"]);
+  const bare = sheetFromWork(BLANK, { ...PASSPORT, line: "", cover: null, summary: "" });
+  assert.deepEqual([bare.title, bare.pictures], ["Passport", "/works/passport/card.webp | Passport"], "its name and its card when there is nothing more");
+  assert.equal(sheetFromWork(BLANK, { ...PASSPORT, cover: null, card: null }).pictures, "");
+});
+
+test("on a sheet that shows something else the new work takes its place, but a word he put on the tab stays", () => {
+  const sheet = { ...BLANK, tab: "Build", look: "fan", title: "A farewell you could play.", text: "Old words", pictures: "/a.webp\n/b.webp", link: "/works/see-you-soon", link_label: "See how it plays" };
+  const next = sheetFromWork(sheet, { ...PASSPORT, stream: "visual-design" });
+  assert.deepEqual([next.tab, next.look, next.text, next.link], ["Design", "screen", "We had a pile of cards we couldn’t use.", "/works/passport"]);
+  assert.equal(sheetFromWork({ ...sheet, tab: "Proud of" }, PASSPORT).tab, "Proud of");
+});
+
+test("and on his wall it hangs beside the others, once", () => {
+  const wall = { ...BLANK, tab: "Design", title: "Designs", text: "Mine", pictures: "/works/kidnesia/tags.webp | Tags", link: "/works?stream=design", link_label: "All" };
+  const more = sheetFromWork(wall, PASSPORT);
+  assert.deepEqual({ ...more, pictures: "" }, { ...wall, pictures: "" }, "nothing else on it changes");
+  assert.deepEqual(parseStoryPhotos(more.pictures).map((photo) => photo.src), ["/works/kidnesia/tags.webp", "/works/passport/card.webp"]);
+  assert.deepEqual(sheetFromWork(more, PASSPORT), more);
 });

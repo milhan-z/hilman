@@ -6,6 +6,7 @@ import { Field, LongText, Select, TextArea, TextInput } from "./fields";
 import { DraftRecoveryNotice } from "./save-status";
 import { useEditorDraft } from "./use-editor-draft";
 import { Chevron, FoldingList } from "./folding-list";
+import { FromWork } from "./from-work";
 import { MediaField } from "./media-field";
 import { linesToList, listToLines, nameOf, partSummary, partsOf } from "./page-parts";
 import { PicturesField } from "./pictures-field";
@@ -212,7 +213,12 @@ function FieldRenderer({ field, alone, value, onChange }: { field: FieldSpec; /*
           detail={(row) => detailKeys.map((key) => nameOf(row, [key])).filter((said) => said && said !== nameOf(row, field.foldUnder)).join(" · ")}
           empty="Nothing here yet, so the page leaves it out."
         >
-          {(row, change) => field.columns.map((column) => <ColumnInput key={column.key} column={column} row={row} onChange={(cell) => change({ ...row, [column.key]: cell })} />)}
+          {(row, change) => (
+            <>
+              {field.fromWork && <FromWork row={row} onFill={change} />}
+              {field.columns.map((column) => <ColumnInput key={column.key} column={column} row={row} onChange={(cell) => change({ ...row, [column.key]: cell })} />)}
+            </>
+          )}
         </FoldingList>
       );
     }

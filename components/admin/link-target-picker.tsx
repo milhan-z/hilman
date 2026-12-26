@@ -40,11 +40,14 @@ type Tab = "project" | "journal";
 
 export function LinkTargetPicker({
   onPick,
+  only,
 }: {
   /** Receives the snapshot to merge into the block. */
   onPick: (target: LinkTargetRow & { kind: Tab }) => void;
+  /** Where only one of the two makes sense, there is nothing to choose between. */
+  only?: Tab;
 }) {
-  const [tab, setTab] = useState<Tab>("project");
+  const [tab, setTab] = useState<Tab>(only ?? "project");
   const [rows, setRows] = useState<{ projects: LinkTargetRow[]; journal: LinkTargetRow[] } | null>(
     null
   );
@@ -87,7 +90,7 @@ export function LinkTargetPicker({
 
   return (
     <div className="space-y-2">
-      <div className="flex gap-2" role="tablist" aria-label="What to link to">
+      {!only && <div className="flex gap-2" role="tablist" aria-label="What to link to">
         {(["project", "journal"] as Tab[]).map((value) => (
           <button
             key={value}
@@ -105,7 +108,7 @@ export function LinkTargetPicker({
             {value === "project" ? "Works" : "Journal"}
           </button>
         ))}
-      </div>
+      </div>}
 
       {rows === null ? (
         <p className="py-2 text-sm text-faint">Loading…</p>

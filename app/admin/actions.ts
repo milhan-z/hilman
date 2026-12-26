@@ -7,6 +7,7 @@ import { blocksOf } from "@/lib/content-blocks";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { checkOwner } from "@/lib/owner";
 import { destroyAsset } from "@/lib/cloudinary-server";
+import type { WorkForSheet } from "@/lib/home-story";
 import { slugify } from "@/lib/utils";
 import { orderChanges } from "@/lib/works-order";
 import type { TagRow } from "@/lib/types";
@@ -752,6 +753,8 @@ export interface LinkTargetRow {
   thumbnail: string | null;
   /** Drafts are selectable, but the Studio has to say so — see the picker. */
   live: boolean;
+  /** Only for a work: what fills a sheet on Home when he picks it there. */
+  work?: WorkForSheet;
 }
 
 export interface LinkTargetIndex {
@@ -778,7 +781,7 @@ export async function getLinkTargets(): Promise<LinkTargetIndex> {
   const [projects, journal] = await Promise.all([
     supabase
       .from("projects")
-      .select("slug, title, subtitle, excerpt, thumbnail_public_id, cover_public_id, status")
+      .select("slug, title, subtitle, excerpt, stream, meta, thumbnail_public_id, cover_public_id, status")
       .order("updated_at", { ascending: false })
       .limit(100),
     supabase
@@ -803,6 +806,16 @@ export async function getLinkTargets(): Promise<LinkTargetIndex> {
       description: text(row.subtitle) || text(row.excerpt),
       thumbnail: row.thumbnail_public_id ?? row.cover_public_id ?? null,
       live: row.status === "published",
+      work: {
+        url: `/works/${row.slug}`,
+        title: text(row.title),
+        line: text(row.subtitle),
+        summary: text(row.excerpt),
+        stream: row.stream,
+        card: row.thumbnail_public_id ?? null,
+        cover: row.cover_public_id ?? null,
+        award: text((row.meta as { award?: unknown } | null)?.award),
+      },
     })),
     journal: (journal.data ?? []).map((row) => ({
       url: `/journal/${row.slug}`,
