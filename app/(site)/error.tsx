@@ -5,8 +5,8 @@ import { Button } from "@/components/ui";
 
 /**
  * Shown when a page could not read its content. This exists so a broken
- * database never gets mistaken for an empty archive — "nothing here yet" and
- * "we could not load this" must not look the same.
+ * database never gets mistaken for an empty site: "nothing here yet" and
+ * "this could not be read" must not look the same.
  *
  * "Try again" calls `retry`, not `reset`. In this version of Next.js `reset`
  * only re-renders what the browser already has — the same failed answer — so
@@ -25,21 +25,18 @@ export default function SiteError({
   }, [error]);
 
   return (
-    <div className="mx-auto max-w-prose px-5 py-24 sm:px-8">
-      <p className="text-sm font-semibold text-red">
-        Content unavailable
-      </p>
-      <h1 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-        This page could not load its content.
+    <div className="mx-auto max-w-prose px-5 py-12 sm:px-8 sm:py-24">
+      <p className="font-hand text-xl text-red">Something broke</p>
+      <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight sm:mt-3 sm:text-4xl">
+        This page didn’t load.
       </h1>
-      <p className="mt-4 text-lg leading-relaxed text-soft">
-        Something went wrong reading the archive. This is a fault on my side, not
-        an empty shelf. The work is still there.
+      <p className="mt-3 leading-relaxed text-soft sm:mt-4 sm:text-lg">
+        It’s on my side, and nothing is lost. Try again, or come back in a minute.
       </p>
       {error.digest && (
         <p className="mt-3 text-xs text-faint tnum">Reference: {error.digest}</p>
       )}
-      <div className="mt-8 flex flex-wrap gap-3">
+      <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
         <button
           onClick={() => retry()}
           className="rounded bg-hl px-5 py-2.5 text-sm font-semibold text-hl-ink transition-opacity hover:opacity-90"
@@ -47,7 +44,7 @@ export default function SiteError({
           Try again
         </button>
         <Button href="/" variant="ghost">
-          Back to the cover
+          Back to the first page
         </Button>
       </div>
     </div>

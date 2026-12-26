@@ -22,15 +22,15 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound({ params }: { params?: Promise<unknown> }) {
   const isPage = params !== undefined;
   return (
-    <main id="main" className="lost">
+    <main id="main" data-site="" className="lost text-base">
       <div>
-        <p className="font-hand text-2xl">404, page not found</p>
-        <h1 className="mt-3 max-w-[11ch] font-display text-[clamp(2.75rem,8vw,5.75rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-balance">I can’t find that page.</h1>
-        <p className="mt-6 max-w-md text-lg leading-relaxed text-pretty">
+        <p className="font-hand text-xl sm:text-2xl">404, page not found</p>
+        <h1 className="mt-1 max-w-[11ch] font-display text-4xl font-semibold leading-[1.02] tracking-[-0.03em] text-balance sm:mt-3 sm:text-[clamp(2.75rem,8vw,5.75rem)]">I can’t find that page.</h1>
+        <p className="mt-3 max-w-md leading-relaxed text-pretty sm:mt-6 sm:text-lg">
           I went through the whole drawer. Maybe there’s a typo in the address, or I took the page out. Everything else is still where it was.
         </p>
         <Link href="/" className="lost-back">Back to the first page</Link>
-        <nav aria-label="Other pages" className="mt-6">
+        <nav aria-label="Other pages" className="mt-3 sm:mt-6">
           <ul className="-ml-3 flex flex-wrap">
             {DEFAULT_SETTINGS.nav.map((item) => (
               <li key={item.href}>

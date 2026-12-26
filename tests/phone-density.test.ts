@@ -6,6 +6,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { LabContents } from "../components/lab/contents";
+import { PageTop } from "../components/page-top";
 import { ProjectCard } from "../components/project-card";
 import { WorksExplorer } from "../components/works-explorer";
 import type { Project } from "../lib/types";
@@ -72,7 +73,7 @@ test("on a phone a work is one line of a list, whichever place it has on a lapto
     assert.match(out, /1st place/, "and what it won");
   }
   assert.equal(read("components/project-card.tsx").match(/sizes: "\(max-width: 639px\) 88px, /g)?.length, 5, "and no larger a picture is fetched than is shown");
-  assert.match(read("components/works-explorer.tsx"), /max-sm:divide-y[^"]*sm:grid-cols-2[^"]*xl:grid-cols-4/, "lines under each other there, prints next to each other from a tablet up");
+  assert.match(read("components/works-explorer.tsx"), /max-sm:divide-y[^"]*sm:grid-cols-2[^"]*lg:grid-cols-4/, "lines under each other there, prints next to each other from a tablet up");
 });
 
 test("all three fields are near the top of a phone: five of each, and the rest one press away", () => {
@@ -87,7 +88,7 @@ test("all three fields are near the top of a phone: five of each, and the rest o
 test("searching takes a line on a phone only once somebody asks for it", () => {
   const out = shelf(20);
   assert.match(out, /<button type="button"[^>]*aria-expanded="false"[^>]*aria-controls="works-search"[^>]*>/);
-  assert.match(out, /<label id="works-search" class="[^"]*max-sm:hidden/);
+  assert.match(out, /<label id="works-search" class="[^"]*max-lg:hidden/, "nor on a tablet, where it does not fit beside the tabs");
 });
 
 /* ── the other pages ──────────────────────────────────────── */
@@ -113,4 +114,36 @@ test("the Lab says what is in it before anybody scrolls, and its wall is as wide
   assert.doesNotMatch(out, /Still an idea/, "nothing is said about what there is none of");
   const page = read("app/(site)/lab/page.tsx");
   assert.ok(page.indexOf("<LabContents rows={contents} />") < page.indexOf("<LabIdeas"), "above everything it leads to");
+});
+
+/* ── and a laptop ─────────────────────────────────────────── */
+
+test("the top of Works and Lab is one row on a laptop, so five works stand on the first screen", () => {
+  const top = renderToStaticMarkup(React.createElement(PageTop, { title: "Works", aside: "ideas, made into something" }, React.createElement("p", null, "Two lines.")));
+  assert.match(top, /<div class="flex flex-wrap items-baseline [^"]*"><div class="relative inline-block"><h1/, "the name and the handwriting on one line, at every width");
+  assert.ok(top.indexOf("Works</h1>") < top.indexOf("ideas, made into something"), "read in the order they are seen");
+  assert.match(top, /lg:grid-cols-\[auto_minmax\(0,44rem\)\]/, "wide enough for a sentence a line");
+  const page = read("app/(site)/works/page.tsx");
+  assert.doesNotMatch(page, /Looking for something specific/, "the tabs under it say that already");
+  assert.match(page, /usually something that went wrong/);
+});
+
+/* ── The two pages nobody means to open ───────────────────── */
+
+test("the 404 fits one phone screen: a small drawing, a title in the page's own size, and the way back", () => {
+  const page = read("app/not-found.tsx");
+  assert.match(page, /<main id="main" data-site="" className="lost text-base">/);
+  assert.match(page, /<h1 className="[^"]*\btext-4xl\b[^"]*\bsm:text-\[clamp/);
+  assert.match(css, /\.lost-drawing\.bits-pen-holder \{[^}]*width: min\(100%, 11rem\);/);
+  assert.match(css, /@media \(min-width: 40rem\) \{\s*\.lost-drawing\.bits-pen-holder \{ width: min\(100%, 20rem\); \}/);
+});
+
+test("when something can't be read the page says whose fault it is and what to do, in the site's own words", () => {
+  for (const path of ["app/(site)/error.tsx", "components/content-unavailable.tsx"]) {
+    const said = read(path).replace(/\/\*\*[\s\S]*?\*\//g, "").replace(/^import .*$/gm, "");
+    assert.doesNotMatch(said, /archive|shelf|the cover|>\s*Content unavailable/i, path);
+    assert.match(said, /It’s on my side, and nothing is lost\. Try again, or come back in a minute\./, path);
+    assert.match(said, /Back to the first page/, "and the way back has the same name as on the 404");
+  }
+  assert.doesNotMatch(read("app/(site)/works/page.tsx"), /what="the archive"/);
 });

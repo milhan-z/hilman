@@ -200,8 +200,8 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   display: grid;
   min-height: 100svh;
   align-content: center;
-  gap: 2.5rem;
-  padding: 2.5rem 1.25rem;
+  gap: 1.5rem;
+  padding: 2rem 1.25rem;
   background: var(--hl);
   color: #17140b;
 }
@@ -209,15 +209,18 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
 .lost-drawing.bits-pen-holder {
   --bits-pen-paper: var(--hl);
   --bits-pen-yellow: #fffdf7;
-  width: min(100%, 20rem);
+  width: min(100%, 11rem);
   order: -1;
+}
+@media (min-width: 40rem) {
+  .lost-drawing.bits-pen-holder { width: min(100%, 20rem); }
 }
 .lost-back {
   display: inline-flex;
-  min-height: 3rem;
+  min-height: 2.75rem;
   align-items: center;
-  margin-top: 2rem;
-  padding-inline: 1.4rem;
+  margin-top: 1.25rem;
+  padding-inline: 1.2rem;
   border-radius: 6px;
   background: #17140b;
   color: var(--hl);

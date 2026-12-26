@@ -50,7 +50,7 @@ test("the shelf lays them out that way, in the HTML the server sends", () => {
   const film = ["f", "g"].map((slug, sort_order) => work(slug, { sort_order: 10 + sort_order, stream: "visual-stories" }));
   const out = renderToStaticMarkup(React.createElement(WorksExplorer, { projects: [...five, ...film], tags: [] }));
   assert.deepEqual([...out.matchAll(/data-place="(\w+)"/g)].map((match) => match[1]), ["lead", "one", "one", "one", "one", "pair", "pair"]);
-  assert.match(read("components/works-explorer.tsx"), /sm:grid-cols-2[^"]*xl:grid-cols-4/, "two across on a tablet; a phone has a list (phone-density.test.ts)");
+  assert.match(read("components/works-explorer.tsx"), /sm:grid-cols-2[^"]*lg:grid-cols-4/, "two across on a tablet; a phone has a list (phone-density.test.ts)");
 });
 
 test("one card, one link, one picture, and few words", () => {

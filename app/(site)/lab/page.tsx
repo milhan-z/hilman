@@ -49,7 +49,7 @@ export default async function LabPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-wide px-5 pb-4 pt-5 sm:px-8 sm:pb-14 sm:pt-9 lg:px-12">
+    <div className="mx-auto max-w-wide px-5 pb-4 pt-5 sm:px-8 sm:pb-14 sm:pt-7 lg:px-12">
       <PageTop
         title="Lab"
         aside="what if"
