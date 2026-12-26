@@ -1,11 +1,11 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
 import { Pic } from "@/components/cld-image";
 import { Button } from "@/components/ui";
 import { mediaSrc } from "@/lib/cloudinary";
 import { resolveLoopClipSrc } from "@/lib/loop-clip";
-import { isClip, parseInk, storyPrints, type StoryPage, type StoryPhoto } from "@/lib/home-story";
+import { isClip, parseInk, sentenceLines, storyPrints, WALL_ROOM, type HomeFact, type StoryPage, type StoryPhoto } from "@/lib/home-story";
 import { fieldAddress, fieldNamed } from "@/lib/works-fields";
 import { StoryFilm, type StoryClip } from "./story-film";
 import { StoryGuard } from "./story-guard";
@@ -19,15 +19,24 @@ export interface StoryPortrait {
   cutout: boolean;
 }
 
+/** One line of "Also in here", on the Journal's sheet. */
+export interface StoryNote {
+  href: string;
+  title: string;
+  day: string;
+  iso?: string;
+}
+
 /**
  * Home, as one scroll.
  *
- * The first screen answers the only three questions a stranger has: who this
- * is, what he does, and where the work is. Each thing in that sentence leads
- * to the works of its kind, and a picture of three of them lies around his
- * portrait. Scrolling then turns the yellow
- * behind his photo into a page with one sentence on it, and lays the sheets
- * from Studio on top, one at a time. Every sheet says one thing about Hilman
+ * The first screen answers what a stranger asks first: who this is, what he
+ * does, what he is free for, and where the work is. Each thing in that
+ * sentence leads to the works of its kind, and a picture of three of them
+ * lies around his portrait. Scrolling then turns the yellow behind him into a
+ * page of its own while he steps out of it: one sentence, and the few facts
+ * somebody in a hurry came for. The sheets from Studio are laid on top of
+ * that, one at a time. Every sheet says one thing about Hilman
  * and has one way further in.
  *
  * Server-rendered and finished: with no JavaScript, no scroll timelines or
@@ -37,17 +46,28 @@ export interface StoryPortrait {
 export function HomeStory({
   headline,
   intro,
+  now,
   portrait,
   statement,
   statementNote,
+  facts = [],
   pages,
+  contents = [],
+  notes = [],
 }: {
   headline?: string;
   intro?: string;
+  /** What he is free for: Connect's own sentence, so it is changed in one place. */
+  now?: string;
   portrait?: StoryPortrait | null;
   statement?: string;
   statementNote?: string;
+  facts?: HomeFact[];
   pages: StoryPage[];
+  /** The notebook's parts, for a screen whose menu is behind a button. */
+  contents?: { href: string; label: string; count?: number }[];
+  /** The entries after the newest one, for the Journal's sheet. */
+  notes?: StoryNote[];
 }) {
   const lines = pages.map((_, index) => `--story-${index}`);
   const prints = storyPrints(pages).filter((print) => mediaSrc(print.src));
@@ -57,11 +77,11 @@ export function HomeStory({
     <div className="story" data-story="stacked">
       <StoryGuard />
       <section className="story-open" aria-labelledby="hello-heading">
-        <div className="story-stage">
+        <div className="story-stage" data-facts={(statement && facts.length > 0) || undefined}>
           <div className="story-hello">
             <h1 id="hello-heading" className="font-display font-semibold">
-              Hello, I’m
-              <br />
+              Hello, I’m{" "}
+              <br className="story-break" />
               {/* The highlighter swept under the name once, as it always was here. */}
               <span className="relative inline-block">
                 Hilman<span className="text-pen">.</span>
@@ -72,10 +92,18 @@ export function HomeStory({
             </h1>
             {headline && <p className="story-lead whitespace-pre-line"><Lead text={headline} /></p>}
             {intro && <p className="story-intro whitespace-pre-line">{intro}</p>}
+            {now && <p className="story-now whitespace-pre-line">{now}</p>}
             <div className="story-actions">
               <Button arrow href="/works">See my work</Button>
               <Button href="/connect" variant="ghost">Say hello</Button>
             </div>
+            {contents.length > 0 && (
+              <nav aria-label="What is in here" className="story-contents">
+                {contents.map((part) => (
+                  <Link key={part.href} href={part.href}>{part.label}{part.count ? <span className="tnum"> {part.count}</span> : null}</Link>
+                ))}
+              </nav>
+            )}
             {pages.length > 0 && (
               <a href={`#${pages[0].id}`} className="story-cue font-hand text-soft">
                 or scroll, I’ll show you around
@@ -92,6 +120,9 @@ export function HomeStory({
               <ul className="story-desk" aria-label="Some of what I make">
                 {prints.map((print, index) => (
                   <li key={print.href} className="story-spot" data-spot={index}>
+                    {print.under?.map((photo) => (
+                      <span key={photo.src} className="story-under"><Pic src={photo.src} alt="" width={240} height={180} sizes="(max-width: 1023px) 32vw, 240px" loading="eager" className="story-under-photo" /></span>
+                    ))}
                     <a href={print.href} className="story-pinned">
                       <Pic src={print.src} alt="" width={480} height={300} sizes="(max-width: 1023px) 32vw, 240px" loading="eager" className="story-pinned-photo" />
                       <span className="font-hand">{print.label}</span>
@@ -118,24 +149,45 @@ export function HomeStory({
 
           {statement && (
             <div className="story-statement">
-              <p className="story-sentence font-display font-semibold">
-                {parseInk(statement).map((part, index) =>
-                  part.ink ? (
-                    <span key={index} className="whitespace-nowrap">
-                      <span className="story-inked">
-                        {part.text}
-                        <span aria-hidden className="story-pen" style={{ "--pen": inked++ } as Vars}>
-                          <HandDrawnReveal variant="underline2" tone="red" trigger="view" fluid strokeWidth={4} />
+              <div className="story-said">
+                <div>
+                  <p className="story-sentence font-display font-semibold">
+                    {sentenceLines(statement).map((line, at) => (
+                      <Fragment key={at}>
+                        {at > 0 && " "}
+                        <span className="story-line">
+                          {parseInk(line).map((part, index) =>
+                            part.ink ? (
+                              <span key={index} className="whitespace-nowrap">
+                                <span className="story-inked">
+                                  {part.text}
+                                  <span aria-hidden className="story-pen" style={{ "--pen": inked++ } as Vars}>
+                                    <HandDrawnReveal variant="underline2" tone="red" trigger="view" fluid strokeWidth={4} />
+                                  </span>
+                                </span>
+                                {part.tail}
+                              </span>
+                            ) : (
+                              <span key={index}>{part.text}</span>
+                            )
+                          )}
                         </span>
-                      </span>
-                      {part.tail}
-                    </span>
-                  ) : (
-                    <span key={index}>{part.text}</span>
-                  )
+                      </Fragment>
+                    ))}
+                  </p>
+                  {statementNote && <p className="story-aside">{statementNote}</p>}
+                </div>
+                {facts.length > 0 && (
+                  <section className="story-facts" aria-labelledby="facts-heading">
+                    <h2 id="facts-heading" className="font-hand">So far</h2>
+                    <ul>
+                      {facts.map((fact, index) => (
+                        <li key={index}><Fact fact={fact} /></li>
+                      ))}
+                    </ul>
+                  </section>
                 )}
-              </p>
-              {statementNote && <p className="story-aside">{statementNote}</p>}
+              </div>
             </div>
           )}
         </div>
@@ -144,7 +196,7 @@ export function HomeStory({
       {pages.length > 0 && (
         <div className="story-pages" style={{ "--story-lines": lines.join(", "), "--n": pages.length } as Vars}>
           {pages.map((page, index) => (
-            <StorySheet key={page.id} page={page} index={index} line={lines[index]} />
+            <StorySheet key={page.id} page={page} index={index} line={lines[index]} next={lines[index + 1]} notes={page.look === "note" ? notes : []} after={pages[index - 1]?.look} />
           ))}
         </div>
       )}
@@ -166,17 +218,34 @@ function Lead({ text }: { text: string }) {
   });
 }
 
-function StorySheet({ page, index, line }: { page: StoryPage; index: number; line: string }) {
+/** One line of "So far". All of it is the link, and a line without one is only words. */
+function Fact({ fact }: { fact: HomeFact }) {
+  const words = (
+    <>
+      <span className="story-mark font-hand">{fact.mark}</span>
+      <span className="story-fact">
+        <span>{fact.text}</span>
+        {fact.detail && <span className="story-detail"><span className="sr-only">, </span>{fact.detail}</span>}
+      </span>
+    </>
+  );
+  if (!fact.link) return <span className="story-factline">{words}</span>;
+  return /^https?:/.test(fact.link)
+    ? <a href={fact.link} target="_blank" rel="noopener noreferrer" className="story-factline">{words}<span className="sr-only"> (opens in a new tab)</span></a>
+    : <Link href={fact.link} className="story-factline">{words}</Link>;
+}
+
+function StorySheet({ page, index, line, next, notes, after }: { page: StoryPage; index: number; line: string; next?: string; notes: StoryNote[]; /** What lies on the sheet before this one: some take longer to look at. */ after?: StoryPage["look"] }) {
   const heading = `${page.id}-title`;
-  const vars = { "--story-line": line, "--i": index } as Vars;
+  const vars = { "--story-line": line, "--i": index, ...(next && { "--story-next": next }) } as Vars;
   const external = /^https?:/.test(page.link);
   return (
     <>
-      {index > 0 && <div aria-hidden className="story-hold" />}
+      {index > 0 && <div aria-hidden className="story-hold" data-after={after} />}
       {/* Where /#design lands. The sheet itself is sticky, so once it has
           been covered the browser would think it is already on screen. */}
-      <div id={page.id} className="story-target" data-story-target="">
-        <i aria-hidden className="story-ruler" style={vars} />
+      <div id={page.id} className="story-target" data-story-target="" data-look={page.look}>
+        <i aria-hidden className="story-ruler" style={{ "--story-line": line } as Vars} />
       </div>
       <section className="story-page" data-look={page.look} data-story-page={page.id} aria-labelledby={heading} style={vars}>
         <div className="story-strip">
@@ -198,6 +267,16 @@ function StorySheet({ page, index, line }: { page: StoryPage; index: number; lin
             )}
           </div>
           <StoryObject page={page} />
+          {notes.length > 0 && (
+            <div className="story-notes font-hand">
+              <h3>Also in here</h3>
+              <ol>
+                {notes.map((note) => (
+                  <li key={note.href}><Link href={note.href}><time dateTime={note.iso}>{note.day}</time><span>{note.title}</span></Link></li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
       </section>
     </>
@@ -236,6 +315,26 @@ function StoryObject({ page }: { page: StoryPage }) {
 
   const pictures = photos.filter((photo) => !isClip(photo.src));
   if (pictures.length === 0) return null;
+
+  if (page.look === "wall") {
+    return (
+      <div className="story-object story-wall">
+        <div className="story-tiles">
+        {pictures.slice(0, WALL_ROOM).map((photo, index) => {
+          const picture = <Pic src={photo.src} alt={photo.alt} width={960} height={600} sizes={index === 0 ? "(max-width: 1023px) 92vw, 560px" : "(max-width: 1023px) 46vw, 280px"} />;
+          return photo.href
+            ? (
+              <Link key={photo.src} href={photo.href} className="story-tile">
+                {picture}
+                {photo.name && <span className="story-tile-name font-hand">{photo.name}</span>}
+              </Link>
+            )
+            : <span key={photo.src} className="story-tile">{picture}</span>;
+        })}
+        </div>
+      </div>
+    );
+  }
 
   if (page.look === "fan") {
     return (

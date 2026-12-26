@@ -125,9 +125,9 @@
   position: absolute;
   inset-inline: 0;
   bottom: -0.32em;
-  height: 1px;
+  height: 2px;
   border-radius: 1px;
-  background: currentColor;
+  background: var(--hl);
   opacity: 0;
 }
 .notebook-nav-link[aria-current="page"] .notebook-nav-label::after,
@@ -135,6 +135,11 @@
 .notebook-nav-link:active .notebook-nav-label::after { opacity: 1; }
 .notebook-nav-link:focus-visible,
 .notebook-nav-link:active { color: var(--pen); }
+/* On paper the yellow that can be read is brown, so there the page you are on
+   is in ink, with the highlighter under it. */
+html[data-theme="light"] .notebook-nav-link[aria-current="page"] { color: var(--ink); }
+.about-title { color: var(--pen); }
+html[data-theme="light"] .about-title { color: var(--ink); }
 .notebook-icon-button { border: 1px solid transparent; }
 .notebook-icon-button:focus-visible,
 .notebook-icon-button:active {
@@ -179,31 +184,6 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
 /* With reduced motion, state styles above apply instantly, including the X.
    No entrance animation and no persistent motion in either preference. */
 
-/* Connect: feedback belongs to the send action. No illustrated panel, opaque
-   tile or looping loader. State comes from the server, never an animation. */
-.connect-send[data-state="idle"]:is(:focus-visible, :active) { border-color: var(--pen); }
-@media (hover: hover) and (pointer: fine) {
-  .connect-send[data-state="idle"]:hover { border-color: var(--pen); }
-}
-.connect-send[data-state="sending"] { cursor: progress; }
-.connect-send[data-state="sent"] { cursor: default; }
-.connect-send-plane { transform-origin: center; }
-@media (prefers-reduced-motion: no-preference) {
-  .connect-send { transition: border-color 150ms ease; }
-  .connect-send[data-state="sending"] .connect-send-plane {
-    animation: connect-send-nudge 420ms var(--motion-ease-out) both;
-  }
-  .connect-send-check { animation: connect-send-check 240ms ease-out both; }
-}
-@keyframes connect-send-nudge {
-  0%, 100% { transform: none; }
-  45% { transform: translate(2px, -2px) rotate(-8deg); }
-}
-@keyframes connect-send-check {
-  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
-}
-
 /* Studio tab bar: the hint that a destination is genuinely still loading.
    It starts invisible, so a prefetched route — the normal case — never shows
    it. A flicker on every fast navigation reads as jank, not as feedback. */
@@ -211,6 +191,52 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   0% { opacity: 0; transform: scaleX(0.2); }
   40% { opacity: 1; transform: scaleX(1); }
   100% { opacity: 0.25; transform: scaleX(1); }
+}
+
+/* The page that is not there (app/not-found.tsx): yellow, like the other
+   page that talks to you directly, with the drawing on the paper itself. */
+.lost {
+  --red: #b5162b;
+  display: grid;
+  min-height: 100svh;
+  align-content: center;
+  gap: 1.5rem;
+  padding: 2rem 1.25rem;
+  background: var(--hl);
+  color: #17140b;
+}
+.lost :focus-visible { outline-color: currentColor; }
+.lost-drawing.bits-pen-holder {
+  --bits-pen-paper: var(--hl);
+  --bits-pen-yellow: #fffdf7;
+  width: min(100%, 11rem);
+  order: -1;
+}
+@media (min-width: 40rem) {
+  .lost-drawing.bits-pen-holder { width: min(100%, 20rem); }
+}
+.lost-back {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  margin-top: 1.25rem;
+  padding-inline: 1.2rem;
+  border-radius: 6px;
+  background: #17140b;
+  color: var(--hl);
+  font-weight: 600;
+}
+.lost-back:hover { background: #322c18; }
+/* Its own letters are yellow, and so is the page around it. */
+.lost .lost-back:focus-visible { outline: 3px solid #17140b; outline-offset: 3px; }
+@media (min-width: 64rem) {
+  .lost {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 4rem;
+    padding: 3rem clamp(3rem, 8vw, 9rem);
+  }
+  .lost-drawing.bits-pen-holder { width: min(100%, 34rem); order: 0; justify-self: end; }
 }
 
 /* Reading progress (components/scroll-progress.tsx). Linked to the page's
@@ -300,7 +326,7 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   /* red handwriting on the paper (About's sheet): 5.8:1 on --cream */
   --cream-red: #b5162b;
   /* the weave of that sheet's linen paper */
-  --cream-weave: rgba(120, 104, 78, 0.07);
+  --cream-weave: rgba(120, 104, 78, 0.035);
 
   /* neutrals 50–950 (dark-scaled) */
   --n-50: #121212;
@@ -360,7 +386,7 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   --cream-soft: #564e41;
   --cream-line: rgba(120, 104, 78, 0.3);
   --cream-red: #b5162b;
-  --cream-weave: rgba(120, 104, 78, 0.07);
+  --cream-weave: rgba(120, 104, 78, 0.035);
 
   --n-50: #faf7f0;
   --n-100: #f1ece0;
@@ -407,6 +433,52 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   }
 }
 
+/* ── Type — the same steps everywhere, closer together on a phone ───
+   On a laptop a heading is 1.25 times what comes under it. With that ratio a
+   phone's screen was full after a title and two sentences, and nobody could
+   see what else there was. There the steps are nearer to 1.15 and the text is
+   15px. `data-site` is the public site: Studio keeps the wide steps it was
+   laid out with. tailwind.config.ts names them (text-lg, text-4xl). */
+:root {
+  --step-base: 1rem;
+  --step-lg: 1.25rem;
+  --step-xl: 1.563rem;
+  --step-2xl: 1.953rem;
+  --step-3xl: 2.441rem;
+  --step-4xl: 3.052rem;
+  --step-5xl: 3.815rem;
+  --step-6xl: 4.768rem;
+  --lead-base: 1.7;
+  --lead-lg: 1.55;
+}
+@media (max-width: 639px) {
+  [data-site] {
+    --step-base: 0.9375rem;
+    --step-lg: 1.0625rem;
+    --step-xl: 1.1875rem;
+    --step-2xl: 1.375rem;
+    --step-3xl: 1.625rem;
+    --step-4xl: 1.9375rem;
+    --step-5xl: 2.375rem;
+    --step-6xl: 2.875rem;
+    --lead-base: 1.55;
+    --lead-lg: 1.5;
+  }
+}
+
+/* The site's header, for itself and for everything that stops under it, and
+   how far the footer keeps from the page above it. */
+:root {
+  --site-header: 4rem;
+  --site-gap: 5rem;
+}
+@media (max-width: 639px) {
+  :root {
+    --site-header: 3.25rem;
+    --site-gap: 2.75rem;
+  }
+}
+
 /* Studio on a phone: how tall its tab bar is, for whatever has to stop on top
    of it. A row of 56px, its 4px above, its line, and what the phone keeps at
    the bottom for itself. There is no tab bar from lg up. */
@@ -430,7 +502,7 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
      this, a link reached backwards with the keyboard, or an address with a #,
      stops exactly behind it. Its height, its line and a little air. */
   html:has([data-site-header]) {
-    scroll-padding-top: calc(4rem + 1px + 0.5rem);
+    scroll-padding-top: calc(var(--site-header) + 1px + 0.5rem);
   }
   html {
     scroll-behavior: smooth;
@@ -534,7 +606,7 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
      16px across a 632px column is about 79 characters a line, which is past
      the point where the eye starts losing its place on the return sweep. The
      column is the right width for an article; the type was simply too small
-     for it. 17px on a phone and 20px from a laptop up brings the measure to
+     for it. 16px on a phone and 20px from a laptop up brings the measure to
      about 65 characters without moving the column at all. */
   /* How far media is allowed to step outside the reading column: no further
      than leaves room for the words above or below it. A 16:9 picture is
@@ -570,6 +642,12 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
   .work-body > div > div {
     padding-inline: 0;
   }
+  /* The line he puts before a new chapter has room of its own already, and the
+     chapter's heading brings some: together it was a third of a laptop's
+     screen with nothing on it. */
+  .work-body > div > div:has(> hr) {
+    padding-block: 0;
+  }
   /* From a wide laptop up its chapters stay at the left, and everything else
      starts on one line beside them. */
   @media (min-width: 1280px) {
@@ -590,15 +668,62 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
     }
     .work-chapters a:target-current {
       color: var(--ink);
-      box-shadow: inset 3px 0 0 var(--hl);
+      text-decoration-color: var(--hl);
     }
+    @media (min-width: 640px) {
+      .work-chapters a:target-current {
+        box-shadow: inset 3px 0 0 var(--hl);
+      }
+    }
+  }
+
+  /* A work without a picture yet: the first letter of its title, on one colour. */
+  .letter-print {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    container-type: size;
+    background: var(--letter-ground);
+    color: var(--letter-ink);
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 700;
+    line-height: 1;
+  }
+  /* As tall as its print, whichever place on the shelf that is. */
+  .letter-print > span {
+    font-size: 4rem;
+    font-size: 72cqh;
+    translate: 0 -4%;
+  }
+  .letter-print[data-colour="0"] { --letter-ground: #f5c518; --letter-ink: #161616; }
+  .letter-print[data-colour="1"] { --letter-ground: #1f4b3f; --letter-ink: #f4eedf; }
+  .letter-print[data-colour="2"] { --letter-ground: #22358f; --letter-ink: #fbb62d; }
+  .letter-print[data-colour="3"] { --letter-ground: #b3182d; --letter-ink: #f4eedf; }
+  .letter-print[data-colour="4"] { --letter-ground: #f4eedf; --letter-ink: #b3182d; }
+
+  /* What a work won: a marker run over the words. */
+  .work-award {
+    padding: 0.05em 0.4em 0.1em;
+    border-radius: 2px;
+    background: var(--hl);
+    color: var(--hl-ink);
+    font-weight: 600;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .prose-h {
     @apply text-ink;
-    font-size: 1.0625rem;
-    line-height: 1.7;
+    font-size: 1rem;
+    line-height: 1.6;
     max-width: 42rem;
+  }
+  @media (min-width: 640px) {
+    .prose-h {
+      font-size: 1.0625rem;
+      line-height: 1.7;
+    }
   }
   @media (min-width: 1024px) {
     .prose-h {
@@ -691,18 +816,26 @@ html[data-theme="light"] .theme-moon { opacity: 1; }
     @apply rounded-lg;
   }
 
-  /* heading sitting on a ruled baseline */
-  .rule-baseline {
-    position: relative;
-    padding-bottom: 0.5rem;
+  /* A phone seen from the front (components/blocks/media-frames.tsx). The
+     metal catches the light once near each edge, and it is the same metal on
+     a dark page and on a light one. */
+  .phone-rim {
+    background: linear-gradient(
+      90deg,
+      #5f5c58,
+      #dedad3 2.2%,
+      #918d87 4.6%,
+      #aaa69f 50%,
+      #918d87 95.4%,
+      #e6e2db 97.8%,
+      #5f5c58
+    );
   }
-  .rule-baseline::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-bottom: 1px solid var(--line-strong);
+  .phone-button {
+    background: linear-gradient(90deg, #6d6964, #c2bdb5 50%, #6d6964);
+  }
+  .phone-camera {
+    background: radial-gradient(circle at 42% 38%, #2f3a4a 0 14%, #0c0f14 34%, #000 64%);
   }
 
   /* paper cutout — cream material pasted on the dark canvas */

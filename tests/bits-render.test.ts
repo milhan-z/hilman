@@ -7,7 +7,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { EditorialReveal, revealStagger } from "../components/bits/editorial-reveal";
 import { HandDrawnReveal, PEN_SHAPES } from "../components/bits/hand-drawn-reveal";
 import { ImagePeek, cssUrl } from "../components/bits/image-peek";
-import { NotebookMoment } from "../components/bits/notebook-moment";
 import { PaperCard, paperTilt } from "../components/bits/paper-card";
 import { PhotoStack } from "../components/bits/photo-stack";
 import { Tally, tallyRuns } from "../components/bits/tally";
@@ -17,7 +16,6 @@ import { BlockRenderer } from "../components/blocks/renderer";
 import { settleDelay } from "../components/bits/pile";
 import { PersonalMoments, momentItems } from "../components/personal-moments";
 import { PrevNext } from "../components/prev-next";
-import NotFound from "../app/not-found";
 import { formatReaders } from "../lib/readers";
 import type { Block } from "../lib/types";
 
@@ -199,7 +197,7 @@ test("a sequence never spreads over more than five steps", () => {
 test("no page title is ever inside a reveal", () => {
   // The title is the first paint, and usually the page's largest text: an
   // entrance on it would be an entrance on the page's LCP.
-  for (const path of ["app/(site)/works/[slug]/page.tsx", "app/(site)/journal/[slug]/page.tsx"]) {
+  for (const path of ["app/(site)/works/[slug]/page.tsx", "components/journal/journal-sheets.tsx"]) {
     const src = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
     let depth = 0;
     for (const [tag] of src.matchAll(/<\/?EditorialReveal\b[^>]*?\/?>|<h1\b/g)) {
@@ -207,7 +205,8 @@ test("no page title is ever inside a reveal", () => {
       else if (tag.startsWith("</")) depth--;
       else if (!tag.endsWith("/>")) depth++;
     }
-    assert.match(src, /<EditorialReveal/, `${path} does use one`);
+    // What surrounds a work's title arrives; a journal's page simply lies there.
+    if (path.includes("works")) assert.match(src, /<EditorialReveal/, `${path} does use one`);
   }
 });
 
@@ -242,14 +241,10 @@ test("the lean is a function of the seed, never a dice roll", () => {
 
 test("the cards are paper now, and nothing else moves on them", () => {
   const project = readFileSync(new URL("../components/project-card.tsx", import.meta.url), "utf8");
-  const journal = readFileSync(new URL("../components/journal-card.tsx", import.meta.url), "utf8");
-  for (const [name, src] of [["project", project], ["journal", journal]] as const) {
-    assert.match(src, /<PaperCard\b[^>]*seed=\{(project|post)\.id\}/, `${name}: leans by its own id`);
-    assert.ok(!/transition-all|hover:-translate-y|hover:shadow-lift|shadow-card/.test(src), `${name}: the lift is PaperCard's alone`);
-  }
+  assert.match(project, /<PaperCard\b[^>]*seed=\{project\.id\}/, "it leans by its own id");
+  assert.ok(!/transition-all|hover:-translate-y|hover:shadow-lift|shadow-card/.test(project), "the lift is PaperCard's alone");
   assert.ok(!/group-hover:scale/.test(project), "the photo no longer zooms: one card, one idea");
   assert.ok(!/overflow-hidden rounded-md border/.test(project), "the card does not clip its own lifted shadow");
-  assert.match(journal, /lift="sm"/, "a wide row lifts less");
 });
 
 /* ── Tally ────────────────────────────────────────────────── */
@@ -330,7 +325,7 @@ test("the card's photograph and the work's cover go by the same name", () => {
   const card = readFileSync(new URL("../components/project-card.tsx", import.meta.url), "utf8");
   const page = readFileSync(new URL("../app/(site)/works/[slug]/page.tsx", import.meta.url), "utf8");
   // The image itself travels, not its frame: the "pinned" stamp stays on the card.
-  assert.match(card, /<WorkTransition name=\{workPhotoName\(project\.id\)\}>\s*<Pic\s+src=\{project\.thumbnail_public_id\}/);
+  assert.match(card, /<WorkTransition name=\{workPhotoName\(project\.id\)\}>\s*\{mediaSrc\(project\.thumbnail_public_id\) \? \(\s*<Pic\s+src=\{project\.thumbnail_public_id\}/);
   assert.match(page, /<WorkTransition name=\{workPhotoName\(project\.id\)\}>\s*<Pic src=\{project\.cover_public_id\}/);
   const bits = readFileSync(new URL("../components/bits/work-transition.tsx", import.meta.url), "utf8");
   assert.match(bits, /share="bits-morph" default="none"/, "only the pair moves, and only when it is a pair");
@@ -549,68 +544,6 @@ test("previous and next are lifted cards, with the next page's photograph behind
   assert.equal((out.match(/class="bits-peek /g) ?? []).length, 1, "a peek only where there is a photograph");
   assert.match(out, /bits-peek [^"]*left-5/, "on the side the arrow points to");
   const works = readFileSync(new URL("../app/(site)/works/[slug]/page.tsx", import.meta.url), "utf8");
-  const journal = readFileSync(new URL("../app/(site)/journal/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(works, /image: p\.thumbnail_public_id/);
-  assert.match(journal, /image: p\.cover_public_id/);
-  assert.match(readFileSync(new URL("../components/journal-card.tsx", import.meta.url), "utf8"), /<ImagePeek src=\{post\.cover_public_id\} \/>/);
 });
 
-/* ── NotebookMoment ───────────────────────────────────────── */
-
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-
-test("a moment sends a decorative SVG fallback with its place kept and nothing to focus", () => {
-  const out = html(h(NotebookMoment, { src: "/lottie/play-design.json", stillFrame: "last", size: 224, playOn: "view" }));
-  assert.match(out, /^<div aria-hidden="true" role="presentation" class="bits-moment" style="width:224px">/);
-  assert.match(out, /<img[^>]*src="\/lottie\/play-design.svg"[^>]*alt=""[^>]*width="320"[^>]*height="320"/);
-  assert.ok(!out.includes("tabindex"));
-  for (const name of ["play-design", "play-motion", "play-code", "filed-idea", "page-not-filed", "sent-note"]) {
-    assert.match(read(`public/lottie/${name}.svg`), /<svg/);
-  }
-});
-
-test("the square holds its height before the drawing arrives and reduced motion keeps the still", () => {
-  const css = read("components/bits/bits.css");
-  const section = css.slice(css.indexOf("/* ── NotebookMoment"));
-  assert.match(section, /\.bits-moment \{\s*display: block;\s*aspect-ratio: 1 \/ 1;/, "a square from the first paint");
-  assert.match(section, /:where\(\.bits-moment\) \{\s*max-width: 100%;/, "never wider than its sheet, and a page may cap it further");
-  assert.match(
-    section,
-    /@media \(prefers-reduced-motion: reduce\) \{\s*\.bits-moment\[data-bits-moment\] .bits-moment-still \{ visibility: visible; \}/,
-    "the still remains visible during a preference change"
-  );
-});
-
-test("a moment plays once, never loops, and is taken down with its page", () => {
-  const src = read("components/bits/notebook-moment.tsx");
-  assert.match(src, /renderer: "svg",\s*loop: false,\s*autoplay: false,/);
-  assert.match(src, /rendererSettings: \{ preserveAspectRatio: "xMidYMid meet", progressiveLoad: true \}/);
-  assert.match(src, /goToAndStop\(still, true\)/, "completion holds the chosen frame");
-  assert.match(src, /return \(\) => \{[^}]*animation\?\.destroy\(\)/, "destroyed on unmount");
-});
-
-test("the drawings rest where the component expects them to", () => {
-  // The sent note leaves the frame at the end, so its still is a marker
-  // inside it; the card from the drawer ends on its still.
-  const note = JSON.parse(read("public/lottie/sent-note.json"));
-  const still = note.markers?.find((marker: { cm?: string }) => marker.cm === "static");
-  assert.ok(still && still.tm > note.ip && still.tm < note.op - 1, "the sent note's still is its `static` marker, before the end");
-  const card = JSON.parse(read("public/lottie/page-not-filed.json"));
-  assert.ok(card.op - card.ip > 1 && !card.markers?.length, "the card from the drawer rests on its last frame");
-  for (const drawing of [note, card]) {
-    assert.equal(drawing.w, drawing.h, "square, like the box it is drawn in");
-  }
-});
-
-test("the 404 draws its card only where it is the page, never in the copy every page carries", () => {
-  // Next sends a finished not-found inside every page, for a page that calls
-  // notFound(); a client component there is downloaded by all of them.
-  const copy = html(h(NotFound, {}));
-  assert.ok(!copy.includes("bits-moment"), "the copy inside every page has no drawing");
-  assert.match(copy, /^<main id="main" class="dotgrid[^"]*"><p class="font-mono[^"]*">Error 404 \/ page not filed<\/p>/);
-  const page = html(h(NotFound, { params: Promise.resolve({}) }));
-  assert.match(
-    page,
-    /^<main id="main" class="dotgrid[^"]*"><div class="portrait-paper mb-8 max-w-full"><div aria-hidden="true" role="presentation" class="bits-moment max-w-\[70vw\]" style="width:240px"><img[^>]*src="\/lottie\/page-not-filed.svg"/
-  );
-});

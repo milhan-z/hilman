@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { mediaSrc } from "@/lib/cloudinary";
+import { closerWidth } from "@/lib/closer";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,6 +36,13 @@ import { cn } from "@/lib/utils";
  * A gallery hands the whole set in, so the arrows and a swipe move through it
  * without closing and reopening. A single image block hands in one item and
  * the controls disappear on their own.
+ *
+ * ── coming closer ──
+ *
+ * A wide picture on a phone is as wide as the phone, and a screenshot full of
+ * small print is no easier to read there than it was on the page. So a tap,
+ * a click or the button beside Close brings it nearer, where it was pressed,
+ * and it can be moved about; the same again shows the whole of it.
  *
  * ── its two small fades are CSS ──
  *
@@ -115,6 +123,32 @@ export function Lightbox({
   const isOpen = index !== null;
   const many = items.length > 1;
 
+  /* ── coming closer ── */
+  const stage = useRef<HTMLDivElement>(null);
+  const photo = useRef<HTMLImageElement>(null);
+  /** How wide the photograph is then, and which point of it was asked for. */
+  const [zoom, setZoom] = useState<{ width: number; x: number; y: number } | null>(null);
+  const [closer, setCloser] = useState(false);
+  useEffect(() => {
+    setZoom(null);
+    setCloser(false);
+  }, [index]);
+  useLayoutEffect(() => {
+    if (!zoom || !stage.current || !photo.current) return;
+    stage.current.scrollLeft = zoom.x * photo.current.offsetWidth - stage.current.clientWidth / 2;
+    stage.current.scrollTop = zoom.y * photo.current.offsetHeight - stage.current.clientHeight / 2;
+  }, [zoom]);
+  const near = (width: number) => closerWidth(width, photo.current?.naturalWidth ?? 0, window.innerWidth);
+  const look = (clientX?: number, clientY?: number) => {
+    if (zoom || !photo.current) return setZoom(null);
+    const box = photo.current.getBoundingClientRect();
+    setZoom({
+      width: near(box.width),
+      x: clientX === undefined ? 0.5 : (clientX - box.left) / box.width,
+      y: clientY === undefined ? 0.5 : (clientY - box.top) / box.height,
+    });
+  };
+
   const go = useCallback(
     (delta: number) => {
       if (index === null || !many) return;
@@ -156,6 +190,32 @@ export function Lightbox({
     };
   }, [isOpen, mounted]);
 
+  /* ── Back closes it ──
+
+     It fills the screen, so on a phone people leave it the way they leave a
+     page. Opening it is therefore a step in the history: Back takes that
+     step back and finds the page where it was. Closed any other way, the
+     step is taken back here, or the next Back would seem to do nothing. */
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    if (!isOpen || !mounted) return;
+    const here = window.location.href;
+    window.history.pushState(null, "", here);
+    let left = false;
+    const onBack = () => {
+      left = true;
+      close.current();
+    };
+    window.addEventListener("popstate", onBack);
+    return () => {
+      window.removeEventListener("popstate", onBack);
+      if (!left && window.location.href === here) window.history.back();
+    };
+  }, [isOpen, mounted]);
+
   /* ── the keyboard, which may re-subscribe as freely as it likes ── */
   useEffect(() => {
     if (!isOpen) return;
@@ -163,7 +223,13 @@ export function Lightbox({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        return zoom ? setZoom(null) : onClose();
+      }
+      // Up close the arrows move the photograph instead of changing it.
+      const step = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[event.key];
+      if (zoom && step) {
+        event.preventDefault();
+        stage.current?.scrollBy(step[0] * 120, step[1] * 120);
         return;
       }
       if (event.key === "ArrowRight") {
@@ -197,7 +263,7 @@ export function Lightbox({
 
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [isOpen, go, onClose]);
+  }, [isOpen, go, onClose, zoom]);
 
   /* ── swipe, for the case where there is no keyboard ── */
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -208,7 +274,7 @@ export function Lightbox({
   const onTouchEnd = (event: React.TouchEvent) => {
     const start = touch.current;
     touch.current = null;
-    if (!start) return;
+    if (!start || zoom) return;
     const point = event.changedTouches[0];
     const dx = point.clientX - start.x;
     const dy = point.clientY - start.y;
@@ -251,15 +317,22 @@ export function Lightbox({
       }}
     >
       <div className="flex shrink-0 items-center justify-between gap-3">
-        <p className="font-mono text-2xs uppercase tracking-wide text-cream-soft">
+        <p className="text-sm text-cream tnum">
           {many ? `${index + 1} / ${items.length}` : ""}
         </p>
+        {closer && (
+          <button type="button" onClick={() => look()} aria-label={zoom ? "See the whole picture" : "Look closer"} className={cn(ROUND, "ml-auto")}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <path d={zoom ? "M5 12h14" : "M12 5v14M5 12h14"} />
+            </svg>
+          </button>
+        )}
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-cream-line text-cream transition-colors hover:border-cream hover:bg-cream hover:text-cream-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
+          className={ROUND}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M18 6 6 18M6 6l12 12" />
@@ -274,35 +347,45 @@ export function Lightbox({
           `max-w-full` for the same horizontal space and lost, which at 390px
           meant both of them hanging half off the screen. Floating them also
           means the image is the same size whether there are arrows or not. */}
-      <div
-        className="relative flex min-h-0 flex-1 items-center justify-center py-3"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) onClose();
-        }}
-      >
-        {many && <Arrow side="left" onClick={() => go(-1)} />}
-        {/* Keyed by position, so each photograph mounts fresh and plays its
-            own settle-in rather than swapping pixels under the last one. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          key={index}
-          src={src}
-          alt={item.alt}
-          // Fits the box without cropping and without stretching — the whole
-          // point of opening it was to see the photograph, all of it.
-          className="lightbox-photo-in max-h-full min-h-0 w-auto max-w-full rounded-sm object-contain"
-        />
-
-        {many && <Arrow side="right" onClick={() => go(1)} />}
+      <div className="relative min-h-0 flex-1">
+        <div
+          ref={stage}
+          className={cn("h-full py-3", zoom ? "flex overflow-auto overscroll-contain" : "flex items-center justify-center")}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) onClose();
+          }}
+        >
+          {/* Keyed by position, so each photograph mounts fresh and plays its
+              own settle-in rather than swapping pixels under the last one. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={photo}
+            key={index}
+            src={src}
+            alt={item.alt}
+            onLoad={(event) => setCloser(near(event.currentTarget.offsetWidth) > 0)}
+            onClick={(event) => closer && look(event.clientX, event.clientY)}
+            // Fits the box without cropping and without stretching — the whole
+            // point of opening it was to see the photograph, all of it.
+            className={cn("lightbox-photo-in rounded-sm", zoom ? "m-auto max-w-none shrink-0 cursor-zoom-out" : "max-h-full min-h-0 w-auto max-w-full object-contain", closer && !zoom && "cursor-zoom-in")}
+            style={zoom ? { width: zoom.width } : undefined}
+          />
+        </div>
+        {many && !zoom && <Arrow side="left" onClick={() => go(-1)} />}
+        {many && !zoom && <Arrow side="right" onClick={() => go(1)} />}
       </div>
 
       {item.caption && (
-        <p className="shrink-0 text-center font-hand text-lg text-cream-soft">{item.caption}</p>
+        <p className="shrink-0 text-center font-hand text-xl text-cream">{item.caption}</p>
       )}
     </div>,
     document.body
   );
 }
+
+/** The round buttons along the top. */
+const ROUND =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cream-line text-cream transition-colors hover:border-cream hover:bg-cream hover:text-cream-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream";
 
 function Arrow({ side, onClick }: { side: "left" | "right"; onClick: () => void }) {
   return (
@@ -311,7 +394,9 @@ function Arrow({ side, onClick }: { side: "left" | "right"; onClick: () => void 
       onClick={onClick}
       aria-label={side === "left" ? "Previous photograph" : "Next photograph"}
       className={cn(
-        "absolute top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full",
+        // Under a wide photograph on a phone, where the thumb is and nothing
+        // is covered; beside it where there is room.
+        "absolute bottom-1 z-10 flex h-11 w-11 items-center justify-center rounded-full sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2",
         "border border-cream-line bg-[rgba(10,9,8,0.55)] text-cream backdrop-blur-sm transition-colors",
         "hover:border-cream hover:bg-cream hover:text-cream-ink",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream",

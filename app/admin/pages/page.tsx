@@ -3,6 +3,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { ScreenHeading } from "@/components/admin/screen-heading";
 import { InitPagesButton } from "@/components/admin/init-pages-button";
 import { CORE_PAGES, PAGE_SCHEMAS } from "@/components/admin/page-schemas";
+import { GUIDE_URL } from "@/lib/studio-nav";
 
 const PUBLIC_PATH: Record<string, string> = {
   home: "/",
@@ -62,6 +63,14 @@ export default async function AdminPagesPage() {
           </li>
         )}
       </ul>
+
+      {/* His own manual, in Indonesian, kept next to the code it is about. */}
+      <p className="text-sm text-soft">
+        Not sure what shows up where?{" "}
+        <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-pen underline underline-offset-4">
+          Buka panduannya<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </p>
     </div>
   );
 }

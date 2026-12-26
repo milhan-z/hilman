@@ -107,7 +107,7 @@ export function Tag({
   active?: boolean;
 }) {
   const cls = cn(
-    "inline-flex items-center rounded-[4px] border px-2 py-0.5 font-mono text-2xs uppercase tracking-wide transition-colors duration-fast",
+    "inline-flex items-center rounded-[4px] border px-2 py-0.5 text-xs transition-colors duration-fast",
     active
       ? "border-transparent bg-hl text-hl-ink font-semibold"
       : "border-line-strong text-soft hover:border-pen hover:text-pen"
@@ -122,7 +122,7 @@ export function Tag({
   return <span className={cls}>{children}</span>;
 }
 
-/* ── Entry metadata — the mono ledger strip ──────────────── */
+/* ── Entry metadata — one line of plain facts ────────────── */
 
 export function EntryMeta({
   items,
@@ -141,7 +141,7 @@ export function EntryMeta({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-2xs uppercase tracking-wider text-faint tnum",
+        "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-soft tnum",
         className
       )}
     >
@@ -166,69 +166,6 @@ export function Kicker({ children, className }: { children: ReactNode; className
 
 /* ── Notebook bits ───────────────────────────────────────── */
 
-export function Marginalia({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span className={cn("font-hand text-lg leading-none text-red", className)}>{children}</span>
-  );
-}
-
-export function StickyNote({
-  children,
-  color = "yellow",
-  className,
-}: {
-  children: ReactNode;
-  color?: "yellow" | "blue" | "red";
-  className?: string;
-}) {
-  // sticky notes are physical paper objects — fixed bright colours, theme-independent
-  const colors = {
-    yellow: "bg-[#f5c518] text-[#2a2208]",
-    blue: "bg-[#18d9b4] text-[#06231d]",
-    red: "bg-[#ff6b5b] text-[#2c0a06]",
-  };
-  return (
-    <div
-      className={cn(
-        "tab-corner rotate-[-1.5deg] rounded-sm p-4 font-hand text-lg leading-snug shadow-sticky",
-        colors[color],
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-/* ── Archival rubber stamp — featured / status mark ──────── */
-
-export function Stamp({
-  children,
-  tone = "hl",
-  className,
-}: {
-  children: ReactNode;
-  tone?: "hl" | "red" | "pen";
-  className?: string;
-}) {
-  const tones = {
-    hl: "border-hl text-hl-ink bg-hl",
-    red: "border-red text-red",
-    pen: "border-pen text-pen",
-  };
-  return (
-    <span
-      className={cn(
-        "inline-flex select-none items-center gap-1 rounded-[3px] border-[1.5px] px-1.5 py-0.5 font-mono text-2xs font-bold uppercase tracking-widest",
-        tones[tone],
-        className
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
 export function NoteDivider({ style = "line" }: { style?: "line" | "dots" | "scribble" }) {
   if (style === "dots")
     return (
@@ -251,52 +188,4 @@ export function NoteDivider({ style = "line" }: { style?: "line" | "dots" | "scr
       </svg>
     );
   return <hr aria-hidden className="my-10 border-t border-dashed border-line-strong" />;
-}
-
-/* ── Section heading — numbered, sitting on a ruled baseline ─ */
-
-export function SectionHeading({
-  index,
-  title,
-  hint,
-  href,
-  hrefLabel,
-}: {
-  index: string;
-  title: string;
-  hint?: string;
-  href?: string;
-  hrefLabel?: string;
-}) {
-  return (
-    <div className="rule-baseline mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-      <div className="flex items-end gap-3">
-        <span className="font-mono text-sm font-semibold text-pen tnum" aria-hidden>
-          {index}
-        </span>
-        {/* leading-none is right for the single line this usually is, and wrong
-            the moment a longer title wraps at 360px — the descenders of one
-            line land on the caps of the next. 1.1 is still tight enough to
-            read as a title and survives wrapping. */}
-        <h2 className="font-display text-2xl font-semibold leading-[1.1] tracking-tight">{title}</h2>
-        {hint && <span className="hidden font-hand text-lg text-red sm:inline">{hint}</span>}
-      </div>
-      {href && hrefLabel && (
-        <ArrowLink href={href} className="pb-0.5">
-          {hrefLabel}
-        </ArrowLink>
-      )}
-    </div>
-  );
-}
-
-/* ── Empty state ─────────────────────────────────────────── */
-
-export function EmptyState({ title, hint }: { title: string; hint?: string }) {
-  return (
-    <div className="dotgrid rounded-lg border border-dashed border-line-strong p-12 text-center">
-      <p className="font-display text-lg text-soft">{title}</p>
-      {hint && <p className="mt-2 font-hand text-lg text-faint">{hint}</p>}
-    </div>
-  );
 }

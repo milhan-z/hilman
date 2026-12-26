@@ -5,14 +5,15 @@ import { useEffect, useRef, useState } from "react";
 type Pen = "pen" | "highlighter" | "redpen";
 
 const PENS: Record<Pen, { label: string; varName: string; width: number; alpha: number }> = {
-  pen: { label: "Ink pen", varName: "--pen", width: 2.5, alpha: 1 },
+  pen: { label: "Ink pen", varName: "--ink", width: 2.5, alpha: 1 },
   highlighter: { label: "Highlighter", varName: "--hl", width: 16, alpha: 0.5 },
   redpen: { label: "Red pen", varName: "--red", width: 2.5, alpha: 1 },
 };
 
 /**
- * Doodle Pad — a ruled notebook page you can actually draw on,
- * with the site's three stationery tools. Works with mouse, touch, and stylus.
+ * Doodle Pad: a ruled notebook page you can actually draw on, with the
+ * site's three pens. It is paper in both themes, so ink is always dark on it.
+ * Works with mouse, touch, and stylus.
  */
 export function DoodlePad() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -60,9 +61,7 @@ export function DoodlePad() {
       if (!drawing) return;
       const p = pos(e);
       const tool = PENS[penRef.current];
-      const color = getComputedStyle(document.documentElement)
-        .getPropertyValue(tool.varName)
-        .trim();
+      const color = getComputedStyle(canvas!).getPropertyValue(tool.varName).trim();
       ctx!.strokeStyle = color;
       ctx!.lineWidth = tool.width;
       ctx!.globalAlpha = tool.alpha;
@@ -99,7 +98,7 @@ export function DoodlePad() {
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-raise shadow-card">
+    <div data-theme="light" className="overflow-hidden rounded-md bg-cream text-ink">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
         {(Object.keys(PENS) as Pen[]).map((key) => (
           <button
@@ -113,7 +112,7 @@ export function DoodlePad() {
             className={`min-h-11 rounded-full border px-4 py-1 text-xs font-medium transition-colors duration-fast sm:min-h-[36px] sm:px-3.5 ${
               pen === key
                 ? "border-transparent bg-hl text-hl-ink"
-                : "border-line text-soft hover:border-pen hover:text-pen"
+                : "border-line-strong text-soft hover:border-ink hover:text-ink"
             }`}
           >
             {PENS[key].label}
@@ -129,7 +128,7 @@ export function DoodlePad() {
       </div>
       <canvas
         ref={canvasRef}
-        className="ruled h-[340px] w-full cursor-crosshair touch-none sm:h-[420px]"
+        className="ruled h-[250px] w-full cursor-crosshair touch-none sm:h-[380px]"
         aria-label="Doodle pad. Draw with the ink pen, highlighter, or red pen."
         role="img"
       />

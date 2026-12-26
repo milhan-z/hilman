@@ -93,9 +93,9 @@ export const WIDE_BY_DEFAULT = new Set([
 /** Vertical rhythm around a block. */
 export const SPACING_CLASSES = {
   none: "py-0",
-  small: "py-2 sm:py-3.5",
-  medium: "py-4 sm:py-7",
-  large: "py-8 sm:py-16",
+  small: "py-1.5 sm:py-3.5",
+  medium: "py-3 sm:py-7",
+  large: "py-5 sm:py-14",
 } as const;
 
 /**
@@ -106,7 +106,7 @@ export const SPACING_CLASSES = {
  * thought was the same as the space between a paragraph and a gallery. Prose
  * needs to flow and media needs air, and one number cannot do both.
  *
- * Headings are deliberately `none` here — they carry their own `mt-12`/`mt-10`
+ * Headings are deliberately `none` here — they carry their own margin
  * in the renderer, and adding padding on top of that was stacking two
  * different systems' idea of a chapter break on top of each other.
  */

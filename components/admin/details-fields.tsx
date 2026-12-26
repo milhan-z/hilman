@@ -6,7 +6,7 @@ import { ProjectLinksField } from "./project-links-field";
 import { PublicationDateField } from "./publication-date-field";
 import { TagField } from "./tag-field";
 import { VoiceNoteField } from "./voice-note-field";
-import type { EditorDoc, EditorPatch } from "./editor-doc";
+import { metaIsValid, metaWith, parsedMeta, type EditorDoc, type EditorPatch } from "./editor-doc";
 import { readTimeLabel } from "@/lib/read-time-core";
 import { STREAMS, type TagRow } from "@/lib/types";
 import { cn, slugify } from "@/lib/utils";
@@ -38,6 +38,7 @@ export interface DetailsFieldsProps {
 
 export function DetailsFields({ kind, doc, patch, allTags, published, readingMinutes }: DetailsFieldsProps) {
   const isProject = kind === "project";
+  const award = String((parsedMeta(doc) as { award?: unknown }).award ?? "");
 
   return (
     <div className="space-y-6">
@@ -54,6 +55,7 @@ export function DetailsFields({ kind, doc, patch, allTags, published, readingMin
         <MediaField label="Cover" value={doc.coverPublicId} onChange={(value) => patch({ coverPublicId: value })} />
         {isProject && <MediaField label="On its card" value={doc.thumbnailPublicId} onChange={(value) => patch({ thumbnailPublicId: value })} />}
       </div>
+      {isProject && <p className="-mt-3 text-sm text-soft">For the card: one thing, up close. A design can show itself; everything else does without words. Left empty, it gets the first letter of the title.</p>}
 
       {isProject && (
         <>
@@ -78,6 +80,12 @@ export function DetailsFields({ kind, doc, patch, allTags, published, readingMin
           <Field label="Year">
             <TextInput type="number" inputMode="numeric" value={doc.year} onChange={(event) => patch({ year: event.target.value })} className="max-w-32" />
           </Field>
+
+          {metaIsValid(doc) && (
+            <Field label="Award" hint="What it won, in a few words. It’s marked in yellow on its card.">
+              <TextInput value={award} onChange={(event) => patch({ rawMeta: metaWith(doc, "award", event.target.value) })} placeholder="1st place, Nufian Creative League" />
+            </Field>
+          )}
 
           <ProjectLinksField doc={doc} patch={patch} />
         </>

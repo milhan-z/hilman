@@ -4,7 +4,7 @@ import { ArrowLink } from "@/components/ui";
 export interface IndexRow {
   href: string;
   label: string;
-  /** What stands at the end of the dots: a year, a date, a few words. */
+  /** What stands at the end of the dots: a year, a prize, a date, a few words. */
   detail?: string;
 }
 
@@ -27,11 +27,11 @@ export interface IndexGroup {
 export function HomeIndex({ heading, groups }: { heading: string; groups: IndexGroup[] }) {
   const [first, ...rest] = groups;
   return (
-    <section aria-labelledby="home-index-heading" className="mx-auto max-w-wide px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12">
-      <h2 id="home-index-heading" className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-balance sm:text-5xl">{heading}</h2>
-      <div className="mt-10 grid gap-x-24 gap-y-12 sm:mt-14 lg:grid-cols-2">
+    <section aria-labelledby="home-index-heading" className="mx-auto max-w-wide px-5 pt-10 sm:px-8 sm:pt-24 lg:px-12">
+      <h2 id="home-index-heading" className="font-display text-3xl font-semibold leading-[1.08] tracking-tight text-balance sm:text-4xl">{heading}</h2>
+      <div className="mt-4 grid gap-x-24 gap-y-5 sm:mt-10 sm:gap-y-12 lg:grid-cols-2">
         <Group group={first} />
-        <div className="min-w-0 space-y-12">
+        <div className="min-w-0 space-y-5 sm:space-y-10">
           {rest.map((group) => <Group key={group.title} group={group} />)}
         </div>
       </div>
@@ -42,15 +42,15 @@ export function HomeIndex({ heading, groups }: { heading: string; groups: IndexG
 function Group({ group }: { group: IndexGroup }) {
   return (
     <div className="min-w-0">
-      <h3 className="text-lg font-semibold">{group.title}</h3>
+      <h3 className="font-semibold sm:text-lg">{group.title}</h3>
       {group.rows.length > 0 ? (
-        <ul className="mt-2">
+        <ul className="mt-0.5 sm:mt-2">
           {group.rows.map((row) => (
             <li key={row.href}>
               <Link href={row.href} className="story-row group">
-                <span className="min-w-0 break-words font-display text-xl font-medium leading-snug transition-colors group-hover:text-pen sm:text-2xl">{row.label}</span>
+                <span className="min-w-0 break-words font-display text-lg font-medium leading-snug transition-colors group-hover:text-pen sm:text-xl">{row.label}</span>
                 <span aria-hidden className="story-dots" />
-                {row.detail && <span className="shrink-0 text-sm text-soft">{row.detail}</span>}
+                {row.detail && <span className="max-w-[14rem] shrink-0 text-right text-[0.8125rem] leading-snug text-soft sm:max-w-none sm:text-sm">{row.detail}</span>}
               </Link>
             </li>
           ))}

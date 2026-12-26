@@ -71,7 +71,7 @@ export const BLOCK_HINTS: Record<BlockType, string> = {
   paragraph: "{ text } — inline markdown allowed",
   markdown: "{ md }",
   image: "{ public_id | src, alt, caption, width?, height?, layout?: 'default'|'full'|'browser'|'phone'|'polaroid' } — width/height in pixels",
-  gallery: "{ items: [{ public_id | src, alt, caption }], layout?: 'grid'|'carousel'|'stack'|'accordion' } — `layout` is this block's own key, not the page span",
+  gallery: "{ items: [{ public_id | src, alt, caption }], layout?: 'grid'|'columns'|'carousel'|'stack'|'accordion' } — 'columns' is two across with nothing cut off, for screenshots; `layout` is this block's own key, not the page span",
   youtube: "{ youtube_id (id · URL · or <iframe>), caption, layout?: 'default'|'cinema' }",
   "loop-clip": "{ src (an https MP4 URL, or pending: while it uploads), caption, fit: 'cover'|'contain', layout?: 'default'|'browser'|'phone'|'floating' } — always renders muted, autoplay, loop",
   embed: "{ url (share URL or full <iframe>), provider?, height? }",
@@ -104,6 +104,8 @@ export interface Project {
     role?: string;
     tools?: string[];
     client?: string;
+    /** What it won, in a few words: "1st place, Nufian Creative League". */
+    award?: string;
     links?: { label: string; url: string }[];
   };
   created_at?: string;

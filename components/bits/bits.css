@@ -229,6 +229,32 @@
   }
 }
 
+/* A print with its words under or beside it (components/project-card.tsx):
+   the link holds both, and answers for the print. The words stay still. */
+.bits-print:focus-visible .bits-paper::after {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bits-print:hover .bits-paper::after {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bits-print:focus-visible .bits-paper {
+    translate: 0 var(--bits-paper-rise);
+    rotate: var(--bits-paper-tilt, 0deg);
+  }
+  .bits-print:active .bits-paper {
+    scale: 0.985;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bits-print:hover .bits-paper {
+    translate: 0 var(--bits-paper-rise);
+    rotate: var(--bits-paper-tilt, 0deg);
+  }
+}
+
 /* ── Tally (components/bits/tally.tsx) ─────────────────────────────────
    At rest a Tally is plain text, and it fades in when it first appears.
    While it rolls, each changing digit is a window one line tall onto a
@@ -431,35 +457,109 @@
   }
 }
 
-/* ── NotebookMoment: reserved transparent square, static SVG first. ──── */
-.bits-moment {
+/* ── PenDrawing (components/bits/pen-drawing.tsx) ──────────────────────
+   Small drawings in the page's own ink. Every line carries when the pen gets
+   to it (--at) and how long it takes (--for), in milliseconds. "Paper" is
+   whatever the drawing lies on: a page that is not --paper says so. */
+.bits-pen-holder {
+  --bits-pen-paper: var(--paper);
+  --bits-pen-yellow: var(--hl);
+  --bits-pen-red: var(--red);
   display: block;
-  aspect-ratio: 1 / 1;
-  position: relative;
-  pointer-events: none;
 }
-:where(.bits-moment) {
-  max-width: 100%;
-}
-.bits-moment-still,
-.bits-moment-stage,
-.bits-moment-stage > svg {
+.bits-pen {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.bits-moment-stage {
-  position: absolute;
-  inset: 0;
-  visibility: hidden;
+/* Where somebody is looking: components/lab/small-drawings.tsx. */
+.bits-pen-eyes {
+  translate: var(--look-x, 0) var(--look-y, 0);
 }
-.bits-moment:is([data-bits-moment="playing"], [data-bits-moment="paused"], [data-bits-moment="settled"]) .bits-moment-still {
-  visibility: hidden;
+.bits-pen-wing {
+  transform-origin: 50% 77%;
 }
-.bits-moment:is([data-bits-moment="playing"], [data-bits-moment="paused"], [data-bits-moment="settled"]) .bits-moment-stage {
-  visibility: visible;
+/* A dash of the whole length, and a gap long enough that its round end is
+   never seen before the pen is there. */
+@keyframes bits-pen-stroke {
+  from {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+  }
+  to {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
 }
-@media (prefers-reduced-motion: reduce) {
-  .bits-moment[data-bits-moment] .bits-moment-still { visibility: visible; }
-  .bits-moment[data-bits-moment] .bits-moment-stage { visibility: hidden; }
+@keyframes bits-pen-fill {
+  from,
+  55% {
+    fill-opacity: 0;
+  }
+}
+@keyframes bits-pen-blink {
+  from,
+  to {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1 0.1;
+  }
+}
+@keyframes bits-pen-flap {
+  50% {
+    rotate: 11deg;
+  }
+}
+@keyframes bits-pen-drop {
+  from {
+    translate: 0 -20px;
+  }
+}
+@keyframes bits-pen-pull {
+  from {
+    translate: 0 82px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.bits-pen[data-trigger="load"], [data-bits-view="playing"] > .bits-pen) path {
+    animation: bits-pen-stroke var(--for) var(--motion-ease-draw) var(--at) backwards;
+  }
+  :is(.bits-pen[data-trigger="load"], [data-bits-view="playing"] > .bits-pen) path[data-fill] {
+    animation:
+      bits-pen-stroke var(--for) var(--motion-ease-draw) var(--at) backwards,
+      bits-pen-fill var(--for) linear var(--at) backwards;
+  }
+  :is(.bits-pen[data-trigger="load"], [data-bits-view="playing"] > .bits-pen) .bits-pen-eyes path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      bits-pen-stroke var(--for) var(--motion-ease-draw) var(--at) backwards,
+      bits-pen-blink 220ms ease-in-out 1900ms;
+  }
+  :is(.bits-pen[data-trigger="load"], [data-bits-view="playing"] > .bits-pen) .bits-pen-wing {
+    transform-box: fill-box;
+    animation: bits-pen-flap 420ms ease-in-out 1750ms 2;
+  }
+  :is(.bits-pen[data-trigger="load"], [data-bits-view="playing"] > .bits-pen) .bits-pen-half {
+    animation: bits-pen-drop 420ms var(--motion-ease-out) 1700ms backwards;
+  }
+  :is(.bits-pen[data-trigger="load"], [data-bits-view="playing"] > .bits-pen) .bits-pen-card {
+    animation: bits-pen-pull 700ms var(--motion-ease-out) 700ms backwards;
+  }
+  .bits-pen-eyes {
+    transition: translate 160ms var(--motion-ease-out);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-bits-view="waiting"] > .bits-pen path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+    fill-opacity: 0;
+  }
 }

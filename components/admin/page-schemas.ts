@@ -44,6 +44,8 @@ export type FieldSpec = { group?: string } & (
       foldUnder: string[];
       /** And these, in a quieter line under that name. */
       foldDetail?: string[];
+      /** A row can be filled from one of his works (from-work.tsx). */
+      fromWork?: boolean;
     }
 );
 
@@ -82,7 +84,7 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         kind: "longtext",
         key: "intro",
         label: "Who you are",
-        hint: "One line under that: what you study, where, and who you work with.",
+        hint: "One line under that: what you study, and where. The line about what you are looking for is on Connect.",
         rows: 2,
       },
       { kind: "media", key: "portrait", label: "Another photo", hint: "Optional. Without one, Home uses your portrait from About." },
@@ -97,12 +99,28 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
       },
       { kind: "text", key: "statement_note", label: "Under it", hint: "What the sheets that follow are about." },
       {
+        kind: "objectList",
+        key: "facts",
+        label: "So far",
+        itemLabel: "Line",
+        hint: "What somebody with one minute should know: a prize, something you led. Four is plenty.",
+        foldUnder: ["text"],
+        foldDetail: ["mark"],
+        columns: [
+          { key: "mark", label: "In front of it", placeholder: "1st, or 2026" },
+          { key: "text", label: "What", placeholder: "Nufian Creative League 2024" },
+          { key: "detail", label: "In a few words", placeholder: "graphic design, in a team of three", hint: "Say so when it was a team." },
+          { key: "link", label: "Where it leads", placeholder: "/works/… or https://…" },
+        ],
+      },
+      {
         group: "The sheets",
         kind: "objectList",
         key: "story",
         label: "Sheets",
         itemLabel: "Sheet",
-        hint: "One thing about you per sheet, and one link further in. Five is plenty: every extra sheet makes Home longer.",
+        hint: "One thing about you per sheet, and one link further in. The first three with pictures are also the cards around your photo. Five is plenty: every extra sheet makes Home longer.",
+        fromWork: true,
         foldUnder: ["tab", "title"],
         foldDetail: ["title"],
         columns: [
@@ -131,10 +149,16 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
     fields: [
       {
         group: "The card",
+        kind: "text",
+        key: "full_name",
+        label: "Your full name",
+        hint: "As it is on a form or a certificate, so that whoever holds yours can match it to this page.",
+      },
+      {
         kind: "longtext",
         key: "lede",
         label: "Introduction",
-        hint: "One sentence on the card, under “Hi, I’m Hilman.” No need to say your name again.",
+        hint: "A sentence or two on the card, under your name. No need to say your name again.",
         rows: 2,
       },
       {
@@ -142,7 +166,7 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         key: "interests",
         label: "Things you gravitate towards",
         itemLabel: "Interest",
-        hint: "In a box on the card. One on each line, and short.",
+        hint: "One handwritten line on the card. One on each line here, and short.",
       },
       {
         kind: "media",
@@ -160,13 +184,30 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
         label: "Story",
         itemLabel: "Paragraph",
         multiline: true,
-        hint: "Handwritten on the sheet under the card. An empty line starts a new paragraph.",
+        hint: "On the sheet under the card. An empty line starts a new paragraph.",
       },
       {
         kind: "text",
         key: "personal_note",
         label: "Personal note",
         hint: "One short line in your own voice, written in red at the end of your story.",
+      },
+      {
+        group: "Awards",
+        kind: "objectList",
+        key: "prizes",
+        label: "Awards",
+        itemLabel: "Award",
+        hint: "The one you would mention first goes on top.",
+        foldUnder: ["text"],
+        foldDetail: ["rank"],
+        columns: [
+          { key: "rank", label: "Which place", placeholder: "1st" },
+          { key: "text", label: "What for", placeholder: "Graphic design, Nufian Creative League 2024" },
+          { key: "place", label: "What won it", placeholder: "With KidNesia, a children’s brand", hint: "Say so when it was a team." },
+          { key: "link", label: "Where the link goes", placeholder: "/works/… or https://…" },
+          { key: "link_label", label: "Words on the link", placeholder: "See KidNesia" },
+        ],
       },
       {
         group: "Where your curiosity goes",
@@ -193,6 +234,14 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
           { key: "link", label: "Where the link goes", placeholder: "/works/… or https://…" },
           { key: "link_label", label: "Words on the link", placeholder: "How it went" },
         ],
+      },
+      {
+        group: "What you work with",
+        kind: "stringList",
+        key: "tools",
+        label: "Tools",
+        itemLabel: "Line",
+        hint: "One line per field, like “Design: Figma, Illustrator”. Only what you would be happy to be asked about.",
       },
       { group: "The people around you", kind: "text", key: "community_heading", label: "Heading" },
       {
@@ -225,9 +274,10 @@ export const PAGE_SCHEMAS: Record<string, PageSchema> = {
   connect: {
     slug: "connect",
     title: "Connect",
-    blurb: "How people reach you, and what you're open to.",
+    blurb: "How people reach you, and what you're open to. LinkedIn and GitHub come from Settings, your CV from the About page.",
     line: "What you are open to, and how to write to you",
     fields: [
+      { kind: "text", key: "email", label: "Your email, for everybody", hint: "Everybody can read it on the page, with a button to copy it. Leave it empty and there is only the postcard.", placeholder: "you@example.com" },
       { kind: "longtext", key: "lede", label: "Introduction", rows: 3 },
       {
         kind: "longtext",

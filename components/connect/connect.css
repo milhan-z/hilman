@@ -1,0 +1,283 @@
+/* ═══════════════════════════════════════════════════════════
+   Connect (app/(site)/connect/page.tsx): one yellow page, the way Home's
+   second one is, with the direct ways to reach him on it and a postcard
+   to write on. Yellow and paper are the same in both themes.
+   ═══════════════════════════════════════════════════════════ */
+
+.connect {
+  --ink-on-yellow: #17140b;
+  --soft-on-yellow: #40380f;
+  /* The red pen as it is on paper, in both themes. */
+  --red: #b5162b;
+  /* The footer keeps its distance from ordinary pages; this one runs into it. */
+  margin-bottom: calc(-1 * var(--site-gap));
+  background: var(--hl);
+  color: var(--ink-on-yellow);
+}
+.connect :focus-visible {
+  outline-color: currentColor;
+}
+
+/* ── the direct ways ───────────────────────────────────────── */
+
+.connect-ways {
+  border-top: 1.5px solid rgb(23 20 11 / 0.28);
+}
+.connect-ways > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  min-height: 3rem;
+  border-bottom: 1.5px solid rgb(23 20 11 / 0.28);
+}
+.connect-ways dt {
+  color: var(--soft-on-yellow);
+}
+.connect-ways dd {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+.connect-ways a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 0;
+  align-items: center;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(23 20 11 / 0.4);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+}
+.connect-ways a:hover {
+  text-decoration-color: currentColor;
+}
+/* Small to look at, 44px to press. */
+.connect-copy {
+  position: relative;
+  min-height: 2rem;
+  margin-left: auto;
+  padding-inline: 0.7rem;
+  border: 1.5px solid rgb(23 20 11 / 0.5);
+  border-radius: 3px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.connect-copy::after {
+  content: "";
+  position: absolute;
+  inset: -0.45rem 0;
+}
+.connect-copy:hover {
+  background: var(--ink-on-yellow);
+  color: var(--hl);
+}
+
+/* ── the postcard ──────────────────────────────────────────── */
+
+.postcard {
+  position: relative;
+  display: grid;
+  grid-template-areas: "to" "message" "sign";
+  gap: 1.5rem;
+  padding: 1.25rem;
+  border-radius: 4px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(70 48 0 / 0.35), 0 34px 60px -34px rgb(70 48 0 / 0.75);
+}
+.postcard-to {
+  position: relative;
+  grid-area: to;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.postcard-to p {
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  line-height: 1.5;
+}
+.postcard-to strong {
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.postcard-message {
+  grid-area: message;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.postcard-sign {
+  grid-area: sign;
+  display: grid;
+  min-width: 0;
+  align-content: end;
+  gap: 1.1rem;
+}
+.postcard-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+/* A field on paper: a faint tint and one firm line, 4:1 against the card. */
+.postcard-field {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-bottom: 2px solid #857a62;
+  border-radius: 3px 3px 0 0;
+  background-color: rgb(120 104 78 / 0.09);
+  color: var(--ink);
+  font-size: 1rem;
+  outline: none;
+}
+textarea.postcard-field {
+  min-height: 12rem;
+  flex: 1;
+  resize: vertical;
+  padding-top: 0;
+  line-height: 32px;
+  background-attachment: local;
+}
+.postcard-field:focus {
+  border-color: var(--ink);
+  background-color: rgb(245 197 24 / 0.16);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.postcard-field[readonly] {
+  color: var(--soft);
+}
+
+/* ── the stamp, and what lands on it ───────────────────────── */
+
+.postage {
+  --tooth: 9px;
+  position: relative;
+  flex: none;
+  width: 5.65rem;
+  height: 6.8rem;
+  filter: drop-shadow(0 1px 1.5px rgb(31 27 21 / 0.35));
+}
+/* The paper with its bitten edge; the picture lies in the middle of it. */
+.postage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  -webkit-mask: radial-gradient(circle closest-side, #0000 62%, #000 66%) calc(var(--tooth) / -2) calc(var(--tooth) / -2) / var(--tooth) var(--tooth) round, linear-gradient(#000 0 0) center / calc(100% - var(--tooth)) calc(100% - var(--tooth)) no-repeat;
+  mask: radial-gradient(circle closest-side, #0000 62%, #000 66%) calc(var(--tooth) / -2) calc(var(--tooth) / -2) / var(--tooth) var(--tooth) round, linear-gradient(#000 0 0) center / calc(100% - var(--tooth)) calc(100% - var(--tooth)) no-repeat;
+}
+.postage-picture {
+  position: absolute;
+  inset: 0.5rem;
+  overflow: hidden;
+  background: #b5162b;
+}
+.postage-picture img {
+  position: absolute;
+  inset: 8% 0 auto;
+  width: 100%;
+  height: auto;
+}
+.postmark {
+  position: absolute;
+  /* High on the stamp, so it stays off the address beside it. */
+  top: -0.35rem;
+  right: -0.9rem;
+  width: 9.25rem;
+  max-width: none;
+  color: #1f1b15;
+  opacity: 0;
+  rotate: -9deg;
+}
+.postcard[data-sent] .postmark {
+  opacity: 0.82;
+}
+
+/* ── the button: the state comes from the server, never from an animation ── */
+
+.connect-send {
+  display: inline-flex;
+  min-height: 3rem;
+  min-width: 11.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 4px;
+  background: #1f1b15;
+  color: #fffdf7;
+  font-weight: 600;
+}
+.connect-send:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.connect-send[data-state="sending"] { cursor: progress; }
+.connect-send[data-state="sent"] { cursor: default; background: #237a34; }
+@media (hover: hover) and (pointer: fine) {
+  .connect-send[data-state="idle"]:hover { background: #3a3327; }
+}
+.connect-send-plane { transform-origin: center; }
+
+/* From a laptop up the card lies on its long side: the message on the left,
+   who it is from on the right, a line between them. */
+@media (min-width: 1024px) {
+  .postcard {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "message to" "message sign";
+    gap: 1.5rem 0;
+    min-height: min(31rem, calc(100svh - 4rem - 6rem));
+    padding: 1.75rem;
+  }
+  .postcard-message {
+    padding-right: 1.75rem;
+    border-right: 1px solid var(--line-strong);
+  }
+  .postcard-to,
+  .postcard-sign {
+    padding-left: 1.75rem;
+  }
+}
+
+/* On a phone the whole card is seen at once: whoever starts at the top sees
+   that it ends soon. */
+@media (max-width: 639px) {
+  .connect-ways > div { min-height: 2.75rem; }
+  .postcard { gap: 0.85rem; padding: 1rem; }
+  .postcard-sign { gap: 0.7rem; }
+  .postcard-label { margin-bottom: 0.2rem; font-size: 0.875rem; }
+  .postcard-field { min-height: 2.75rem; }
+  textarea.postcard-field { min-height: 8rem; }
+  .postage { width: 4.1rem; height: 4.95rem; }
+  .postage-picture { inset: 0.4rem; }
+  .postmark { width: 7rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .connect-send { transition: background-color 150ms ease; }
+  .connect-send[data-state="sending"] .connect-send-plane {
+    animation: connect-send-nudge 420ms var(--motion-ease-out) both;
+  }
+  .connect-send-check { animation: connect-send-check 240ms ease-out both; }
+  .postcard[data-sent] .postmark { animation: connect-postmark 320ms var(--motion-ease-out) 120ms backwards; }
+}
+@keyframes connect-send-nudge {
+  0%, 100% { transform: none; }
+  45% { transform: translate(2px, -2px) rotate(-8deg); }
+}
+@keyframes connect-send-check {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@keyframes connect-postmark {
+  from { opacity: 0; scale: 1.5; }
+}

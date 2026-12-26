@@ -5,8 +5,9 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { WorksExplorer } from "../components/works-explorer";
+import { WorksStart } from "../components/works-start";
 import type { Project } from "../lib/types";
-import { fieldAddress, fieldFrom, shelves, toolsIn } from "../lib/works-fields";
+import { fieldAddress, fieldFrom, inShelfOrder, shelves, toolsIn } from "../lib/works-fields";
 
 /**
  * Somebody opens Works looking for one thing: the code, the films, or the
@@ -63,6 +64,15 @@ test("a picked field has an address a person can read, and the old ones still wo
   assert.equal(fieldFrom(null), undefined);
 });
 
+test("after a film comes a film", () => {
+  const order = inShelfOrder([
+    work("app", "digital-lab", { sort_order: 1 }), work("film", "visual-stories", { sort_order: 2 }),
+    work("site", "digital-lab", { sort_order: 3 }), work("other-film", "visual-stories", { sort_order: 4 }),
+  ]);
+  assert.deepEqual(order.map((project) => project.slug), ["app", "site", "film", "other-film"], "shelf by shelf, as Works lays them out");
+  assert.match(readFileSync(new URL("../app/(site)/works/[slug]/page.tsx", import.meta.url), "utf8"), /inShelfOrder\(allRes\.value\)/);
+});
+
 test("the tools of a field are read off its works, most used first, each named once", () => {
   assert.deepEqual(toolsIn(list.filter((item) => item.stream === "digital-lab")), ["Next.js", "Supabase", "PHP"]);
   assert.deepEqual(toolsIn([work("x", "visual-design")]), []);
@@ -78,9 +88,22 @@ test("the tools of a field are read off its works, most used first, each named o
   );
 });
 
+test("whoever has a minute is told where to start: the first work of every field", () => {
+  const many = [
+    ...Array.from({ length: 6 }, (_, at) => work(`code-${at}`, "digital-lab", { sort_order: 10 + at })),
+    work("film", "visual-stories", { sort_order: 1 }), work("second-film", "visual-stories", { sort_order: 2 }), work("logo", "visual-design", { sort_order: 90 }),
+  ];
+  const start = (projects: Project[]) => renderToStaticMarkup(React.createElement(WorksStart, { projects }));
+  assert.equal(start(many).replace(/<[^>]+>/g, ""), "If you only have a minute, start with The film, The code-0 or The logo.");
+  assert.deepEqual([...start(many).matchAll(/href="([^"]+)"/g)].map((match) => match[1]), ["/works/film", "/works/code-0", "/works/logo"]);
+  assert.equal(start(many.slice(0, 7)), "", "seven works are looked through in a minute anyway");
+  assert.equal(start([...many.slice(0, 6), ...many.slice(0, 6)]), "", "and one field has its own first work in front already");
+  assert.match(readFileSync(new URL("../app/(site)/works/page.tsx", import.meta.url), "utf8"), /<WorksStart projects=\{projects\} \/>/);
+});
+
 test("a work's picture is small enough to see its neighbours", () => {
+  const list = readFileSync(new URL("../components/works-explorer.tsx", import.meta.url), "utf8");
+  assert.match(list, /sm:grid-cols-2 [^"]*lg:grid-cols-4/, "two next to each other on a tablet, four on a laptop");
   const card = readFileSync(new URL("../components/project-card.tsx", import.meta.url), "utf8");
-  assert.match(card, /grid-cols-\[7rem_minmax\(0,1fr\)\]/, "on a phone it stands beside the words");
-  assert.match(card, /sm:aspect-video/);
-  assert.match(card, /sizes="\(max-width: 639px\) 112px, \(max-width: 1279px\) 46vw, 400px"/, "and no more is fetched than is shown");
+  assert.match(card, /sizes: "\(max-width: 639px\) 88px, \(max-width: 1023px\) 46vw, 300px"/, "and no more is fetched than is shown");
 });

@@ -11,4 +11,5 @@
   - `scoped-implementer` (haiku): perubahan kecil yang sudah terspesifikasi penuh.
 - **Tugas independen dijalankan paralel.** Kirim sub-agent yang tidak saling bergantung dalam satu giliran.
 - **Instruksi ke sub-agent harus spesifik:** file mana yang dibaca/diubah, apa persisnya yang diubah atau dicari, batasan (file yang tidak boleh disentuh), dan kriteria selesai (test/command yang harus lulus, format laporan).
+- **Panduan ikut diperbarui.** `docs/PANDUAN.md` dipakai Hilman buat ngubah situsnya sendiri. Kalau perubahan di Home, Works, Journal, atau Studio bikin satu barisnya nggak bener lagi, perbarui baris itu (dan gambarnya di `docs/panduan/`) di commit yang sama.
 - **Batas keras:** jangan push ke `master`, merge, deploy, atau apply migration ke production database. Jangan upload ke R2/Cloudinary sungguhan tanpa izin owner. Jangan meminta, membaca, atau menyimpan credential; kalau butuh login Studio, berhenti dan minta owner login sendiri.

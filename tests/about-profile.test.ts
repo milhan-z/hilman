@@ -6,8 +6,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { PAGE_SCHEMAS } from "../components/admin/page-schemas";
 import { AboutSheet, aboutPhoto, afterGreeting } from "../components/about-sheet";
-import { rolesWithOpenLinks } from "../lib/about-roles";
+import { rolesWithOpenLinks, toolLine } from "../lib/about-roles";
 import { mockPages } from "../lib/mock";
+import { inScript, personData } from "../lib/person";
 import { PROFILE_DEFAULTS, resolveProfileData } from "../lib/profile";
 
 /**
@@ -91,23 +92,29 @@ test("the card: the photo on its yellow block, the greeting signed in red, and t
 
   assert.match(out, /<h2 id="about-hello"[^>]*>Hi, I&#x27;m <span class="[^"]*font-hand[^"]*text-cream-red[^"]*">Hilman\.<span aria-hidden="true"[^>]*><svg[^>]*class="bits-draw text-hl"/, "Hilman. signed in red, the pen drawing under it");
   assert.match(out, /<p class="[^"]*text-cream-soft[^"]*">An Informatics student at ITS, with a soft spot for the creative side of things\.<\/p>/);
-  assert.match(out, /<h3[^>]*>A few things I gravitate towards<\/h3><ul[^>]*>(<li[^>]*><span aria-hidden="true" class="text-cream-red">✦<\/span>[^<]+<\/li>){5}<\/ul>/, "the interests, in the old page's boxed style");
+  assert.match(out, /<ul aria-label="A few things I gravitate towards" class="[^"]*font-hand[^"]*">(<li[^>]*>[^<]+<\/li>){5}<\/ul>/, "the interests, jotted down in one line");
+  assert.doesNotMatch(out, /[✦★✨]/, "and no stars around them");
   assert.match(out, /<a class="[^"]*bg-hl text-hl-ink[^"]*" data-tone="pen" href="\/connect">Let&#x27;s make something<\/a>/);
   assert.match(out, /<a class="[^"]*border-cream-ink text-cream-ink[^"]*" data-tone="paper" href="\/works">See my work<\/a>/, "a ghost button drawn for the paper");
 });
 
-test("on the paper: the story in handwriting, the note in red, curiosity and experience beside them", () => {
+test("on the paper: the story in a book's letters, the note in red, experience and curiosity beside them", () => {
   const out = sheet();
   assert.match(out, /<section aria-labelledby="about-hello" class="[^"]*grid/, "named by the card");
-  const hand = out.match(/<div class="[^"]*font-hand[^"]*text-cream-ink[^"]*">(<p>[\s\S]*?<\/p>)<\/div>/)?.[1] ?? "";
-  assert.deepEqual([...hand.matchAll(/<p>([^<]*)<\/p>/g)].map((p) => p[1]), about.story, "his story, a paragraph for each one he wrote");
+  // Three of the four people who tried the site skipped a story in handwriting.
+  const told = out.match(/<div class="([^"]*)">(<p>[\s\S]*?<\/p>)<\/div>/) ?? [];
+  assert.match(told[1] ?? "", /font-display/);
+  assert.doesNotMatch(told[1] ?? "", /font-hand/);
+  assert.deepEqual([...(told[2] ?? "").matchAll(/<p>([^<]*)<\/p>/g)].map((p) => p[1]), about.story, "his story, a paragraph for each one he wrote");
   assert.match(out, /<p class="[^"]*font-hand[^"]*text-cream-red[^"]*">The people are part of the story, too\.<\/p>/);
   assert.match(out, /<h3 id="about-experience"[^>]*><span aria-hidden="true" class="absolute[^"]*-z-10"><span class="bits-draw-holder"><span aria-hidden="true" data-trigger="view" class="bits-brush bits-marker text-hl"/, "the marker, waiting for the screen");
   assert.match(out, /<p class="text-sm italic text-cream-soft">July 2023 – July 2024<\/p>/);
-  assert.match(out, /Coordinator of Daarul Rahman III Media<\/p><p class="mt-0\.5 text-\[0\.95rem\] text-cream-soft">PonPes Daarul Rahman III Depok<\/p>/);
+  assert.match(out, /Coordinator of Daarul Rahman III Media<\/p><p class="mt-0\.5 text-\[0\.95rem\] text-cream-soft">[^<]*Islamic boarding school[^<]*<\/p>/, "said so that somebody from elsewhere knows what it is");
   assert.match(out, /<h3 id="focus-heading"[^>]*><span aria-hidden="true" class="absolute[^"]*-z-10"><span class="bits-draw-holder"><span aria-hidden="true" data-trigger="view" class="bits-brush bits-marker text-hl"/);
-  assert.match(out, /<ul aria-labelledby="focus-heading"[^>]*>(<li[^>]*><span aria-hidden="true" class="text-cream-red">↗<\/span><span>[^<]+<\/span><\/li>){4}<\/ul>/, "where his curiosity goes, four ways, in the red pen");
-  assert.ok(out.indexOf('id="focus-heading"') < out.indexOf('id="about-experience"'), "the notebook's own words first");
+  const ways = out.match(/<ul aria-labelledby="focus-heading"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? "";
+  assert.deepEqual([...ways.matchAll(/href="([^"]+)"/g)].map((link) => link[1]), ["design", "film", "film", "code"].map((field) => `/works?stream=${field}`), "where his curiosity goes, and each leads to what came of it");
+  assert.doesNotMatch(sheet({ ...live, focus: ["Cooking"] }).match(/<ul aria-labelledby="focus-heading"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? "", /<a |→|↗/, "no arrow where there is nothing to go to");
+  assert.ok(out.indexOf('id="about-experience"') < out.indexOf('id="focus-heading"'), "what he has done before what he likes");
 });
 
 test("a role says what he did and where to see it, once he has written that", () => {
@@ -127,7 +134,7 @@ test("a role does not lead to a work that is not on the site", () => {
   assert.deepEqual(rolesWithOpenLinks(roles, ["studio"]).map((role) => role.link), [undefined, "/works?stream=film", "https://its.ac.id", undefined]);
   assert.deepEqual(rolesWithOpenLinks(roles, ["camp"]).map((role) => role.link)[0], "/works/camp");
   assert.deepEqual(rolesWithOpenLinks([null, { text: " " }, { year: "2026" }, { text: "E" }], []).map((role) => role.text), ["E"], "a row without a role is not one");
-  assert.match(page, /rolesWithOpenLinks\(d\.timeline, /);
+  assert.match(page, /rolesWithOpenLinks\(d\.timeline, works\)/);
 });
 
 test("his two roles at ITS Global Engagement say what he did there", () => {
@@ -142,6 +149,18 @@ test("his two roles at ITS Global Engagement say what he did there", () => {
   }
 });
 
+test("what he won stands right under his story, the place first, and leads to the work", () => {
+  const out = sheet(live, { prizes: about.prizes });
+  assert.ok(out.indexOf('id="about-awards"') > out.indexOf(live.personal_note.slice(0, 20)), "after his own words…");
+  assert.ok(out.indexOf('id="about-awards"') < out.indexOf('id="about-experience"'), "…and before the long list of roles, on a phone too");
+  assert.deepEqual([...out.matchAll(/<span class="[^"]*font-hand[^"]*text-cream-red[^"]*">(\d(?:st|nd|rd))<\/span>/g)].map((match) => match[1]), about.prizes.map((prize: { rank: string }) => prize.rank));
+  for (const prize of about.prizes) assert.ok(out.includes(`href="${prize.link}"`), prize.text);
+  assert.ok(!sheet().includes("about-awards"), "nothing won, nothing said");
+  // Only what the works say themselves: both were won with a team.
+  assert.deepEqual(about.prizes.map((prize: { link: string }) => prize.link), ["/works/kidnesia", "/works/batchnexus"]);
+  assert.match(page, /prizes=\{rolesWithOpenLinks\(d\.prizes, works\)\}/, "and none leads to a work that is not on the site");
+});
+
 test("no software", () => {
   assert.ok(!("toolbox" in about), "no default");
   assert.ok(!PAGE_SCHEMAS.about.fields.some((f) => f.key === "toolbox"), "no field");
@@ -152,11 +171,11 @@ test("one sheet of paper on the page's own background, holding all of About", ()
   // The page is not paper: its background shows around the sheet, and the
   // title sits on it, above the sheet, as on the old page.
   assert.ok(!/-mb-16|data-theme="light" className="paper-linen/.test(page), "not a paper page from edge to edge");
-  const sheetAt = page.indexOf('<div className="paper-linen relative mt-14 rounded-[3px] shadow-lift');
+  const sheetAt = page.search(/<div className="paper-linen relative [^"]*rounded-\[3px\] shadow-lift/);
   assert.ok(sheetAt > page.indexOf("<header"), "one sheet, under the title");
   // Everything else is written on it: the card and what is beside it, then
   // in the light theme the people, the moments and the invitation.
-  const island = page.indexOf('<div data-theme="light" className="px-6');
+  const island = page.indexOf('<div data-theme="light" className="px-');
   assert.ok(sheetAt < page.indexOf("<AboutSheet") && page.indexOf("<AboutSheet") < island);
   for (const mark of ['id="people"', "<PersonalMoments", 'id="about-connect-heading"']) assert.ok(page.indexOf(mark) > island, mark);
   // The card is clipped over the sheet's top-left corner.
@@ -178,11 +197,14 @@ test("the old page lent its look, not its CV", () => {
   }
   const out = sheet(about);
   assert.ok(!/mailto:|instagram\.com|wa\.me/.test(out), "no contacts");
-  assert.ok(!/over 3 years|Sepuluh Nopember|Muhammad Hilman Azhar|I am an Informatics student/.test(out), "none of its words");
+  assert.ok(!/over 3 years|Muhammad Hilman Azhar|I am an Informatics student/.test(out), "none of its words");
+  // Abroad nobody knows the letters ITS, so this page writes them out, once.
+  assert.equal(count(out, "Institut Teknologi Sepuluh Nopember"), 1);
 });
 
 test("the page: the old title, the sheet, then the rest of the notebook's About", () => {
-  assert.match(page, /<h1[^>]*text-pen[^>]*>About me<\/h1>/);
+  assert.match(page, /<h1[^>]*about-title[^>]*>About me<\/h1>/);
+  assert.match(readFileSync(new URL("../app/globals.css", import.meta.url), "utf8"), /\.about-title \{ color: var\(--pen\); \}\nhtml\[data-theme="light"\] \.about-title \{ color: var\(--ink\); \}/, "yellow at night, ink on paper: the yellow that can be read there is brown");
   assert.match(page, /<span aria-hidden className="h-\[3px\] min-w-8 flex-1 bg-hl" \/>/, "the yellow rule running into it");
   const order = ["<header", "<AboutSheet", 'id="people"', "<PersonalMoments", 'id="about-connect-heading"'].map((mark) => page.indexOf(mark));
   assert.ok(order.every((at) => at > 0), String(order));
@@ -191,7 +213,7 @@ test("the page: the old title, the sheet, then the rest of the notebook's About"
 
 test("the Studio edits every part of it", () => {
   const fields = new Map(PAGE_SCHEMAS.about.fields.map((f) => [f.key, f]));
-  for (const key of ["portrait_cutout", "lede", "interests", "story", "personal_note", "focus", "timeline", "community_story", "moments"]) {
+  for (const key of ["portrait_cutout", "lede", "interests", "story", "personal_note", "prizes", "focus", "timeline", "community_story", "moments"]) {
     assert.ok(fields.has(key), key);
   }
   assert.match(fields.get("lede")?.hint ?? "", /no need to say your name again/i);
@@ -211,4 +233,39 @@ test("the seeded demo copy still gives way to these defaults, and the Studio sti
   const custom = resolveProfileData("about", { focus: ["Type design"], portrait_cutout: "" });
   assert.deepEqual(custom.focus, ["Type design"], "focus written in the Studio replaces the default");
   assert.equal(custom.portrait_cutout, "", "and a cut-out removed there stays removed");
+});
+
+test("whoever has his application in front of them can match it to the page", () => {
+  // "I saw no full name", somebody on a selection committee said, and a
+  // recruiter missed what he studies for and since when.
+  assert.equal(about.full_name, "Muhammad Hilman Azhar");
+  const out = sheet(resolveProfileData("about", {}), { fullName: about.full_name });
+  assert.match(out, /Hilman\.[\s\S]*<p[^>]*>Muhammad Hilman Azhar<\/p>[\s\S]*A bachelor’s student in Informatics since 2024/, "under the greeting, before the introduction");
+  assert.doesNotMatch(sheet(), /Muhammad/, "and nothing there when he leaves it empty");
+  assert.match(page, /fullName=\{text\(d\.full_name\)\}/);
+  assert.ok(PAGE_SCHEMAS.about.fields.some((field) => "key" in field && field.key === "full_name"), "he can change it, or leave it out, in Studio");
+  assert.doesNotMatch(about.lede, /\b(first|second|third|fourth)[- ]year\b/, "a year of study would be wrong by August");
+});
+
+test("a search engine is told who the page is about", () => {
+  const told = personData({ name: "Muhammad Hilman Azhar", socials: [{ url: "https://github.com/milhan-z" }, { url: "not an address" }, { url: null }] });
+  assert.equal(told["@type"], "ProfilePage");
+  assert.equal(told.mainEntity.name, "Muhammad Hilman Azhar");
+  assert.equal(told.mainEntity.alternateName, "Hilman");
+  assert.deepEqual(told.mainEntity.sameAs, ["https://github.com/milhan-z"]);
+  assert.equal(inScript({ a: "</script><b>" }), '{"a":"\\u003c/script>\\u003cb>"}', "nothing typed in Studio can close the script it stands in");
+  assert.match(page, /type="application\/ld\+json"/);
+});
+
+test("what he works with is on the page, by field, in plain words", () => {
+  // A recruiter and a lead developer both looked for it and found a timeline
+  // of media work. No logos and no bars: how good he is, the works say.
+  const tools = (about.tools as string[]).map(toolLine);
+  assert.deepEqual(tools.map((row) => row.field), ["Code", "Design", "Film"]);
+  assert.deepEqual(toolLine("Figma, Illustrator"), { field: "", names: "Figma, Illustrator" }, "a line without a field is fine, too");
+  const out = sheet(resolveProfileData("about", {}), { tools });
+  assert.match(out, /What I work with[\s\S]*<dt[^>]*>Code<\/dt><dd[^>]*>Next\.js, React/);
+  assert.ok(out.indexOf("Work experience") < out.indexOf("What I work with"), "under the roles, in the same column");
+  assert.doesNotMatch(sheet(), /What I work with/, "and no empty heading when he leaves it out");
+  assert.ok(PAGE_SCHEMAS.about.fields.some((field) => "key" in field && field.key === "tools"));
 });

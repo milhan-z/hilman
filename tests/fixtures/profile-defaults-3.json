@@ -1,0 +1,94 @@
+{
+  "home": {
+    "statement": "I like making things. Sometimes it’s an *invitation*, sometimes an *app*, sometimes a *film*.",
+    "story": [
+      {
+        "tab": "Design",
+        "look": "fan",
+        "title": "A farewell you could play.",
+        "text": "See You Soon was our goodbye to the international students of Fall 2026. I turned its invitation into a little life-sim game, with the rundown, the venue and the RSVP inside.",
+        "result": "",
+        "link": "https://sys-fall-2026.vercel.app",
+        "link_label": "Open the invitation",
+        "pictures": "/story/see-you-soon-farewell.webp | The See You Soon invitation: five animated friends waving goodbye above an Open invitation button\n/story/see-you-soon-oweek.webp | Its loading screen, a flashback to orientation week\n/story/see-you-soon-global-night.webp | Another flashback, to Global Night"
+      },
+      {
+        "tab": "Build",
+        "look": "screen",
+        "title": "Where is this batch right now?",
+        "text": "A maker of essential oils brought that question to CyberHack 2026. Our answer was BatchNexus. I redesigned the interface and built the access rules, so each of the six roles sees what their job needs.",
+        "result": "3rd place and Most Enterprise-Ready Solution",
+        "link": "/works/batchnexus",
+        "link_label": "Read the case study",
+        "pictures": "/story/batchnexus.webp | BatchNexus dashboard with today's shipments, a cold-chain alert and a throughput chart\n/story/cyberhack-2026.webp | Two teammates on stage at CyberHack 2026 holding the prize boards for 3rd Place and Most Enterprise-Ready Solution"
+      },
+      {
+        "tab": "Film",
+        "look": "film",
+        "title": "One last walk through the office.",
+        "text": "For our volunteer farewell I scanned our office with my phone and turned it into a cloud of points. You walk out of it backwards, past a year of our photos, until the room is real again.",
+        "result": "",
+        "link": "/works/bundle-of-joy",
+        "link_label": "Read the story",
+        "pictures": "/works/bundle-of-joy/room.mp4 | The camera moves backwards through an office made of points and glowing bubbles, until the points turn into the real front office\n/works/bundle-of-joy/room-poster.webp\n/works/bundle-of-joy/room-tall.mp4\n/works/bundle-of-joy/room-tall-poster.webp"
+      },
+      {
+        "tab": "Share",
+        "look": "stamps",
+        "title": "The people are part of the story, too.",
+        "text": "As a volunteer at ITS Global Engagement I met a lot of people, and in the fall of 2026 I was a buddy for international students, too. Those connections matter to me just as much as the things we made.",
+        "result": "three stamps from FS², our student booth event",
+        "link": "/about#people",
+        "link_label": "More about me",
+        "pictures": "/story/stamp-korea.webp | Red stamp of a Korean pavilion\n/story/stamp-taiwan.webp | Red stamp of Taipei 101\n/story/stamp-germany.webp | Red stamp of a Hanseatic town in Germany"
+      },
+      {
+        "tab": "Write",
+        "look": "note",
+        "title": "",
+        "text": "",
+        "result": "",
+        "link": "",
+        "link_label": "",
+        "pictures": ""
+      }
+    ],
+    "intro": "I study Informatics at ITS in Surabaya, and spent 2026 on the media team of ITS Global Engagement."
+  },
+  "about": {
+    "lede": "An Informatics student at ITS, with a soft spot for the creative side of things.",
+    "timeline": [
+      {
+        "year": "February 2026 – December 2026",
+        "text": "Media & Information volunteer",
+        "place": "ITS Global Engagement",
+        "did": "After movies for four of our programs, live reports, photos and print.\nThe volunteer profile video, and the three films of our farewell.\nSmall websites for our events: an invitation, a digital passport and a puzzle race.\nIn December, a class on after movies for the next volunteers.",
+        "link": "/works?stream=film",
+        "link_label": "See the films"
+      },
+      {
+        "year": "2026",
+        "text": "Vice Coordinator, CommTECH",
+        "place": "ITS Global Engagement",
+        "did": "Two short programs for international students, twelve days each.\nI planned the days and the visits, designed the print, and led two of the visits and a closing ceremony.\nOn the last day of the first one I also finished its after movie.",
+        "link": "https://youtu.be/_hi5oG1QzWQ",
+        "link_label": "Watch the after movie"
+      },
+      {
+        "year": "July 2023 – July 2024",
+        "text": "Coordinator of Daarul Rahman III Media",
+        "place": "PonPes Daarul Rahman III Depok"
+      },
+      {
+        "year": "July 2023 – July 2024",
+        "text": "Islamic Religious Education Teacher",
+        "place": "PonPes Daarul Rahman III Depok"
+      },
+      {
+        "year": "June 2021 – June 2023",
+        "text": "Graphic Design and Editing",
+        "place": "Daarul Rahman III Media"
+      }
+    ]
+  }
+}

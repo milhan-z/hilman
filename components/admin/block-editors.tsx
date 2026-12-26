@@ -198,10 +198,7 @@ function GalleryEditor({ data, onChange }: EditorProps) {
   };
 
   return (
-    /* The Grid/Columns dropdown that used to sit here is now the Presentation
-       picker below the editor, which writes the same `data.layout` and offers
-       the four V1 arrangements. `"columns"` remains a valid stored value and
-       keeps rendering two-up; it is simply not something to newly choose. */
+    /* How it is laid out is the Presentation picker's, below the editor. */
     <div className="space-y-3">
       {items.length > 0 && (
         <ul className="space-y-2">

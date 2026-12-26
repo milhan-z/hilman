@@ -15,10 +15,9 @@ import type { ReactNode } from "react";
  * them. That is deliberate: the moment a frame knows about a storage provider
  * it stops being reusable by the other block.
  *
- * Both are kept light on purpose. A photoreal macOS window or a glossy iPhone
- * bezel dates immediately, competes with the work for attention, and puts
- * somebody else's product design in the middle of this portfolio. These are
- * suggestions of a browser and a phone, drawn with the site's own lines.
+ * Neither copies a product. A window or a phone that is recognisably somebody
+ * else's dates as soon as the next one comes out, and puts their design in the
+ * middle of this portfolio.
  */
 
 /**
@@ -54,12 +53,28 @@ export function BrowserFrame({
   );
 }
 
+/** Three on one side and one on the other, where a hand would find them. */
+const BUTTONS = [
+  "-left-[3px] top-[17%] h-[4%]",
+  "-left-[3px] top-[24%] h-[8%]",
+  "-left-[3px] top-[34%] h-[8%]",
+  "-right-[3px] top-[27%] h-[12%]",
+];
+
 /**
- * A minimal phone: a rounded outline with a notch-ish bar at the top.
+ * A phone, seen straight from the front.
+ *
+ * Hilman asked for phones that look like phones instead of a rounded box, and
+ * for the screen to stay the thing you look at. So there is a metal rim, an
+ * even black edge, buttons on the sides and a hole for the camera, all of it
+ * thin, and it stands upright: a phone lying at an angle hides its screen.
  *
  * Constrained to a sensible reading width rather than stretched to the
- * content column — a phone screenshot blown up to 860px wide stops looking
+ * content column. A phone screenshot blown up to 860px wide stops looking
  * like a phone and starts looking like a mistake.
+ *
+ * The parts are drawn in app/globals.css. They let every tap through to what
+ * is on the screen.
  */
 export function PhoneFrame({
   children,
@@ -69,23 +84,24 @@ export function PhoneFrame({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "mx-auto w-full max-w-[280px] overflow-hidden rounded-[1.75rem] border-[6px] border-line-strong bg-black shadow-lift",
-        className
-      )}
-    >
-      <div className="relative">
-        {/* The speaker slot. Its grey comes from the neutral scale rather than
-            from a semantic colour with an opacity modifier on it: the semantic
-            colours are bare `var(--x)` in tailwind.config.ts, and a modifier
-            applied to one of those compiles to nothing at all, which would
-            leave this element invisible. See tests/tailwind-tokens.test.ts. */}
+    <div className={cn("relative mx-auto w-full max-w-[280px]", className)}>
+      {BUTTONS.map((place) => (
         <span
+          key={place}
           aria-hidden
-          className="absolute left-1/2 top-2 z-10 h-1.5 w-16 -translate-x-1/2 rounded-full bg-n-700"
+          className={cn("phone-button pointer-events-none absolute w-[6px] rounded-[2px]", place)}
         />
-        {children}
+      ))}
+      <div className="phone-rim relative rounded-[2.75rem] p-[3px] shadow-lift">
+        <div className="rounded-[2.56rem] bg-black p-[7px]">
+          <div className="relative isolate overflow-hidden rounded-[2.12rem] bg-black">
+            {children}
+            <span
+              aria-hidden
+              className="phone-camera pointer-events-none absolute left-1/2 top-[9px] z-10 h-[11px] w-[11px] -translate-x-1/2 rounded-full"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -49,6 +49,22 @@ export function shelves(projects: Project[]): Shelf[] {
   return [...found].map(([stream, works]) => ({ stream, works }));
 }
 
+/**
+ * The works one after the other as Works shows them: shelf by shelf. Whoever
+ * came for the films turns from one film to the next, and only after the last
+ * one to something else.
+ */
+export const inShelfOrder = (projects: Project[]): Project[] => shelves(projects).flatMap((shelf) => shelf.works);
+
+/** Fewer works than this are looked through in a minute without any help. */
+const ENOUGH_TO_GUIDE = 8;
+
+/** Where somebody with a minute can start: the first work of every field, once there is more than that to see. */
+export function startWith(projects: Project[]): Project[] {
+  const all = shelves(projects);
+  return projects.length < ENOUGH_TO_GUIDE || all.length < 2 ? [] : all.map((shelf) => shelf.works[0]);
+}
+
 /** `Next.js 16` and `Next.js` are one tool to somebody reading a list of them. */
 const plainName = (tool: string) => tool.trim().replace(/\s+v?\d+(\.\d+)*$/i, "");
 

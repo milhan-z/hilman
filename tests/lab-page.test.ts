@@ -64,7 +64,7 @@ test("on the page: the one you can try has its stage, and the others say they ar
 
 test("the wall has its place before its code is there, in both themes and every shape", () => {
   const out = renderToStaticMarkup(h(WallLoading));
-  assert.match(out, /aspect-\[4\/5\][^"]*sm:aspect-video/, "nothing jumps when it wakes up");
+  assert.match(out, /aspect-square[^"]*sm:aspect-video/, "nothing jumps when it wakes up");
   const files = [...out.matchAll(/(?:src|srcSet)="(\/lab\/[^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(files).size, 6);
   for (const file of files) assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), file);

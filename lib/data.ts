@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { mockJournal, mockPages, mockProjects, mockSettings, mockTags } from "./mock";
+import { blocksOf } from "./content-blocks";
 import { isPublicJournalPost, isPublicProject, sanitizePublicSettings } from "./content-quality";
 import { curatedOrder } from "./works-order";
 import { resolveProfileData } from "./profile";
@@ -79,18 +80,9 @@ function unwrap<T>(what: string, res: { data: T | null; error: any }): T | null 
 
 /** One batched read keeps list/detail quality checks consistent without N+1 queries. */
 async function withBlocks<T extends { id: string }>(ownerType: "project" | "journal", rows: T[]): Promise<(T & { blocks: Block[] })[]> {
-  if (!rows.length) return [];
-  const sb = createPublicClient();
-  const res = await sb.from("content_blocks").select("id, owner_id, type, position, data")
-    .eq("owner_type", ownerType).in("owner_id", rows.map((row) => row.id)).order("position");
-  const blocks = unwrap(`${ownerType} content`, res) ?? [];
-  const byOwner = new Map<string, Block[]>();
-  for (const block of blocks) {
-    const grouped = byOwner.get(block.owner_id) ?? [];
-    grouped.push(block as Block);
-    byOwner.set(block.owner_id, grouped);
-  }
-  return rows.map((row) => ({ ...row, blocks: byOwner.get(row.id) ?? [] }));
+  const res = await blocksOf(createPublicClient(), ownerType, rows.map((row) => row.id));
+  const blocks = unwrap(`${ownerType} content`, { data: res.blocks, error: res.error })!;
+  return rows.map((row) => ({ ...row, blocks: blocks.get(row.id) ?? [] }));
 }
 
 /* ── Reader counts ─────────────────────────────────────── */
@@ -214,18 +206,6 @@ export const getJournalBySlug = cache(async (slug: string): Promise<JournalPost 
   return posts.find((j) => j.slug === slug) ?? null;
 });
 
-export async function getRelatedJournal(post: JournalPost, limit = 2): Promise<JournalPost[]> {
-  const all = await getJournalPosts();
-  const tagSlugs = new Set((post.tags ?? []).map((t) => t.slug));
-  return all
-    .filter((j) => j.slug !== post.slug)
-    .sort((a, b) => {
-      const score = (j: JournalPost) => (j.tags ?? []).filter((t) => tagSlugs.has(t.slug)).length;
-      return score(b) - score(a);
-    })
-    .slice(0, limit);
-}
-
 /* ── Pages ─────────────────────────────────────────────── */
 
 /**
@@ -320,8 +300,3 @@ function keepsLastGoodPage(): boolean {
   return process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
 }
 
-/** Falls back to a default value, but still says whether the read failed. */
-export async function loadOr<T>(read: () => Promise<T>, fallback: T): Promise<[T, boolean]> {
-  const res = await load(read);
-  return res.ok ? [res.value, true] : [fallback, false];
-}

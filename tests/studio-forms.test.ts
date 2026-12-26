@@ -4,7 +4,7 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { docFromInitial } from "../components/admin/editor-doc";
+import { docFromInitial, metaWith } from "../components/admin/editor-doc";
 import { InboxList } from "../components/admin/inbox-list";
 import { PAGE_SCHEMAS } from "../components/admin/page-schemas";
 import { projectLinks, withProjectLinks } from "../components/admin/project-links-field";
@@ -28,6 +28,15 @@ test("a project's links are edited as links, and nothing beside them is lost", (
   assert.deepEqual(projectLinks(doc('{"links": "oops"}')), []);
   assert.deepEqual(projectLinks(doc("{ half")), []);
   assert.match(read("components/admin/project-links-field.tsx"), /if \(!metaIsValid\(doc\)\)/, "and half-typed JSON is never written over");
+});
+
+test("what a work won has a field of its own, and an empty one leaves nothing behind", () => {
+  const meta = JSON.stringify({ role: "Frontend", award: "3rd place", note: "kept" });
+  assert.deepEqual(JSON.parse(metaWith(doc(meta), "award", "1st place")), { role: "Frontend", award: "1st place", note: "kept" });
+  assert.deepEqual(JSON.parse(metaWith(doc(meta), "award", "")), { role: "Frontend", note: "kept" });
+  const details = read("components/admin/details-fields.tsx");
+  assert.match(details, /<Field label="Award"[^>]*>\s*<TextInput value=\{award\}/);
+  assert.match(details, /metaIsValid\(doc\) && \(\s*<Field label="Award"/, "and half-typed JSON is never written over");
 });
 
 test("the inbox on Studio's Home is for reading: a new note is marked, nothing can be destroyed there", () => {

@@ -4,6 +4,10 @@ A living creative archive for **Hilman**, working between **design · media · t
 Built like a designer's notebook: paper surfaces, a highlighter, an ink pen, and a
 red pen — disciplined, not scrapbook.
 
+> **Hilman:** cara ngubah hero, milih karya yang ditonjolin, nambah karya dan
+> jurnal ada di [`docs/PANDUAN.md`](docs/PANDUAN.md). Every other document is
+> listed in [`docs/README.md`](docs/README.md).
+
 - **Public site:** Home (one scroll: a hello, then a sheet each for design,
   code, film, people and writing), Works (3 streams), project details rendered by a
   polymorphic block engine, Journal, Lab (live experiments), About, Connect.
@@ -118,7 +122,7 @@ Known seeded stories, unedited authoring prompts, sample links, and confirmed
 test text are also screened from public lists, detail routes, and the sitemap.
 They remain editable in Studio. Publishing checks explain what needs replacing;
 drafts can still be saved. See [the personal notebook guide](docs/PERSONAL-NOTEBOOK.md)
-for the editorial direction and how to add genuine work and moments.
+for the editorial direction, and [the guide](docs/PANDUAN.md) for how to add genuine work.
 
 ### 4. Cloudinary (signed uploads)
 
@@ -306,9 +310,10 @@ Tokens live in `app/globals.css` (CSS variables, single source) and are mapped i
   handwritten details, and a small interactive sketch introduce Hilman. Published
   work comes next, followed by people, notes, experiments, and an invitation to
   collaborate. The simpler navigation leaves the personality to the content.
-- **Type:** Fraunces (display) + Inter (body, 16px floor, 1.7 line-height) +
-  JetBrains Mono (metadata) + Caveat strictly for marginalia. Smallest step is
-  12px; `--faint` was re-derived to clear 4.5:1 against both themes' surfaces
+- **Type:** Fraunces (display) + Inter (body) + JetBrains Mono (metadata) +
+  Caveat strictly for marginalia. Every size is a step (`--step-…`), and the
+  public site has a closer set of them under 640 px, so that a phone shows much
+  of a page at once (`tests/phone-density.test.ts`). Smallest step is 12px; `--faint` was re-derived to clear 4.5:1 against both themes' surfaces
   (it previously sat at 3.7:1 dark / 3.3:1 light).
 - **Motion:** 150/250/400 ms, `cubic-bezier(0.22,1,0.36,1)`, every animation has a
   reduced-motion fallback.

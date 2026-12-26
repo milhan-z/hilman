@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { HandDrawnReveal } from "@/components/bits/hand-drawn-reveal";
-import { ArrowLink, Button, Kicker } from "@/components/ui";
+import { PageTop } from "@/components/page-top";
+import { ArrowLink, Button } from "@/components/ui";
 import { WorksExplorer } from "@/components/works-explorer";
+import { WorksStart } from "@/components/works-start";
 import { getProjects, getTags, load } from "@/lib/data";
 import { ContentUnavailable } from "@/components/content-unavailable";
 import { STREAMS, type Stream } from "@/lib/types";
@@ -35,23 +37,16 @@ export default async function WorksPage() {
   const tags = tagsRes.ok ? tagsRes.value.filter((tag) => used.has(tag.id)) : [];
 
   return (
-    <div className="mx-auto max-w-wide px-5 pb-14 pt-9 sm:px-8 sm:pt-10 lg:px-12">
-      <header className="grid gap-x-16 gap-y-4 lg:grid-cols-[auto_minmax(0,34rem)] lg:items-end lg:justify-between">
-        <div>
-          <Kicker>ideas, made into something</Kicker>
-          <div className="relative mt-3 inline-block">
-            <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Works</h1>
-            <div className="absolute -bottom-1 left-0">
-              <HandDrawnReveal variant="underline" width={150} strokeWidth={4} />
-            </div>
-          </div>
-        </div>
-        <p className="text-lg text-pretty leading-relaxed text-soft">
-          Looking for something specific? Pick code, film or design below. On each
-          page you’ll find what my part was, how it came together, and usually
-          something that went wrong.
-        </p>
-      </header>
+    <div className="mx-auto max-w-wide px-5 pb-10 pt-5 sm:px-8 sm:pb-14 sm:pt-7 lg:px-12">
+      <PageTop
+        title="Works"
+        aside="ideas, made into something"
+        pen={<div className="absolute inset-x-0 -bottom-1.5"><HandDrawnReveal variant="underline" tone="hl" fluid strokeWidth={4} /></div>}
+      >
+        {/* A phone goes straight to where to start. */}
+        <p className="max-sm:hidden">On each page: my part, how it came together, and usually something that went wrong.</p>
+        <WorksStart projects={projects} />
+      </PageTop>
 
       {projectsRes.ok && projects.length === 0 ? (
         <section className="mt-12 grid gap-8 rounded-lg border border-line bg-surface p-7 sm:p-10 lg:grid-cols-[1.1fr_1fr]" aria-labelledby="work-note">
@@ -62,7 +57,7 @@ export default async function WorksPage() {
         <WorksExplorer projects={projects} tags={tags} />
       ) : (
         <div className="mt-10">
-          <ContentUnavailable what="the archive" detail={projectsRes.error} />
+          <ContentUnavailable what="my works" detail={projectsRes.error} />
         </div>
       )}
     </div>

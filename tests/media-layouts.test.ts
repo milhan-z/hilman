@@ -9,7 +9,6 @@ import {
   GALLERY_LAYOUTS,
   IMAGE_LAYOUTS,
   LAYOUT_CHOICES,
-  LEGACY_GALLERY_LAYOUT,
   LOOP_CLIP_LAYOUTS,
   YOUTUBE_LAYOUTS,
   hasLayoutChoices,
@@ -22,6 +21,7 @@ import {
 import { BLOCK_HINTS, type BlockType } from "../lib/types";
 import { parseStudioJson, type ImportOutcome } from "../lib/studio-import";
 import { convertHtmlToBlocks } from "../lib/studio-import-html";
+import { galleryItems } from "../components/blocks/gallery/shared";
 import { fanGeometry } from "../components/blocks/gallery/stack";
 import { parseMarkdownDocument } from "../lib/studio-import-markdown";
 
@@ -37,8 +37,8 @@ import { parseMarkdownDocument } from "../lib/studio-import-markdown";
  * **Nothing already published moves.** Every block in the live database was
  * written before `layout` existed, except galleries, which have carried one
  * since the beginning. So a missing `layout` has to resolve to the rendering
- * that block already has, and the legacy gallery value `"columns"` has to keep
- * meaning what it means. There is no migration, which means these functions are
+ * that block already has, and the gallery value `"columns"` has to keep
+ * meaning two across. There is no migration, which means these functions are
  * the only thing standing between old rows and a changed page.
  *
  * **Resolution is total.** `layout` arrives from a JSON document a person or a
@@ -131,17 +131,13 @@ test("a layout belonging to another block type is not accepted", () => {
 
 /* ── the gallery value that was already in the database ───── */
 
-test('a gallery still holding "columns" keeps it', () => {
-  // Four live rows carry `layout`, and one of them is this. It renders two-up,
-  // it has always rendered two-up, and nothing in this feature is allowed to
-  // quietly turn it into a three-up grid.
-  assert.equal(resolveGalleryLayout({ layout: "columns" }), LEGACY_GALLERY_LAYOUT);
-});
-
-test('"columns" is not offered in the picker, but reads as Grid there', () => {
-  const values = LAYOUT_CHOICES.gallery!.map((choice) => choice.value);
-  assert.ok(!values.includes(LEGACY_GALLERY_LAYOUT), "columns is not one of the four");
-  assert.equal(selectedLayoutValue("gallery", { layout: "columns" }), "grid");
+test('"columns" is two across with nothing cut off, and he can choose it', () => {
+  // Every live gallery that has it holds screenshots. It used to crop them to
+  // 4:3 around the middle: the menu gone on the left, the numbers on the right.
+  assert.equal(resolveGalleryLayout({ layout: "columns" }), "columns");
+  assert.equal(selectedLayoutValue("gallery", { layout: "columns" }), "columns");
+  const grid = source("components/blocks/gallery/grid.tsx");
+  assert.match(grid, /className=\{columns \? "h-auto w-full" : "aspect-\[4\/3\] w-full object-cover"\}/);
 });
 
 test("the picker shows the stored layout as selected for every type", () => {
@@ -182,11 +178,12 @@ test("every layout in a union has a tile, and every tile is a real layout", () =
   }
 });
 
-test("V1 is four gallery presentations and no more", () => {
+test("there are five gallery presentations and no more", () => {
   // The deferred ones — masonry, scrapbook, film strip, spotlight, and
   // anything automatic — are deliberately absent. This fails loudly if one
-  // arrives without the decision being made again.
-  assert.deepEqual([...GALLERY_LAYOUTS], ["grid", "carousel", "stack", "accordion"]);
+  // arrives without the decision being made again. It was made once: "columns"
+  // came back in December 2026, for screenshots.
+  assert.deepEqual([...GALLERY_LAYOUTS], ["grid", "columns", "carousel", "stack", "accordion"]);
   assert.deepEqual([...IMAGE_LAYOUTS], ["default", "full", "browser", "phone", "polaroid"]);
   assert.deepEqual([...LOOP_CLIP_LAYOUTS], ["default", "browser", "phone", "floating"]);
   assert.deepEqual([...YOUTUBE_LAYOUTS], ["default", "cinema"]);
@@ -526,4 +523,21 @@ test("the desktop fan overlaps through the middle, not from a shared top edge", 
   const stack = code("components/blocks/gallery/stack.tsx");
   assert.match(stack, /sm:items-center/);
   assert.ok(!stack.includes("sm:items-start"), "the old top alignment is gone");
+});
+
+test("a gallery picture that was saved with its size keeps the room for it free", () => {
+  const items = galleryItems({ items: [{ src: "/long.webp", alt: "", width: 1200, height: 2032 }, { src: "/unknown.webp", alt: "" }, { src: "/odd.webp", alt: "", width: "wide", height: 3 }] });
+  assert.deepEqual(items.map((item) => [item.width, item.height]), [[1200, 2032], [undefined, undefined], [undefined, undefined]]);
+  const grid = readFileSync(new URL("../components/blocks/gallery/grid.tsx", import.meta.url), "utf8");
+  assert.match(grid, /item\.width \?\? 1200/, "two across, where every picture keeps its own shape");
+});
+
+test("the reading line at the top never lies over an opened picture", () => {
+  const layer = (path: string) => Number(readFileSync(new URL(path, import.meta.url), "utf8").match(/\bfixed inset-[^"]*?z-\[?(\d+)\]?/)?.[1]);
+  assert.ok(layer("../components/scroll-progress.tsx") < layer("../components/blocks/lightbox.tsx"));
+});
+
+test("a piece of code that is wider than a phone can be scrolled with the keyboard", () => {
+  const renderer = readFileSync(new URL("../components/blocks/renderer.tsx", import.meta.url), "utf8");
+  assert.match(renderer, /<pre\s+tabIndex=\{0\}\s+role="region"\s+aria-label=/);
 });

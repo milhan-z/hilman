@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { AnimatePresence, LayoutGroup, LazyMotion, m, useReducedMotion } from "framer-motion";
 import { ProjectCard } from "./project-card";
 import { STREAMS, type Project, type Stream, type TagRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { fieldAddress, fieldFrom, shelves, toolsIn } from "@/lib/works-fields";
+import { frontOf, places } from "@/lib/works-places";
 
 const STREAM_ACCENT: Record<Stream, string> = {
   "visual-design": "var(--pen)",
@@ -14,6 +15,16 @@ const STREAM_ACCENT: Record<Stream, string> = {
 };
 
 const EASE = [0.16, 1, 0.3, 1] as const;
+
+/** Which card was opened, for as long as this tab is. */
+const OPENED = "hilman:opened";
+const browserSession = () => {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null; // Switched off: then Back is only a page, as it always was.
+  }
+};
 
 /** The animation engine arrives after the grid does — see components/motion-features.ts. */
 const loadMotionFeatures = () => import("./motion-features").then((mod) => mod.default);
@@ -26,6 +37,13 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
  * its own index: three shelves, and every work on them in two or three screens.
  */
 const ENOUGH_TO_SEARCH = 16;
+
+/**
+ * How many of a field a phone lists while nobody has asked for that field, so
+ * that all three are within a thumb or two. One more than this is not worth a
+ * button.
+ */
+const ON_A_PHONE = 5;
 
 /**
  * Works, on three shelves: code, film and photo, design. Whoever comes for
@@ -42,8 +60,15 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
   const [stream, setStream] = useState<Stream | undefined>(undefined);
   const [tag, setTag] = useState<string | undefined>(undefined);
   const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (searching) field.current?.focus();
+  }, [searching]);
   // False for the render the server sends, true once the grid is on screen.
   const [settled, setSettled] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   useBeforePaint(() => {
     setSettled(true);
     const restore = () => {
@@ -55,6 +80,21 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, []);
+
+  // Back from a work, the keyboard goes on from the card that opened it. A
+  // mouse gets no ring for that, and somebody who came here another way still
+  // has the focus on what they pressed, so nothing is taken from them.
+  useEffect(() => {
+    const opened = browserSession()?.getItem(OPENED);
+    browserSession()?.removeItem(OPENED);
+    const [address, card] = opened?.split(" ") ?? [];
+    if (!card || address !== window.location.pathname + window.location.search || document.activeElement !== document.body) return;
+    root.current?.querySelector<HTMLAnchorElement>(`a[href="${card}"]`)?.focus({ preventScroll: true });
+  }, []);
+  const remember = (event: MouseEvent) => {
+    const card = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[data-place]")?.getAttribute("href");
+    if (card) browserSession()?.setItem(OPENED, `${window.location.pathname + window.location.search} ${card}`);
+  };
 
   const all = useMemo(() => shelves(projects), [projects]);
   const shown = useMemo(() => {
@@ -68,11 +108,23 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
   }, [projects, stream, tag, query]);
   const count = shown.reduce((sum, shelf) => sum + shelf.works.length, 0);
 
+  /** A field is a place somebody went to: Back returns to the one before it. */
   const pick = (next?: Stream) => {
+    if (next !== stream || tag) window.history.pushState(null, "", fieldAddress(next));
     setStream(next);
     setTag(undefined);
     setQuery("");
-    window.history.replaceState(null, "", fieldAddress(next));
+  };
+
+  /**
+   * "See all" is asked halfway down the page and leads to the top of a longer
+   * list. The button is not there any more by then, so the keyboard goes on
+   * from the tab of the field that was asked for.
+   */
+  const seeAll = (field: Stream) => {
+    pick(field);
+    top.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    top.current?.querySelector<HTMLButtonElement>(`[data-field="${field}"]`)?.focus({ preventScroll: true });
   };
 
   // An empty archive and an empty answer are different facts.
@@ -85,11 +137,14 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
     );
   }
 
+  // The page about everything shows the front of each shelf; whoever picked a
+  // field or is looking for something gets all there is.
+  const browsing = !stream && !tag && !query.trim();
   const tools = stream ? toolsIn(all.find((shelf) => shelf.stream === stream)?.works ?? []) : [];
 
   return (
-    <div>
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b-2 border-line-strong">
+    <div ref={root} onClickCapture={remember}>
+      <div ref={top} className="mt-3 grid scroll-mt-20 grid-cols-[minmax(0,1fr)_auto] items-end border-b-2 border-line-strong sm:mt-5 lg:flex lg:justify-between lg:gap-x-8">
         {/* Index tabs on one line. All four have to be in sight on a phone, or
             whoever came for the last one never learns it is there: the numbers
             stay off it there, and very large text can still be swiped. */}
@@ -100,10 +155,11 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
               <button
                 key={field ?? "all"}
                 type="button"
+                data-field={field}
                 onClick={() => pick(field)}
                 aria-pressed={active}
                 className={cn(
-                  "notebook-choice min-h-12 shrink-0 translate-y-[2px] rounded-t-md border-2 border-b-0 px-[0.7rem] text-base font-medium sm:px-5",
+                  "notebook-choice min-h-11 shrink-0 translate-y-[2px] rounded-t-md border-2 border-b-0 px-[0.65rem] text-base font-medium after:hidden focus-visible:!-outline-offset-4 sm:px-5",
                   active ? "border-line-strong bg-paper text-ink" : "border-transparent text-soft"
                 )}
                 style={active ? { boxShadow: `inset 0 3px 0 ${field ? STREAM_ACCENT[field] : "var(--hl)"}` } : undefined}
@@ -115,16 +171,32 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
           })}
         </nav>
         {projects.length >= ENOUGH_TO_SEARCH && (
-          <label className="mb-3 w-full sm:w-72">
-            <span className="sr-only">Search works</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search a title or a tool"
-              className="min-h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-base text-ink outline-none transition-colors placeholder:text-faint focus:border-pen focus:ring-1 focus:ring-pen"
-            />
-          </label>
+          <>
+            {/* On a phone the field would push a work off the first screen, and
+                on a tablet it doesn't fit beside the tabs, so there it waits
+                behind its glass until somebody wants it. */}
+            <button
+              type="button"
+              onClick={() => setSearching(true)}
+              aria-expanded={searching}
+              aria-controls="works-search"
+              className={cn("-mr-2.5 flex h-11 w-11 items-center justify-center text-ink lg:hidden", searching && "hidden")}
+            >
+              <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+              <span className="sr-only">Search works</span>
+            </button>
+            <label id="works-search" className={cn("col-span-2 w-full py-2.5 lg:w-72 lg:pb-2 lg:pt-0", !searching && "max-lg:hidden")}>
+              <span className="sr-only">Search works</span>
+              <input
+                ref={field}
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search a title or a tool"
+                className="min-h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-base text-ink outline-none transition-colors placeholder:text-faint focus:border-pen focus:ring-1 focus:ring-pen"
+              />
+            </label>
+          </>
         )}
       </div>
 
@@ -153,7 +225,11 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                 opacity 0 meant the HTML shipped an invisible list, blank until
                 the JavaScript arrived. What a choice brings back still fades in. */}
             <AnimatePresence mode="popLayout" initial={settled}>
-              {shown.map((shelf, index) => (
+              {shown.map((shelf, index) => {
+                const works = browsing ? frontOf(shelf.works) : shelf.works;
+                const cut = works.length < shelf.works.length;
+                const phoneCut = browsing && shelf.works.length > ON_A_PHONE + 1;
+                return (
                 <m.section
                   key={shelf.stream}
                   aria-labelledby={`shelf-${shelf.stream}`}
@@ -162,23 +238,34 @@ export function WorksExplorer({ projects, tags }: { projects: Project[]; tags: T
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduced ? undefined : { opacity: 0 }}
                   transition={{ duration: 0.35, ease: EASE }}
-                  className={index === 0 ? "pt-7" : "pt-12 sm:pt-14"}
+                  className={index === 0 ? "pt-4 sm:pt-5" : "pt-7 sm:pt-11"}
                 >
                   <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                    <h2 id={`shelf-${shelf.stream}`} className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{STREAMS[shelf.stream].name}</h2>
-                    <p className="text-soft">{STREAMS[shelf.stream].tagline}</p>
+                    <h2 id={`shelf-${shelf.stream}`} className="font-display text-2xl font-semibold tracking-tight">{STREAMS[shelf.stream].name}</h2>
+                    <p className="text-soft max-sm:text-sm">{STREAMS[shelf.stream].tagline}</p>
                   </div>
-                  {tools.length > 0 && <p className="mt-2 max-w-3xl text-soft">Made with {tools.join(", ")}.</p>}
-                  {/* Three columns wait for `xl`, not `lg`. Measured at the old
-                      breakpoint: a card was 323px wide at 768 and 289px at
-                      1024, so a wider screen handed you a smaller project. */}
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
-                    {shelf.works.map((project, place) => (
-                      <ProjectCard key={project.id} project={project} first={index === 0 && place === 0} />
-                    ))}
+                  {tools.length > 0 && <p className="mt-1.5 max-w-3xl text-soft max-sm:text-sm sm:mt-2">Made with {tools.join(", ")}.</p>}
+                  {/* Four prints across on a laptop, two on a tablet, and never
+                      an empty place at the end (lib/works-places.ts). A phone
+                      has them line under line. */}
+                  <div className="mt-1.5 max-sm:divide-y max-sm:divide-line sm:mt-4 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-4">
+                    {places(works.length).map((place, at) => {
+                      const project = works[at];
+                      return <ProjectCard key={project.id} project={project} place={place} first={index === 0 && at === 0} className={phoneCut && at >= ON_A_PHONE ? "max-sm:hidden" : undefined} />;
+                    })}
                   </div>
+                  {(cut || phoneCut) && (
+                    <button
+                      type="button"
+                      onClick={() => seeAll(shelf.stream)}
+                      className={cn("notebook-choice mt-2 min-h-11 w-full rounded-md border border-line-strong px-6 font-medium text-ink sm:mt-8 sm:w-auto", !cut && "sm:hidden")}
+                    >
+                      See all {shelf.works.length}<span className="sr-only"> in {STREAMS[shelf.stream].name}</span>
+                    </button>
+                  )}
                 </m.section>
-              ))}
+                );
+              })}
             </AnimatePresence>
           </LayoutGroup>
         </LazyMotion>

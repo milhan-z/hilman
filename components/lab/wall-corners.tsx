@@ -110,7 +110,7 @@ export function WallCorners({ canvas }: { canvas: RefObject<HTMLCanvasElement | 
       <div className="pointer-events-auto absolute bottom-6 left-1/2 flex max-w-[92vw] -translate-x-1/2 flex-wrap items-center justify-center gap-3 rounded-md bg-black/80 px-4 py-3 text-white">
         <p className="text-sm">Drag the corners onto your wall. This goes away by itself.</p>
         <button type="button" className={button} onClick={() => setCorners(START)}>Start over</button>
-        <button type="button" className={button} onClick={() => document.exitFullscreen()}>Leave</button>
+        <button type="button" autoFocus className={button} onClick={() => document.exitFullscreen()}>Leave</button>
       </div>
     </div>
   );

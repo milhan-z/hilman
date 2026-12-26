@@ -110,8 +110,10 @@ test("no public page reads a date without saying which zone", () => {
   // Patching only the card that showed the symptom would leave the same bug
   // waiting in the grouping, the footer and anything added later.
   for (const path of [
-    "components/journal-card.tsx",
-    "components/journal-explorer.tsx",
+    "components/journal/journal-index.tsx",
+    "components/journal/journal-contents.tsx",
+    "components/journal/journal-sheets.tsx",
+    "components/journal/next-page.tsx",
     "components/site-footer.tsx",
     "app/(site)/journal/[slug]/page.tsx",
   ]) {
@@ -128,8 +130,9 @@ test("no public page reads a date without saying which zone", () => {
 test("the shared reader is the only place that names a zone", () => {
   const dates = code("lib/dates.ts");
   assert.match(dates, /timeZone: AUTHOR_TIME_ZONE/, "every formatter uses it");
-  // Three formatters, three uses — long form, rail, year.
-  assert.equal((dates.match(/timeZone: AUTHOR_TIME_ZONE/g) ?? []).length, 3);
+  const formatters = dates.match(/new Intl\.DateTimeFormat\(/g) ?? [];
+  assert.ok(formatters.length >= 3);
+  assert.equal((dates.match(/timeZone: AUTHOR_TIME_ZONE/g) ?? []).length, formatters.length, "one zone for each of them");
 });
 
 /* ── a date the author chose ──────────────────────────────── */

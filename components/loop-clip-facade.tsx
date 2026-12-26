@@ -52,6 +52,8 @@ export function LoopClipFacade({
   const [playing, setPlaying] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  /** It shows one picture and has not been played yet. */
+  const still = useRef(false);
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -90,8 +92,10 @@ export function LoopClipFacade({
   function toggle() {
     const node = videoRef.current;
     if (!node) return;
-    if (node.paused) void node.play().catch(() => {});
-    else node.pause();
+    if (!node.paused) return node.pause();
+    if (still.current) node.currentTime = 0;
+    still.current = false;
+    void node.play().catch(() => {});
   }
 
   const screen = (aspect: string) => (
@@ -107,6 +111,13 @@ export function LoopClipFacade({
             playsInline
             preload="metadata"
             aria-label={caption || label || undefined}
+            // With less motion a clip waits to be asked. Its first picture
+            // is often an empty page or the dark, so it waits further on.
+            onLoadedMetadata={(event) => {
+              if (!reduced) return;
+              still.current = true;
+              event.currentTarget.currentTime = event.currentTarget.duration * 0.6;
+            }}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             className={cn(
@@ -118,7 +129,7 @@ export function LoopClipFacade({
             type="button"
             onClick={toggle}
             aria-label={playing ? "Pause this clip" : "Play this clip"}
-            className="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-md bg-black/70 text-white transition-colors hover:bg-black"
+            className="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-md border border-white/30 bg-black/70 text-white transition-colors hover:bg-black"
           >
             <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               {playing ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}
@@ -141,8 +152,9 @@ export function LoopClipFacade({
   if (layout === "phone") {
     return (
       <figure className="!max-w-none">
-        {/* Portrait, because a screen recording from a phone is portrait. */}
-        <PhoneFrame>{screen("aspect-[9/16]")}</PhoneFrame>
+        {/* The shape of the screens people have now: a recording from one of
+            them fills it, and nothing of it is cut off. */}
+        <PhoneFrame>{screen("aspect-[9/19.5]")}</PhoneFrame>
         {caption && (
           <figcaption className="mt-2.5 text-center font-hand text-xl leading-snug text-soft">{caption}</figcaption>
         )}

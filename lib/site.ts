@@ -45,23 +45,27 @@ if (siteUrlIsPlaceholder) {
   );
 }
 
-export function absoluteUrl(path = "/"): string {
-  return new URL(path, siteUrl).toString();
-}
-
 export const SITE_NAME = "Hilman.";
 
 /**
- * The share card every page falls back to — app/opengraph-image.tsx.
+ * The picture under a link to this site (public/share): what most people see
+ * of it first, in a chat or on an application.
  *
  * A page that sets its own `openGraph` replaces the layout's whole object
- * (Next merges metadata shallowly), and with it the image the file
- * convention attached. So a detail page without a cover names this one
- * explicitly, rather than going out with no picture at all.
+ * (Next merges metadata shallowly), and with it this picture. So a page
+ * without one of its own names it explicitly, rather than going out with none.
  */
 export const DEFAULT_SHARE_IMAGE = {
-  url: "/opengraph-image",
+  url: "/share/hilman.jpg",
   width: 1200,
   height: 630,
-  alt: "Hilman · Design, film & code",
+  alt: "Hilman in a white shirt on yellow, beside the words: Hello, I’m Hilman. I design interfaces, build them, and edit videos.",
+};
+
+/** The same for the Journal, and for an entry without a photograph. */
+export const JOURNAL_SHARE_IMAGE = {
+  url: "/share/journal.jpg",
+  width: 1200,
+  height: 630,
+  alt: "A yellow notebook. On its label: Journal, and Hilman’s name in red pen.",
 };

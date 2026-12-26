@@ -12,20 +12,20 @@ type Item = { href: string; title: string; kicker?: string; image?: string | nul
 export function PrevNext({ prev, next, label = "entry" }: { prev: Item; next: Item; label?: string }) {
   if (!prev && !next) return null;
   return (
-    <nav aria-label={`Adjacent ${label} navigation`} className="grid gap-3 sm:grid-cols-2">
+    <nav aria-label={`Adjacent ${label} navigation`} className={prev && next ? "grid grid-cols-2 gap-2.5 sm:gap-3" : "grid gap-3 sm:grid-cols-2"}>
       {prev ? (
         <PaperCard
           href={prev.href}
           seed={prev.href}
           lift="sm"
-          className="group flex flex-col rounded-md border border-line bg-surface p-5 hover:border-line-strong"
+          className="group flex flex-col rounded-md border border-line bg-surface p-3.5 sm:p-5 hover:border-line-strong"
         >
           <ImagePeek src={prev.image} side="left" />
-          <span className="flex items-center gap-1.5 font-mono text-2xs uppercase tracking-widest text-faint">
+          <span className="flex items-center gap-1.5 text-sm text-soft">
             <span aria-hidden className="transition-transform group-hover:-translate-x-0.5">←</span>
             Previous {prev.kicker ?? label}
           </span>
-          <span className="mt-1.5 font-display text-lg font-semibold leading-snug tracking-tight transition-colors group-hover:text-pen">
+          <span className="mt-1 font-display text-lg font-semibold sm:mt-1.5 leading-snug tracking-tight transition-colors group-hover:text-pen">
             {prev.title}
           </span>
         </PaperCard>
@@ -37,14 +37,14 @@ export function PrevNext({ prev, next, label = "entry" }: { prev: Item; next: It
           href={next.href}
           seed={next.href}
           lift="sm"
-          className="group flex flex-col rounded-md border border-line bg-surface p-5 text-right hover:border-line-strong"
+          className="group flex flex-col rounded-md border border-line bg-surface p-3.5 sm:p-5 text-right hover:border-line-strong"
         >
           <ImagePeek src={next.image} side="right" />
-          <span className="flex items-center justify-end gap-1.5 font-mono text-2xs uppercase tracking-widest text-faint">
+          <span className="flex items-center justify-end gap-1.5 text-sm text-soft">
             Next {next.kicker ?? label}
             <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
           </span>
-          <span className="mt-1.5 font-display text-lg font-semibold leading-snug tracking-tight transition-colors group-hover:text-pen">
+          <span className="mt-1 font-display text-lg font-semibold sm:mt-1.5 leading-snug tracking-tight transition-colors group-hover:text-pen">
             {next.title}
           </span>
         </PaperCard>

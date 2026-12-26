@@ -216,7 +216,7 @@ test("calling without a type behaves exactly as before", () => {
   // Every existing caller keeps working: same prose column, same medium gap.
   assert.equal(blockLayoutClasses({}), blockLayoutClasses({}, undefined));
   assert.match(blockLayoutClasses({}), /max-w-prose/);
-  assert.match(blockLayoutClasses({}), /py-4 sm:py-7/);
+  assert.match(blockLayoutClasses({}), /py-3 sm:py-7/);
 });
 
 /* ── rhythm follows what a block is ───────────────────────── */
@@ -233,7 +233,7 @@ test("prose closes up and media breathes", () => {
 });
 
 test("a heading brings its own chapter break and is not given a second one", () => {
-  // The renderer already puts mt-12/mt-10 on headings; padding on top of that
+  // The renderer already puts a margin on headings; padding on top of that
   // was two systems' idea of a break, stacked.
   assert.equal(defaultSpacingFor("heading"), "none");
   assert.match(blockLayoutClasses({}, "heading"), /py-0/);
@@ -260,10 +260,12 @@ test("an unknown block type falls back rather than losing its spacing", () => {
 test("the reading column is sized for the type, not the other way round", () => {
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   const prose = css.slice(css.indexOf(".prose-h {"), css.indexOf(".prose-h > * + *"));
-  // 17px on a phone, 20px from a laptop up: 632px of 20px type is about 65
+  // 16px on a phone, 20px from a laptop up: 632px of 20px type is about 65
   // characters a line, where 16px was about 79. A laptop is read from further
-  // away than a phone, and at 18px Hilman found his own pages small.
-  assert.match(prose, /font-size:\s*1\.0625rem/, "17px base");
+  // away than a phone, and at 18px Hilman found his own pages small. On his
+  // phone it was the other way round: 17px and its spaces left too little on
+  // one screen.
+  assert.match(prose, /font-size:\s*1rem/, "16px base");
   assert.match(css, /@media \(min-width: 1024px\)[\s\S]{0,120}font-size:\s*1\.25rem/, "20px at lg");
   assert.match(prose, /max-width:\s*42rem/, "and the column itself is unchanged");
 });
@@ -362,15 +364,15 @@ const code = (path: string) =>
  * defended is the direction of the change, not the exact number.
  */
 
-test("project cards keep growing through the tablet range", () => {
-  // Measured before: 323px wide at 768 and 289px at 1024, because the third
-  // column arrived at `lg`. After moving it to `xl`: 445px at 1024, 371px at
-  // 1280 — every step now leaves more room than the old worst case.
+test("prints lie two across on a tablet and four across from the smallest laptop", () => {
+  // Two or four and nothing between: a shelf's first works fill what would
+  // stay empty (lib/works-places.ts), and that sum only works for those two.
+  // At 1024 a print is 215px wide. That once seemed too small; Hilman would
+  // rather see many of them at a time.
   const explorer = code("components/works-explorer.tsx");
-  const grid = explorer.match(/className="([^"]*\bgrid gap-3\b[^"]*)"/)?.[1] ?? "";
-  assert.match(grid, /sm:grid-cols-2/, "two up once there is room for two");
-  assert.match(grid, /xl:grid-cols-3/, "and three only once there is room for three");
-  assert.ok(!grid.includes("lg:grid-cols-3"), "not at lg, where the cards shrank");
+  const grid = explorer.match(/className="([^"]*\bsm:grid sm:grid-cols-2\b[^"]*)"/)?.[1] ?? "";
+  assert.match(grid, /lg:grid-cols-4/);
+  assert.doesNotMatch(grid, /(md|xl):grid-cols-/);
 });
 
 test("a carousel slide is never smaller on a tablet than on a phone", () => {

@@ -42,12 +42,14 @@ primitives per page. Every page is inside it.
 | Page | What moves | Primitives |
 |---|---|---|
 | Home | HandDrawnReveal twice (the brush under the name, the red pen under the words of the yellow page), and the sheets, moved by the scrollbar (see "Home, as one scroll"). The contents page and the closing are still. | 1, and the scroll |
-| Works, Journal | The line under the title; the cards (on Journal, an entry's cover peeks out from behind its card as you point at it) | 2–3 |
-| A work, a journal entry | The details around the title (never the title); the reader count; previous and next, lifted cards with the page they lead to peeking out from behind them; a Stack gallery's prints settling onto the desk as it comes into view, when the author chose a Stack | 2–3, and the pile |
-| About | The pen under the signed "Hilman." on the card as the page opens; the marker behind the page's two headings as they come into view; the moments, a pile dropped on the desk as it comes into view, and a print put back underneath when you ask (only when there are moments) | 1–2 |
-| Lab | The line under the title; NotebookMoment (the three small drawings, one at a time, when a word is pressed) | 2 |
-| Connect | The line under the title; a small SVG response inside the transparent send button | 1 primitive + action feedback |
-| 404 | The card pulled from the drawer (Lottie) | 1 |
+| Works | The line under the title; the prints, lifted as you point at them | 2 |
+| A work | The details around the title (never the title); the reader count; previous and next, lifted cards with the page they lead to peeking out from behind them; a Stack gallery's prints settling onto the desk as it comes into view, when the author chose a Stack | 2–3, and the pile |
+| Journal | The cover of the notebook opens, once, as somebody arrives; the pen under the signed "Hilman." (`components/journal/journal.css`) | 1, and the cover |
+| A journal entry | A ribbon that comes down the page as it is read, tied to the scroll by the browser; at the end, the pen under his name and the stamp for whoever got there; the reader count; a Stack gallery's prints | 2, and the ribbon |
+| About | The pen under the signed "Hilman." on the card as the page opens; the marker behind the page's headings as they come into view; the moments, a pile dropped on the desk as it comes into view, and a print put back underneath when you ask (only when there are moments) | 1–2 |
+| Lab | The line under the title; three pen drawings, drawn as they come into view and again when pressed. The letter looks at the pointer | 2 |
+| Connect | The line under the title; a small SVG response inside the send button, and the postmark that lands on the stamp once a card is sent | 1 primitive + action feedback |
+| 404 | A card pulled from a drawer, drawn with the pen | 1 |
 | Studio | Nothing — feedback only, 150 ms or less. (It downloads bits.css with the rest of the stylesheet; nothing there uses it.) | 0 |
 
 `WorkTransition` is not in the counts: it moves *between* two pages, while
@@ -76,7 +78,8 @@ not do, on purpose or by measurement:
 ## Home, as one scroll
 
 Since December 2026 Home is one page read downwards (`components/story/`): a
-hello, a yellow page with one sentence, then a few sheets laid on top of each
+hello, a yellow page with one sentence and what there is to show for it so far
+(two prizes, two roles), then a few sheets laid on top of each
 other, each with an index tab, then the contents page and the invitation. Every
 sheet says one thing and has one link further in. What is on them is edited in
 Studio, Pages, Home; how a sheet's pictures lie is its *look* (`fan`, `screen`,
@@ -93,9 +96,13 @@ because of how it does it:
   offset change.
 - **One moving thing per sheet, and it is always the work**: the pictures
   spread, the prize photo lands, the clip comes closer, the stamps are pressed.
+- **Words are never cut in half.** As the next sheet comes up, the words of the
+  one below go quiet before its edge reaches them. The pictures only look
+  covered.
 - **The plain page comes first.** Reduced motion, print, a window under 34rem
-  tall, and words that do not fit one screen (large system text, a long title;
-  `StoryGuard` measures it) get an ordinary page in the same order. A browser
+  tall, and words that do not fit one screen (large system text, a long title,
+  a longer list on the yellow page; `StoryGuard` measures it) get an ordinary
+  page in the same order. A browser
   without scroll timelines (Firefox, Safari before 26) gets the sheets stacked,
   and nothing on them moves. With JavaScript off only the film stays a still.
 - **Nothing covered can hold the focus.** A covered sheet still counts as on
@@ -225,50 +232,31 @@ when the preference changes during feedback. The form's content and button
 are visible in the server HTML. Motion is CSS scoped to this control and has
 no timer, loop, external asset, or new runtime.
 
-## Lottie: illustrated moments
+## Pen drawings: `PenDrawing`
 
-HILMAN BITS provides interface feedback; Lottie provides short notebook
-illustrations. These are decorative, transparent shape drawings played by
-`NotebookMoment` (`components/bits/notebook-moment.tsx`).
+Four small drawings in the page's own ink (`components/bits/pen-drawing.tsx`,
+lines in `pen-pictures.ts`): the i of KidNesia, the paper bird, PatungApp's
+coin, and the drawer on the 404.
 
-| Where | Drawing | Trigger / final state |
-|---|---|---|
-| Lab / Three small drawings | A design sketch and pencil, a folded paper plane, a little code window (`play-design`, `play-motion`, `play-code`, each 2.4 s) | Once on view or mode change; rests on the finished drawing. Explicit replay button. |
-| 404 | A drawer searched and a card marked “?” (`page-not-filed`, 1.8 s) | Once on view, then its last frame. |
+They replace the Lottie drawings of October 2026 (kept on the branch
+`arsip-2026`). Those were transparent files with black ink baked in, so on the
+dark page each needed a sheet of cream behind it, and the sheet was what
+people saw. They also brought a player of 46 KB for shapes a browser draws by
+itself.
 
-- **No automatic loops or hover replays.** Repeated mode input stays settled;
-  rapid changes follow the latest choice without an animation queue. Leaving
-  the viewport or backgrounding the tab pauses playback; returning resumes
-  that playback, and a completed drawing stays completed.
-- **Deferred player.** Both the JSON and dynamic import of the existing
-  lottie-web light SVG player (5.13.0) wait until the illustration is visible.
-  Reduced motion does not load them. The Lab uses the shared player; Home, Connect,
-  navigation, footer and the site shell do not import it. No new dependency.
-- **Static first.** Each asset has a local SVG still, visible before hydration,
-  without JavaScript, on load failure and with reduced motion. Preference
-  changes during playback immediately reveal that still and stop the player.
-  The reserved square prevents layout shifts; all illustration markup is
-  `aria-hidden`, cannot receive focus, and cannot intercept pointer input.
-- **Cleanup.** Switching/removing a drawing aborts its fetch and destroys only
-  its own player. A late old response cannot overwrite or destroy a new mode.
-- **Original assets.** `scripts/create-notebook-doodles.mjs` generates the three
-  Play JSON/SVG pairs from shared vector coordinates, using the notebook's
-  cream, ink, yellow and red. They use no external art, fonts or images. Paper
-  shapes are cream but the surrounding canvas is transparent in Night/Paper.
+| What moves | Use |
+|---|---|
+| A few lines, an icon, an underline | SVG and CSS: `PenDrawing`, `HandDrawnReveal`. It follows the theme and downloads nothing extra |
+| Something animated in After Effects that has to stay sharp and see-through (a character, a logo with many shapes) | Lottie, exported without a background layer, and in colours that work on every page it lies on |
+| Film, 3D, texture, particles | A short muted clip (`loop-clip`) |
 
-`filed-idea` (Home's invitation until December 2026), `sent-note` and
-`page-not-filed-loop` remain unused assets. Connect retains its
-small transparent send-button feedback; the earlier success panel does not
-return. The 404 still uses its cream sheet. See `public/lottie/README.md` for
-asset details and original timelines.
-
-One exception, measured: the 404 draws its card only where the not-found
-file is the page — a URL with no route at all. Next also sends a finished
-copy of the not-found inside every other page, ready for a page that calls
-`notFound()`, and every page downloads the client code in that copy whether
-it is shown or not. With the card in it, Home, Works, Journal, About and the
-Lab each carried 4.5 KB more gzipped JavaScript. So a missing work or journal
-entry gets the same 404 without the card.
+- **No colour is written in a drawing.** Ink is `currentColor`; yellow, red and
+  "paper" are variables on the holder. A page that is not `--paper`, like the
+  yellow 404, says so.
+- **Finished in the HTML.** Without motion, without JavaScript and in print the
+  drawing is simply there. `trigger="view"` waits for the screen (InView).
+- **The 404 draws only where it is the page.** Next also sends a finished copy
+  of the not-found inside every other page; that copy is words alone.
 
 ## Adding a primitive
 
