@@ -319,12 +319,14 @@ function StoryObject({ page }: { page: StoryPage }) {
   if (page.look === "wall") {
     return (
       <div className="story-object story-wall">
+        <div className="story-tiles">
         {pictures.slice(0, WALL_ROOM).map((photo, index) => {
           const picture = <Pic src={photo.src} alt={photo.alt} width={960} height={600} sizes={index === 0 ? "(max-width: 1023px) 92vw, 560px" : "(max-width: 1023px) 46vw, 280px"} />;
           return photo.href
             ? <Link key={photo.src} href={photo.href} className="story-tile">{picture}</Link>
             : <span key={photo.src} className="story-tile">{picture}</span>;
         })}
+        </div>
       </div>
     );
   }
